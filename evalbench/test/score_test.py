@@ -23,22 +23,14 @@ class TestScoreModule(unittest.TestCase):
             "turn_count", "agent_steps", "end_to_end_latency",
             "tool_call_latency", "token_consumption", "tokens_processed",
             "effective_billed_tokens", "binary_rubric_scorer", "python_scorer",
-            "dataform_compile", "dataform_run", "dataform_cloud_compile",
-            "dataform_cloud_run", "dbt_compile", "dbt_run", "dataset_quality",
-            "analytics_scorer"
+            "dataset_quality", "analytics_scorer"
         ]
         self.assertGreater(len(score.DEFAULT_SCORERS), 0)
         for key in expected_keys:
             self.assertIn(key, score.DEFAULT_SCORERS, f"Key '{key}' missing from DEFAULT_SCORERS")
 
-    # The Dataform cloud scorers create an API client, which needs GCP
-    # credentials.
-    @patch("scorers.dataformcloudscorer.dataform_v1beta1.DataformClient")
-    @patch("google.auth.default", return_value=(MagicMock(), "project"))
     @patch("generators.models.load_yaml_config")
-    def test_default_scorers_map_instantiation(
-        self, mock_load_yaml, mock_auth_default, mock_dataform_client
-    ):
+    def test_default_scorers_map_instantiation(self, mock_load_yaml):
         """Verify get_scorer_instance correctly instantiates all registered comparators."""
         mock_load_yaml.return_value = {"generator": "gemini_cli", "model_id": "test"}
         eval_output_item = {
@@ -74,12 +66,6 @@ class TestScoreModule(unittest.TestCase):
             },
             "regexp_matcher": {"regexp_string_list": [".*"]},
             "python_scorer": {"script_path": "my_script.py"},
-            "dataform_compile": {"workspace_dir": "/tmp/df"},
-            "dataform_run": {"workspace_dir": "/tmp/df"},
-            "dataform_cloud_compile": {"gcp_project_id": "p", "gcp_region": "l", "repository_id": "r", "timeout_seconds": 60},
-            "dataform_cloud_run": {"gcp_project_id": "p", "gcp_region": "l", "repository_id": "r", "timeout_seconds": 60},
-            "dbt_compile": {"project_dir": "/tmp/dbt"},
-            "dbt_run": {"project_dir": "/tmp/dbt"},
         }
 
         for scorer_name, expected_cls in score.DEFAULT_SCORERS.items():

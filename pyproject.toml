@@ -17,18 +17,12 @@ classifiers = [
 ]
 dependencies = [
     "cloud-sql-python-connector[pg8000]",
-    "google-cloud-alloydb-connector[pg8000]",
     "cloud-sql-python-connector[pytds]",
     "sqlalchemy-pytds",
     "google-genai",
     "google-cloud-aiplatform",
     "google-cloud-secret-manager",
-    "google-cloud-bigtable",
-    "google-cloud-spanner",
-    "google-cloud-dataform",
-    "sqlalchemy-spanner",
     "pandas",
-    "pandas-gbq",
     "pymysql",
     "sqlalchemy",
     "pyaml_env",
@@ -47,13 +41,8 @@ dependencies = [
     "redis",
     "anthropic[vertex]",
     "sqlglot",
-    "pymongo",
-    "mongomock",
     "rich",
     "google-adk>=2.14.0",
-    "google-cloud-geminidataanalytics>=0.11.0",
-    "google-cloud-firestore",
-    "google-cloud-iam",
     "google-cloud-storage",
     "google-cloud-bigquery",
     "jupyter-server",
@@ -61,9 +50,6 @@ dependencies = [
     "nbformat",
     "ipykernel",
     "tornado>=6.6.1",
-    "dbt-core",
-    "dbt-bigquery",
-    "dbt-postgres",
     "a2a-sdk>=1.0.3",
     # 2.0.0 renamed mcp.client.streamable_http.streamablehttp_client to
     # streamable_http_client, breaking generators/models/mcp_tools.py. The
@@ -82,22 +68,11 @@ dependencies = [
     "kubernetes>=36.0.3,<37",
 ]
 
-[tool.uv.sources]
-viewer = { workspace = true }
-
 [project.scripts]
 google-evalbench = "evalbench.evalbench:run"
 
 [tool.setuptools.packages.find]
 include = ["evalbench*"]
-
-[tool.setuptools.package-data]
-evalbench = ["evalproto/*.proto", "evalproto/*.pyi"]
-
-[tool.uv.workspace]
-members = [
-    "viewer",
-]
 
 [dependency-groups]
 dev = [
