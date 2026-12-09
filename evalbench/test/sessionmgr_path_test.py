@@ -8,9 +8,7 @@ import threading
 import unittest
 from types import SimpleNamespace
 
-import grpc
 import pytest
-import yaml
 
 # Ensure evalproto is in sys.path so the generated stubs resolve.
 _PROTO_DIR = os.path.join(
@@ -209,76 +207,5 @@ def test_cli_generator_rejects_unsafe_config_session_id(
         generator_class({"session_id": "../victim"})
 
 
-async def _start_server():
-    from eval_service import EvalServicer, SessionManagerInterceptor
-    from evalproto import eval_service_pb2_grpc
-
-    server = grpc.aio.server(
-        interceptors=[SessionManagerInterceptor("SessionManagerInterceptor")]
-    )
-    eval_service_pb2_grpc.add_EvalServiceServicer_to_server(
-        EvalServicer(), server)
-    port = server.add_insecure_port("127.0.0.1:0")
-    await server.start()
-    channel = grpc.aio.insecure_channel(f"127.0.0.1:{port}")
-    return server, channel, eval_service_pb2_grpc.EvalServiceStub(channel)
-
-
-class TestGrpcRejectsBadInput(unittest.IsolatedAsyncioTestCase):
-
-    async def asyncSetUp(self):
-        self.server, self.channel, self.stub = await _start_server()
-
-    async def asyncTearDown(self):
-        await self.channel.close()
-        await self.server.stop(grace=0)
-
-    async def test_rejects_missing_or_invalid_client_rpc_id(self):
-        from evalproto import eval_request_pb2
-
-        for metadata in [None, [("client-rpc-id", "../etc")]]:
-            with self.subTest(metadata=metadata):
-                with self.assertRaises(grpc.aio.AioRpcError) as e:
-                    await self.stub.Ping(
-                        eval_request_pb2.PingRequest(), metadata=metadata)
-                self.assertEqual(
-                    e.exception.code(), grpc.StatusCode.INVALID_ARGUMENT)
-
-    async def test_rejects_invalid_client_rpc_id_if_rpc_id_var_is_set(self):
-        # The check must not depend on the rpc_id_var value that the RPC
-        # inherits. RPC tasks copy the context at server start, so this
-        # test starts its own server after it sets rpc_id_var.
-        from evalproto import eval_request_pb2
-        from util.context import rpc_id_var
-
-        rpc_id_var.set("preset")
-        server, channel, stub = await _start_server()
-        try:
-            with self.assertRaises(grpc.aio.AioRpcError) as e:
-                await stub.Ping(
-                    eval_request_pb2.PingRequest(),
-                    metadata=[("client-rpc-id", "../etc")])
-            self.assertEqual(
-                e.exception.code(), grpc.StatusCode.INVALID_ARGUMENT)
-        finally:
-            await channel.close()
-            await server.stop(grace=0)
-
-    async def test_eval_config_rejects_bad_address(self):
-        from evalproto import eval_config_pb2
-        from util import get_SessionManager
-
-        request = eval_config_pb2.EvalConfigRequest(
-            yaml_config=yaml.dump({"experiment_name": "x"}).encode("utf-8"),
-            resources=[
-                eval_config_pb2.Google3Resources(address="../../x", content=b"x")
-            ],
-        )
-        try:
-            with self.assertRaises(grpc.aio.AioRpcError) as e:
-                await self.stub.EvalConfig(
-                    request, metadata=[("client-rpc-id", "traversaltest")])
-            self.assertEqual(
-                e.exception.code(), grpc.StatusCode.INVALID_ARGUMENT)
-        finally:
-            get_SessionManager().delete_session("traversaltest")
+# The gRPC eval service was removed from this fork. The tests below cover the
+# session manager and path validation that are still used by the CLI.

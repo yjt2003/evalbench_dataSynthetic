@@ -1,14 +1,9 @@
 """The suite stats in the summary of an agent run with num_trials above 1."""
 
-import json
-import os
-import sys
-
 import pandas as pd
 
 from reporting import runstats
 from reporting.analyzer import analyze_result
-from reporting.report import Reporter, STORETYPE
 
 _SUITE_COLUMNS = [
     "pass_rate", "interval_low", "interval_high", "flakiness", "confidence",
@@ -154,50 +149,5 @@ def test_suite_with_no_scored_trial_has_empty_stats():
             assert pd.isna(row[column])
 
 
-class _Recorder(Reporter):
-    def __init__(self):
-        super().__init__({}, "job-1", None)
-        self.summary = None
-
-    def store(self, results, type):
-        if type == STORETYPE.SUMMARY:
-            self.summary = results
-
-
-def _service_summary(tmp_path, scores):
-    """Returns the summary that the gRPC service stores for `scores`."""
-    # The generated gRPC code imports the proto modules by their bare names.
-    proto_dir = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "evalproto")
-    if proto_dir not in sys.path:
-        sys.path.insert(0, proto_dir)
-    import eval_service
-
-    config = {"orchestrator": "agent", "scorers": {"goal_completion": {}}}
-    results_file = tmp_path / "results.json"
-    results_file.write_text(json.dumps(
-        [{"eval_id": row["id"], "prompt_id": "s1"} for row in scores]))
-    scores_file = tmp_path / "scores.json"
-    scores_file.write_text(json.dumps(scores))
-    reporter = _Recorder()
-    eval_service._process_results(
-        [reporter], "job-1", "now", str(results_file), str(scores_file),
-        None, config, {}, [])
-    return reporter.summary
-
-
-def test_summary_of_a_multi_trial_job_has_the_suite_stats(tmp_path):
-    summary = _service_summary(
-        tmp_path, _rows("s1", "goal_completion", [100, 0]))
-    row = summary[summary["metric_name"] == "goal_completion"].iloc[0]
-    assert row["pass_rate"] == 0.5
-    assert row["job_id"] == "job-1"
-
-
-def test_summary_of_a_job_with_one_trial_has_no_new_column(tmp_path):
-    scores = [{"id": "s1", "comparator": "goal_completion", "score": 100.0}]
-    summary = _service_summary(tmp_path, scores)
-    assert list(summary.columns) == [
-        "metric_name", "metric_score", "correct_results_count",
-        "total_results_count", "job_id", "run_time"]
+# The upstream tests that stored a summary through eval_service._process_results
+# were removed together with the gRPC service in this fork.

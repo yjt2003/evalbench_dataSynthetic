@@ -5,12 +5,6 @@ from .mysql import MySQLDB
 from .sqlserver import SQLServerDB
 from .sqlite import SQLiteDB
 from .db import DB
-from .bigquery import BQDB
-from .bigtable import BigtableDB
-from .alloydb import AlloyDB
-from .alloydb_omni import AlloyDBOmni
-from .spanner import SpannerDB
-from .mongodb import MongoDB
 
 # Backward compatibility alias
 _load_custom_class = load_custom_class
@@ -18,6 +12,11 @@ _load_custom_class = load_custom_class
 
 def get_database(db_config, db_name) -> DB:
     """Initializes and returns a database connector instance.
+
+    This fork keeps the local SQL dialects (SQLite, PostgreSQL, MySQL,
+    SQL Server). The cloud data-warehouse connectors (BigQuery, Bigtable,
+    AlloyDB, AlloyDB Omni, Spanner) and MongoDB were removed; add a new
+    connector here if a future experiment needs one.
 
     If 'connector_class' is specified in db_config, the custom class is
     dynamically loaded and instantiated with db_config. Custom connector
@@ -29,9 +28,6 @@ def get_database(db_config, db_name) -> DB:
       - clean_tmp_creations() (optional)
       - close_connections() (optional)
     """
-    # if db_name is provided:
-    #   - It will override the provided default database_name
-    #   - This is useful as the default db may be "postgres" or a default only used for setup
     if db_name:
         suffix = db_config.get("db_name_suffix", "")
         db_config["database_name"] = f"{db_name}{suffix}"
@@ -53,24 +49,16 @@ def get_database(db_config, db_name) -> DB:
             " db_config."
         )
 
-    if db_config["db_type"] == "postgres":
+    if db_type == "postgres":
         return PGDB(db_config)
-    if db_config["db_type"] == "spanner":
-        return SpannerDB(db_config)
-    if db_config["db_type"] == "mysql":
+    if db_type == "mysql":
         return MySQLDB(db_config)
-    if db_config["db_type"] == "sqlserver":
+    if db_type == "sqlserver":
         return SQLServerDB(db_config)
-    if db_config["db_type"] == "sqlite":
+    if db_type == "sqlite":
         return SQLiteDB(db_config)
-    if db_config["db_type"] == "bigquery":
-        return BQDB(db_config)
-    if db_config["db_type"] == "alloydb":
-        return AlloyDB(db_config)
-    if db_config["db_type"] == "alloydb_omni":
-        return AlloyDBOmni(db_config)
-    if db_config["db_type"] == "bigtable":
-        return BigtableDB(db_config)
-    if db_config["db_type"] == "mongodb":
-        return MongoDB(db_config)
-    raise ValueError("DB Type not Supported")
+
+    raise ValueError(
+        f"DB Type '{db_type}' is not supported in this fork. "
+        "Use sqlite, postgres, mysql, sqlserver, or a custom connector."
+    )

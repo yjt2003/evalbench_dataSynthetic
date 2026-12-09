@@ -9,9 +9,6 @@ from scorers import analyticsscorer
 from scorers import behavioralmetrics
 from scorers import binaryrubricscorer
 from scorers import comparator
-from scorers import dataformcloudscorer
-from scorers import dataformscorer
-from scorers import dbtscorer
 from scorers import effectivebilledtokens
 from scorers import endtoendlatency
 from scorers import executablesql
@@ -33,7 +30,6 @@ from scorers import toolcalllatency
 from scorers import trajectorymatcher
 from scorers import turncount
 from scorers.dataset_quality.scorer import DatasetQualityScorer
-from scorers.remote_scorer import RemoteScorerProxy
 
 
 DEFAULT_SCORERS: dict[str, type[comparator.Comparator]] = {
@@ -59,12 +55,6 @@ DEFAULT_SCORERS: dict[str, type[comparator.Comparator]] = {
     "effective_billed_tokens": effectivebilledtokens.EffectiveBilledTokens,
     "binary_rubric_scorer": binaryrubricscorer.BinaryRubricScorer,
     "python_scorer": pythonscorer.PythonScorer,
-    "dataform_compile": dataformscorer.DataformCompileScorer,
-    "dataform_run": dataformscorer.DataformRunScorer,
-    "dataform_cloud_compile": dataformcloudscorer.DataformCloudCompileScorer,
-    "dataform_cloud_run": dataformcloudscorer.DataformCloudRunScorer,
-    "dbt_compile": dbtscorer.DbtCompileScorer,
-    "dbt_run": dbtscorer.DbtRunScorer,
     "dataset_quality": DatasetQualityScorer,
     "analytics_scorer": analyticsscorer.AnalyticsScorer,
 }
@@ -143,10 +133,6 @@ def get_scorer_instance(
         scorer_config = {}
     elif not isinstance(scorer_config, dict):
         return []
-
-    # If marked delegated, proxy across reverse bidi stream
-    if scorer_config.get("delegated", False):
-        return [RemoteScorerProxy(scorer_name, scorer_config)]
 
     # Direct match in global DEFAULT_SCORERS map
     if scorer_name in DEFAULT_SCORERS:

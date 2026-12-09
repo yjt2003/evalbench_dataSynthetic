@@ -598,12 +598,8 @@ class TestPartialCreditRollup(unittest.TestCase):
         self.assertEqual(1.5, row["correct_results_count"])
         self.assertEqual(2, row["total_results_count"])
 
-    def test_service_summary_keeps_the_fraction(self):
-        """eval_service used to int() the count, truncating 1.67 to 1."""
-        from eval_service import _summary_count
-
-        self.assertEqual(1.67, _summary_count(1.667))
-        self.assertEqual(3, _summary_count(3.0))
+    # The upstream test for eval_service._summary_count was removed with the
+    # gRPC service in this fork.
 
 
 if __name__ == '__main__':

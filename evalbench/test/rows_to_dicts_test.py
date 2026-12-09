@@ -1,12 +1,9 @@
 import hashlib
 import pickle
 import tempfile
-from types import SimpleNamespace
 
 import sqlparse
-from google.cloud.bigtable.data.execute_query import QueryResultRow
 
-from databases.bigtable import BigtableDB
 from databases.sqlite import SQLiteDB
 from databases.util import rows_to_dicts, with_cache_execute
 from scorers.exactmatcher import ExactMatcher
@@ -38,20 +35,6 @@ def test_rows_to_dicts_without_repeated_names_matches_dict_zip():
     columns = ["id", "name"]
     rows = [(1, "a"), (2, "b")]
     assert rows_to_dicts(columns, rows) == [dict(zip(columns, row)) for row in rows]
-
-
-def test_bigtable_rows_keep_columns_that_share_a_name():
-    row = QueryResultRow()
-    row.add_field("name", "Monaco Grand Prix")
-    row.add_field("name", "Circuit de Monaco")
-    db = BigtableDB.__new__(BigtableDB)
-    db.instance = SimpleNamespace(instance_id="test-instance")
-    db.data_client = SimpleNamespace(execute_query=lambda query, instance_id: iter([row]))
-
-    result, error = db._execute_query("SELECT r.name, c.name FROM races r JOIN circuits c")
-
-    assert error is None
-    assert result == [{"name": "Monaco Grand Prix", "name_1": "Circuit de Monaco"}]
 
 
 def test_cached_results_written_before_the_row_format_change_are_not_reused():

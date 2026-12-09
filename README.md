@@ -1,5 +1,10 @@
 # EvalBench
 
+> **Fork notice**：本仓库是 `yjt2003/evalbench_dataSynthetic`，用于检索合成数据实验
+> Agent 的学习与扩展。已删除上游的 GCP 部署、gRPC 服务、云数据库/云报告代码及
+> 大部分 NL2SQL 数据集。基线 commit、删除清单和本地运行方式见
+> [`FORK_NOTES.md`](FORK_NOTES.md)。
+
 EvalBench is a framework for evaluating **AI agents**. It runs real agents — coding CLIs such as Gemini CLI, Claude Code, Codex CLI, and Antigravity CLI, as well as conversational data agents — through realistic multi-turn scenarios, captures every turn and tool call, and scores the resulting trajectory for correctness, goal completion, behavior, latency, and cost.
 
 The same pipeline also evaluates **single-turn generation tasks**, most notably **NL2SQL**: generating and executing DQL, DML, and DDL against AlloyDB, BigQuery, Spanner, PostgreSQL, MySQL, SQLite, and more. Agentic and NL2SQL evaluations share one run config format, one scorer framework, and one reporting stack, so you can measure an agent and the model behind it side by side.

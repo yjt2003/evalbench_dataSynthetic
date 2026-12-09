@@ -330,29 +330,5 @@ def test_store_reports_stores_run_stats_only_if_the_job_has_them():
     assert multi_trial.run_stats == [stats]
 
 
-def test_grpc_service_stores_run_stats(tmp_path):
-    # The generated gRPC code imports the proto modules by their bare names.
-    proto_dir = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "evalproto")
-    if proto_dir not in sys.path:
-        sys.path.insert(0, proto_dir)
-    import eval_service
-
-    config = {"orchestrator": "agent", "scorers": {"goal_completion": {}}}
-    results_file = tmp_path / "results.json"
-    results_file.write_text(json.dumps(
-        [{"eval_id": f"s1_trial_{trial}", "prompt_id": "s1"}
-         for trial in range(2)]))
-    scores_file = tmp_path / "scores.json"
-    scores_file.write_text(json.dumps(_goal_rows("s1", [100, 0])))
-
-    reporter = _Recorder()
-    eval_service._process_results(
-        [reporter], "job-1", "now", str(results_file), str(scores_file),
-        None, config, {}, [], {"s1": 3})
-
-    assert len(reporter.run_stats) == 1
-    assert list(reporter.run_stats[0]["pass_rate"]) == [0.5]
-    # The job planned 3 trials, and 2 have rows.
-    assert list(reporter.run_stats[0]["unscored_trials"]) == [1]
+# The upstream test that stored run stats through the gRPC eval service was
+# removed together with eval_service.py in this fork.

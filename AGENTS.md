@@ -1,5 +1,12 @@
 # EvalBench: Agentic Onboarding & Development Guide
 
+> [!IMPORTANT]
+> **Fork note**：本仓库是精简后的 `evalbench_dataSynthetic` fork。上游的
+> `client/`、`evalproto/`、`eval_server.py`/`eval_service.py`、GCP 部署
+> (`evalbench_service/`)、viewer、云数据库连接器、Dataform/dbt scorer 和相关
+> 数据集均已删除。下面目录结构中仍有少量上游描述，实际保留/删除清单以
+> [`FORK_NOTES.md`](FORK_NOTES.md) 为准。
+
 Welcome to **EvalBench**! This guide is specifically designed for AI coding assistants and new developers to help you understand the repository's architecture, evaluation modes, codebase structure, and contribution flows.
 
 ---

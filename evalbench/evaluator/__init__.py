@@ -1,14 +1,10 @@
 from container.config import containerization_requested
 from evaluator.orchestrator import Orchestrator
 from evaluator.oneshotorchestrator import OneShotOrchestrator
-from evaluator.cortadoorchestrator import CortadoOrchestrator
 from evaluator.interactorchestrator import InteractOrchestrator
 from evaluator.dataagentorchestrator import DataAgentOrchestrator
 from evaluator.agentorchestrator import AgentOrchestrator
 from evaluator.streamingorchestrator import StreamingOrchestrator
-from evaluator.dataengineeringagentorchestrator import (
-    DataEngineeringAgentOrchestrator,
-)
 from evaluator.mcp_readability import McpReadabilityOrchestrator
 import logging
 
@@ -32,12 +28,6 @@ def get_orchestrator(config, db_configs, setup_config, report_progress=False):
         return DataAgentOrchestrator(config, db_configs, setup_config, report_progress)
     elif orchestrator_type in ("geminicli", "agent"):
         return AgentOrchestrator(config, db_configs, setup_config, report_progress)
-    elif orchestrator_type == "cortado":
-        return CortadoOrchestrator(config, db_configs, setup_config, report_progress)
-    elif orchestrator_type == "dea":
-        return DataEngineeringAgentOrchestrator(
-            config, db_configs, setup_config, report_progress
-        )
     elif orchestrator_type == "mcp_readability":
         return McpReadabilityOrchestrator(
             config, db_configs, setup_config, report_progress

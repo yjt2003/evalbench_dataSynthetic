@@ -1075,80 +1075,8 @@ class TestOrchestratorSelection(unittest.TestCase):
                     get_streaming_orchestrator(cfg, [], {})
 
 
-class TestEvalServiceWiring(unittest.TestCase):
-    """Which executor eval_service.py runs an Eval RPC on.
-
-    container_eval_rpc_test.py covers the RPC itself on a real server.
-    """
-
-    def _run_eval_rpc(self, config):
-        import eval_service
-        from util.context import rpc_id_var
-
-        fake_ctx = unittest.mock.MagicMock()
-
-        container_exec = unittest.mock.MagicMock()
-        inprocess_exec = unittest.mock.MagicMock()
-
-        async def _run_sync(fn, *args):
-            return fn(*args)
-
-        container_exec.run.side_effect = _run_sync
-        inprocess_exec.run.side_effect = _run_sync
-
-        orchestrator = unittest.mock.MagicMock()
-        orchestrator.process.return_value = (
-            "job-1", _now(), "r.json", "s.json", None)
-        orchestrator.expected_trials = {}
-        orchestrator.incomplete_reason = None
-
-        token = rpc_id_var.set("sess-42")
-        try:
-            with unittest.mock.patch.object(
-                eval_service.SESSIONMANAGER, "get_session",
-                return_value={"streaming_eval": False},
-            ), unittest.mock.patch.object(
-                eval_service, "load_session_configs",
-                return_value=(dict(config), [], {}, {}),
-            ), unittest.mock.patch.object(
-                eval_service, "get_container_eval_executor",
-                return_value=container_exec,
-            ), unittest.mock.patch.object(
-                eval_service, "get_eval_executor",
-                return_value=inprocess_exec,
-            ), unittest.mock.patch.object(
-                eval_service, "get_dataset_from_request",
-                new=unittest.mock.AsyncMock(return_value=[]),
-            ), unittest.mock.patch.object(
-                eval_service, "get_orchestrator",
-                return_value=orchestrator,
-            ), unittest.mock.patch.object(
-                eval_service, "get_reporters", return_value=[],
-            ), unittest.mock.patch.object(
-                eval_service, "_process_results", return_value="ok",
-            ):
-                # get_dataset_from_request is patched: nothing reads these.
-                asyncio.run(
-                    eval_service.EvalServicer().Eval(
-                        unittest.mock.sentinel.requests, fake_ctx))
-        finally:
-            rpc_id_var.reset(token)
-
-        return container_exec, inprocess_exec
-
-    def test_routes_containerized_agent_rpc_to_container_executor(self):
-        for cfg_value in (True, {"enabled": True}):
-            with self.subTest(cfg_value=cfg_value):
-                cfg = {"orchestrator": "agent", "containerization": cfg_value}
-                container_exec, inprocess_exec = self._run_eval_rpc(cfg)
-                self.assertGreaterEqual(container_exec.run.call_count, 1)
-                inprocess_exec.run.assert_not_called()
-
-    def test_routes_in_process_rpc_to_default_executor(self):
-        cfg = {"orchestrator": "agent"}
-        container_exec, inprocess_exec = self._run_eval_rpc(cfg)
-        self.assertGreaterEqual(inprocess_exec.run.call_count, 1)
-        container_exec.run.assert_not_called()
+# The upstream tests that exercised eval_service.py RPC wiring were removed
+# together with the gRPC service in this fork.
 
 
 def _now():
