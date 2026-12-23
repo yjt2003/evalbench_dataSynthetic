@@ -64,13 +64,19 @@ def benchmark(docs, queries, labels, k, engines, groups=None, on_scoring=None):
     return results
 
 
-def execute(run, config=None, dataset=None, k=None):
+def execute(run, config=None, dataset=None, k=None, approved_sha256=None):
     source = {"config": str(config)} if config else {"dataset": str(dataset or "datasets/synthetic_retrieval/v1"),
                                                      "k": 3 if k is None else k}
+    if approved_sha256 is not None:
+        source["approved_sha256"] = approved_sha256
     run.transition("VALIDATING", source=source)
+    if approved_sha256 is not None and not config:
+        raise ValueError("approval requires a configuration")
     if config:
         raw = config.read_text(encoding="utf8")
         source["sha256"] = hashlib.sha256(raw.encode()).hexdigest()
+        if approved_sha256 is not None and source["sha256"] != approved_sha256:
+            raise ValueError("configuration changed since review")
         spec = ExperimentSpec.parse_yaml(raw)
         (run.path / "experiment.yaml").write_text(raw, encoding="utf8")
     else:
