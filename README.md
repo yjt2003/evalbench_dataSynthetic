@@ -2,6 +2,8 @@
 
 本地实验请从 [离线运行指南](docs/offline-retrieval.md) 开始。包含 SQLite 流程验证和 BM25、MiniLM 检索对比。
 
+继续阅读 [实验 Agent 与审批](docs/experiment-agent.md) 和 [混合检索、看板与 Docker 隔离运行](docs/research.md)。
+
 > **Fork notice**：本仓库是 `yjt2003/evalbench_dataSynthetic`，用于检索合成数据实验
 > Agent 的学习与扩展。已删除上游的 GCP 部署、gRPC 服务、云数据库/云报告代码及
 > 大部分 NL2SQL 数据集。基线 commit、删除清单和本地运行方式见
