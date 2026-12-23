@@ -40,6 +40,17 @@
 
 ## 人工审核步骤
 
+在已生成数据的仓库根目录运行以下命令，分别打开两个目录中的 blind-review.html。每页包含 8 个查询组，只带当前人工表的信息。页面不嵌入生成标签。逐篇选择相关、不相关或待审，关闭前导出 CSV。导出文件可直接交给原校验器。保留原始空表及每位审核人的独立副本。
+
+```powershell
+python -m retrieval.blind results/campus-v2
+python -m retrieval.blind results/campus-large
+python -m retrieval.synthetic --output results/campus-large --review REVIEWED.csv
+python -m retrieval.blind results/campus-large --review REVIEWED.csv --output results/continue-review.html
+```
+
+生成器拒绝覆盖已有页面。继续审核时指定新的输出路径。验收程序读取每个数据根目录下的 review.csv，导出的表先核验，再由负责人归档和选定正式版本。浏览器测试用的临时评分不计入审核进度。
+
 先运行[验收](08-acceptance.md)或[生成命令](../research.md)。在两份 review.csv 中，分别按 split 和 group 固定抽一个查询并列出其全部显式标注对。独立填写 human_grade 为 0 或 1，歧义记录在 notes。保留空白代表待审，避免调整标识和输入文本。
 
 ```powershell

@@ -4,6 +4,17 @@
 
 ## 提交契约
 
+机器可读契约由 [contracts.py](../../retrieval/contracts.py) 导出。修改后用 `python -m retrieval.contracts` 重新生成并跑 [契约回归](../../tests/test_contracts.py)。
+
+| 契约 | 生效点 |
+|---|---|
+| [ExperimentSpec](../contracts/ExperimentSpec.json) | 对应固定 YAML 输入。唯一性、K 与文档总数和数据摘要仍由执行器核验 |
+| [DatasetManifest](../contracts/DatasetManifest.json) | 描述基础字段，生成器、分组语义和标签另由导入器验证 |
+| [RunManifest](../contracts/RunManifest.json) | 新运行的清单字段，终态有完成时间，成功有逐表摘要和主指标 |
+| [StateMachine](../contracts/StateMachine.json) | NEXT 定义合法正常转移，非终态可失败或取消。NEEDS_HUMAN 属于规划或处置建议，保留原运行终态 |
+
+检索后端为本地适配器。随机种子属于数据清单，预算与超时分别由模型策略和执行器传入，容器并发由锁约束。这些字段没有重复开放给模型更改。
+
 参考 [BM25 样例](../../experiments/campus-bm25.yaml)。YAML 使用安全解析，拒绝重复键、未知字段和隐式类型转换。name 长度 1 至 100，dataset 指向切分目录，version、sha256 必须匹配实际数据。retrievers 允许 bm25、minilm、hybrid 且不可重复。整数 K 必须在 1 到文档数之间。primary 支持 precision、recall、mrr、ndcg，默认 ndcg。
 
 | 摘要 | 校验对象 | 使用位置 |

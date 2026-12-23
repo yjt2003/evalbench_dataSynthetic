@@ -59,6 +59,6 @@ docker build -f sandbox/Dockerfile -t ais6002-retrieval:local .
 .venv/Scripts/python.exe -m retrieval.sandbox REVIEWED_YAML --sha256 REVIEWED_SHA256 --timeout 300
 ```
 
-仅支持 datasets/ 或 results/ 下使用正斜杠的项目相对数据目录。程序只暂存四份输入文件、配置与必要的本地权重。容器使用固定入口和非特权用户，关闭网络，只读根文件系统和输入，限制为 2 CPU、2 GiB 内存、128 个进程和 64 MiB 临时盘。输出目录无独立磁盘配额。宿主超时会清理该次容器，日志和执行状态保存在 results/sandbox 下。成功后在宿主重新核验成绩，导入 results/retrieval。容器执行始终新建任务，不使用普通 approve 的提交键。
+仅支持 datasets/ 或 results/ 下使用正斜杠的项目相对数据目录。程序只暂存四份输入文件、配置与必要的本地权重。容器使用固定入口和非特权用户，关闭网络，只读根文件系统和输入，限制为 2 CPU、2 GiB 内存、128 个进程和 64 MiB 临时盘。单次输出默认限额 128 MiB。宿主超时会请求清理容器，日志和执行状态保存在 results/sandbox 下。成功后在宿主重新核验成绩，导入 results/retrieval。容器执行始终新建任务，不使用普通 approve 的提交键。
 
 仅用于可信镜像和预先写好的检索代码。当前不接受模型生成的任意脚本，也没有多用户身份认证。

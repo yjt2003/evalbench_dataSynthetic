@@ -4,6 +4,16 @@
 
 ## 谁可以做什么
 
+[Agent Profile](../contracts/AgentProfile.json) 是策略 2.1.0 的可审查快照。[工具注册表](../../retrieval/contracts.py) 定义模型可见函数的参数和结果契约。运行清单记录 policy_version 和 profile_sha256。实际通过提案提交的实验还可按[记忆与回放手册](10-team.md)复核。
+
+| 操作 | 调用方和输入 | 输出、状态与拒绝条件 |
+|---|---|---|
+| inspect_dataset | 规划器，无参数 | 只读 documents、queries。数据无效即停，不创建 run |
+| propose_experiment | 规划器，retrievers、k、primary | 检查后至多一份有效提案。字段越权或并行调用停止，合法字段超出范围可在预算内修正 |
+| review_spec | 本地程序读取固定配置 | 预检失败无配置。不会启动检索 |
+| approve、sandbox | 操作者确认文件与摘要 | 核对后才进入对应执行路径。模型无入口 |
+| decide | 团队管理员或审核人，卡片 ID、决定和说明 | 不得自审，记录状态和审核轨迹，不修改实验分数 |
+
 | 入口 | 可读取和输出的内容 | 停止条件 |
 |---|---|---|
 | draft | 按操作者指定的目录、名称、模型、K 和主指标生成配置 | 本地数据或字段校验失败即停止 |
