@@ -12,7 +12,7 @@ from uuid import uuid4
 from . import model
 from .analysis import verify
 from .data import load_dataset
-from .experiment import ExperimentSpec, now, run_path
+from .experiment import ExperimentSpec, local_operator, now, run_path
 
 IMAGE = "ais6002-retrieval:local"
 
@@ -58,7 +58,8 @@ def launch(config, digest, timeout):
     work = Path("results/sandbox") / name
     out = work / "output"
     out.mkdir(parents=True)
-    log = dict(image=image, started=now(), timeout=timeout, sha256=digest, state="FAILED")
+    log = dict(image=image, started=now(), timeout=timeout, sha256=digest, state="FAILED",
+               operator_sha256=local_operator())
     print(work, flush=True)
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         args = ["docker", "run", "--rm", "--name", name, "--network", "none", "--read-only",

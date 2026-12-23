@@ -1,5 +1,6 @@
 """Local experiment configuration and atomic history records."""
 import hashlib
+import getpass
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -58,6 +59,15 @@ class ExperimentSpec(BaseModel):
 
 def now():
     return datetime.now(timezone.utc).isoformat()
+
+
+def local_operator():
+    """Pseudonymous OS login for audit correlation only, not an identity check."""
+    try:
+        login = getpass.getuser()
+    except (OSError, KeyError, ImportError):
+        return None
+    return hashlib.sha256(("retrieval:local:" + login).encode()).hexdigest()
 
 
 class Run:

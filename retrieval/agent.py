@@ -12,7 +12,7 @@ import yaml
 from pydantic import ValidationError
 
 from .data import load_dataset
-from .experiment import ExperimentSpec, now
+from .experiment import ExperimentSpec, key_id, local_operator, now
 from .planning import Limits, Meter, StopPlanning, preflight, reason, SECRET
 
 PLANS = Path("results/agent")
@@ -178,6 +178,30 @@ async def _run(planner, request, model, meter):
         raise ValueError("no validated proposal")
 
 
+def approve_local(config, digest, timeout):
+    from .__main__ import submit
+
+    key = "approve:" + str(config.resolve()) + ":" + digest
+    target = PLANS / "approvals"
+    target.mkdir(parents=True, exist_ok=True)
+    path = target / f"{uuid4()}.json"
+    receipt = dict(operator_sha256=local_operator(), started=now(), run_id=key_id(key),
+                   sha256=digest, state="REQUESTED")
+    path.write_text(json.dumps(receipt, indent=2), encoding="utf8")
+    try:
+        record = submit(config=config, approved_sha256=digest, key=key, timeout=timeout)
+        receipt.update(state=record["state"], spec_sha256=record["spec_sha256"])
+        return record
+    except BaseException as exc:
+        receipt.update(state="NOT_COMPLETED", error=type(exc).__name__)
+        raise
+    finally:
+        receipt["finished"] = now()
+        temp = path.with_suffix(".tmp")
+        temp.write_text(json.dumps(receipt, indent=2), encoding="utf8")
+        temp.replace(path)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -199,10 +223,7 @@ def main():
     approve.add_argument("--timeout", type=float)
     args = parser.parse_args()
     if args.command == "approve":
-        from .__main__ import submit
-        key = "approve:" + str(args.config.resolve()) + ":" + args.sha256
-        record = submit(config=args.config, approved_sha256=args.sha256, key=key,
-                        timeout=args.timeout)
+        record = approve_local(args.config, args.sha256, args.timeout)
         print(record["run_id"])
         print(record["primary_metric"], record["primary_scores"])
         return

@@ -81,6 +81,21 @@ def test_review_does_not_repair_bad_labels():
     assert planner.spec is None
 
 
+def test_local_approval_audit_and_reuse():
+    planner = Planner(DATA, "audit")
+    planner.inspect_dataset()
+    planner.propose_experiment(["bm25"], 3, "recall")
+    config, digest = planner.save("offline-draft")
+    first = agent.approve_local(config, digest, 30)
+    assert agent.approve_local(config, digest, 30)["run_id"] == first["run_id"]
+    config.write_text(config.read_text() + "# edited")
+    with pytest.raises(ValueError):
+        agent.approve_local(config, digest, 30)
+    logs = [json.loads(p.read_text()) for p in (agent.PLANS / "approvals").glob("*.json")]
+    assert sorted(r["state"] for r in logs) == ["COMPLETED", "COMPLETED", "NOT_COMPLETED"]
+    assert all(r["run_id"] == first["run_id"] and r["sha256"] == digest for r in logs)
+
+
 def test_clarification_does_not_create_config():
     from google.adk.models.base_llm import BaseLlm
     from google.adk.models.llm_response import LlmResponse
