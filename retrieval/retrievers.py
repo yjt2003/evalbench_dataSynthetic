@@ -1,0 +1,47 @@
+import re
+
+import numpy as np
+import onnxruntime as ort
+from rank_bm25 import BM25Okapi
+from tokenizers import Tokenizer
+
+from . import model
+
+
+def words(text):
+    return re.findall(r"\w+", text.casefold())
+
+
+class BM25:
+    def __init__(self, texts):
+        self.index = BM25Okapi([words(t) for t in texts])
+
+    def scores(self, query):
+        return self.index.get_scores(words(query))
+
+
+class MiniLM:
+    def __init__(self, texts):
+        model.verify()
+        self.tokenizer = Tokenizer.from_file(str(model.CACHE / "tokenizer.json"))
+        self.tokenizer.enable_truncation(max_length=256)
+        self.session = ort.InferenceSession(
+            str(model.CACHE / "model_quantized.onnx"), providers=["CPUExecutionProvider"]
+        )
+        self.index = np.stack([self.encode(t) for t in texts])
+
+    def encode(self, text):
+        tokens = self.tokenizer.encode(text)
+        inputs = {
+            "input_ids": [tokens.ids],
+            "attention_mask": [tokens.attention_mask],
+            "token_type_ids": [tokens.type_ids],
+        }
+        # Single unpadded sequence, so every token participates in mean pooling.
+        hidden = self.session.run(None, {k: np.array(v, dtype=np.int64)
+                                         for k, v in inputs.items()})[0]
+        vector = hidden[0].mean(axis=0)
+        return vector / np.linalg.norm(vector)
+
+    def scores(self, query):
+        return self.index @ self.encode(query)

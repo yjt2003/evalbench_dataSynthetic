@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "source": "Handcrafted synthetic campus scenarios in English. Positive judgments only. Smoke test, not a research benchmark.",
+  "split": "test",
+  "documents": 12,
+  "queries": 8
+}
