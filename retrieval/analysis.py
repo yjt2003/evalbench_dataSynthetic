@@ -1,0 +1,92 @@
+"""Offline replay of ranking metrics and paired comparison of campus services."""
+import csv
+import math
+import random
+from collections import defaultdict
+from pathlib import Path
+from statistics import mean, quantiles
+
+from . import campus
+from .data import load_dataset
+from .metrics import score_predictions
+
+
+def rows_from(folder, name):
+    with (folder / f"{name}.csv").open(encoding="utf8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def verify(record, folder):
+    """Recompute grading and aggregation without invoking either retriever."""
+    docs, queries, labels, dataset = load_dataset(Path(record["path"]))
+    if dataset["sha256"] != record["dataset"]["sha256"]:
+        raise ValueError("dataset sha256 mismatch")
+    k = record["k"]
+    predictions = {name: {qid: [] for qid in queries} for name in record["spec"]["retrievers"]}
+    for row in rows_from(folder, "rankings"):
+        did = row["document"]
+        top = predictions[row["model"]][row["query"]]
+        score = float(row["score"])
+        if (did not in docs or not math.isfinite(score) or int(row["rank"]) != len(top) + 1
+                or (top and (-score, did) < (-top[-1][1], top[-1][0]))):
+            raise ValueError(f"invalid ranking for {row['query']}")
+        top.append((did, score))
+    if any(len(top) != k for model in predictions.values() for top in model.values()):
+        raise ValueError("incomplete rankings")
+    groups = None
+    if dataset.get("generator") == "campus":
+        _, metadata = campus.generate(dataset["split"], dataset["seed"])
+        groups = {qid: item["group"] for qid, item in metadata.items()}
+    results = score_predictions(predictions, labels, k, groups)
+    if results["summary"] != record["summary"]:
+        raise ValueError("manifest summary differs from rankings")
+    primary = record.get("primary_metric")
+    if primary and record["primary_scores"] != {r["model"]: r[primary] for r in results["summary"]}:
+        raise ValueError("primary scores differ from rankings")
+    for name, rows in results.items():
+        expected = [{key: str(v) for key, v in row.items()} for row in rows]
+        if rows_from(folder, name) != expected:
+            raise ValueError(f"{name}.csv differs from recomputed results")
+
+
+def paired_summary(record, rows):
+    """Compare MiniLM with BM25, keeping repeated campus templates together."""
+    if {r["model"] for r in record["summary"]} != {"bm25", "minilm"}:
+        return []
+    metric = record["primary_metric"]
+    scores = {"bm25": {}, "minilm": {}}
+    for row in rows:
+        values = scores[row["model"]]
+        if row["query"] in values:
+            raise ValueError("duplicate query in paired comparison")
+        values[row["query"]] = float(row[metric])
+    if (scores["bm25"].keys() != scores["minilm"].keys()
+            or len(scores["bm25"]) != record["dataset"]["queries"]):
+        raise ValueError("paired query IDs do not match")
+    delta = {qid: scores["minilm"][qid] - value for qid, value in scores["bm25"].items()}
+    wins = sum(v > 0 for v in delta.values())
+    losses = sum(v < 0 for v in delta.values())
+    lines = [f"## 逐查询配对比较 · {metric}", "",
+             f"MiniLM 减 BM25 的平均差为 {mean(delta.values()):+.4f}。"
+             f"MiniLM 领先 {wins} 条，持平 {len(delta)-wins-losses} 条，落后 {losses} 条。", ""]
+    for title, sign in [("提升", 1), ("下降", -1)]:
+        items = sorted((sign * v, qid) for qid, v in delta.items() if sign * v > 0)
+        if items:
+            lines.append(f"- {title}最大的查询（最多 3 条） " + "、".join(
+                f"{qid} ({sign * d:+.4f})" for d, qid in reversed(items[-3:])))
+    dataset = record["dataset"]
+    if dataset.get("generator") == "campus" and dataset["version"] == campus.VERSION:
+        _, queries = campus.generate(dataset["split"], dataset["seed"])
+        clusters = defaultdict(list)
+        for qid, diff in delta.items():
+            clusters[queries[qid]["service"]].append(diff)
+        if len({len(v) for v in clusters.values()}) != 1:
+            raise ValueError("unbalanced campus service clusters")
+        means = [mean(v) for v in clusters.values()]
+        rng = random.Random(42)
+        samples = [sum(rng.choices(means, k=len(means))) / len(means) for _ in range(2000)]
+        cutoffs = quantiles(samples, n=40, method="inclusive")
+        lines.extend(["", f"按 {len(means)} 个服务类别整组配对重采样，均值差的 95% 百分位区间为 "
+                      f"[{cutoffs[0]:+.4f}, {cutoffs[-1]:+.4f}]（2000 次，种子 42）。"
+                      "该区间仅描述改变服务类别组合时的波动，不能外推到真实用户。"])
+    return lines + [""]

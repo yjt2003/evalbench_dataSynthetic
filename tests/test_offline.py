@@ -19,8 +19,25 @@ def test_draft_and_report_without_model(tmp_path, monkeypatch):
     path = next(agent.PLANS.glob("*/experiment.yaml"))
     record = submit(config=path)
     assert "onnxruntime" not in record["packages"]
-    report = render(record, experiment.ROOT / record["run_id"])
+    folder = experiment.run_path(record["run_id"])
+    report = render(record, folder, check=True)
     assert "0.7500" in report and "Q4, Q6" in report
+    (folder / "summary.csv").write_text("model\nbm25\n")
+    with pytest.raises(ValueError, match="differs"):
+        render(record, folder, check=True)
+
+
+def test_paired_report_checks_keys():
+    from retrieval.analysis import paired_summary
+
+    record = dict(summary=[{"model": "bm25"}, {"model": "minilm"}],
+                  primary_metric="mrr@3", dataset={"queries": 1})
+    rows = [{"query": "q", "model": name, "mrr@3": score}
+            for name, score in [("bm25", 1), ("minilm", .5)]]
+    assert "-0.5000" in "".join(paired_summary(record, rows))
+    rows[0]["query"] = "other"
+    with pytest.raises(ValueError, match="IDs"):
+        paired_summary(record, rows)
 
 
 def test_failed_report(tmp_path):

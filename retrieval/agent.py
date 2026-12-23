@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 import hashlib
+import inspect
 import json
 from pathlib import Path
 from uuid import uuid4
@@ -99,8 +100,9 @@ async def plan(planner, request, model):
 
     if not request.strip():
         raise ValueError("empty research request")
-    agent = LlmAgent(name="experiment_planner", model=model, instruction=INSTRUCTION,
-                     tools=[planner.inspect_dataset, planner.propose_experiment])
+    tools = [planner.inspect_dataset, planner.propose_experiment]
+    allowed = {fn.__name__: inspect.signature(fn) for fn in tools}
+    agent = LlmAgent(name="experiment_planner", model=model, instruction=INSTRUCTION, tools=tools)
     message = types.Content(role="user", parts=[types.Part(text=request)])
     async with InMemoryRunner(agent=agent, app_name="retrieval") as runner:
         session = await runner.session_service.create_session(app_name="retrieval", user_id="local")
@@ -109,7 +111,14 @@ async def plan(planner, request, model):
             run_config=RunConfig(max_llm_calls=4),
         ):
             if event.error_code:
+                planner.events.append({"error": event.error_code, "time": now()})
                 raise RuntimeError(event.error_code)
+            for call in event.get_function_calls():
+                try:
+                    allowed[call.name].bind(**(call.args or {}))
+                except (KeyError, TypeError) as exc:
+                    planner.events.append({"tool": call.name, "time": now(), "accepted": False})
+                    raise ValueError("forbidden tool or invalid argument list") from exc
             if event.is_final_response() and planner.spec is None:
                 text = "".join(p.text or "" for p in event.content.parts) if event.content else ""
                 raise ValueError(f"No proposal. Model response: {text[:500]}")

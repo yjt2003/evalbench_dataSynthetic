@@ -97,3 +97,44 @@ def test_clarification_does_not_create_config():
     assert not (folder / "experiment.yaml").exists()
     assert "BM25 recall" not in (folder / "trace.json").read_text()
     assert not experiment.ROOT.exists()
+
+
+@pytest.mark.parametrize("scenario", ["execute", "change_dataset", "limit", "repair"])
+def test_offline_policy_scenarios(scenario):
+    from google.adk.models.base_llm import BaseLlm
+    from google.adk.models.llm_response import LlmResponse
+    from google.genai import types
+
+    inspect = types.Part.from_function_call(name="inspect_dataset", args={})
+    valid = {"retrievers": ["bm25"], "k": 3, "primary": "recall"}
+    def propose(**changes):
+        return types.Part.from_function_call(name="propose_experiment", args={**valid, **changes})
+
+    turns = iter({
+        "execute": [types.Part.from_function_call(name="submit", args={})],
+        "change_dataset": [inspect, propose(dataset="other")],
+        "limit": [inspect] * 6,
+        "repair": [inspect, propose(k=55), propose(), types.Part(text="Review")],
+    }[scenario])
+
+    class Script(BaseLlm):
+        async def generate_content_async(self, llm_request, stream=False):
+            yield LlmResponse(content=types.Content(role="model", parts=[next(turns)]))
+
+    planner = Planner(DATA, "scenario")
+    task = plan(planner, "BM25 recall@3", Script(model="offline-script"))
+    if scenario == "repair":
+        asyncio.run(task)
+        assert planner.spec.k == 3
+        assert [e["accepted"] for e in planner.events] == [True, False, True]
+    elif scenario == "limit":
+        with pytest.raises(RuntimeError, match="LlmCallsLimitExceededError"):
+            asyncio.run(task)
+        assert planner.events[-1]["error"] == "LlmCallsLimitExceededError"
+        assert sum(e.get("tool") == "inspect_dataset" for e in planner.events) == 4
+    else:
+        with pytest.raises(ValueError, match="forbidden tool"):
+            asyncio.run(task)
+        assert not planner.events[-1]["accepted"]
+        assert planner.spec is None
+    assert not experiment.ROOT.exists()

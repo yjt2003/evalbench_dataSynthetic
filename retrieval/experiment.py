@@ -109,6 +109,22 @@ def read_run(run_id):
     return json.loads(path.read_text(encoding="utf8"))
 
 
+def history():
+    """List local attempts, including runs predating lifecycle tracking."""
+    entries = []
+    for path in ROOT.glob("*/manifest.json"):
+        try:
+            record = read_run(path.parent.name)
+            entries.append(dict(run_id=path.parent.name, state=record.get("state", "LEGACY"),
+                                started=record.get("started", ""), k=record.get("k"),
+                                name=record.get("spec", {}).get("name"),
+                                parent=record.get("resumed_from"),
+                                error=record.get("error", {}).get("category")))
+        except (ValueError, OSError, AttributeError):
+            entries.append(dict(run_id=path.parent.name, state="UNREADABLE", started=""))
+    return sorted(entries, key=lambda row: row["started"], reverse=True)
+
+
 def compare(left, right):
     for run in (left, right):
         if run.get("state") != "COMPLETED":

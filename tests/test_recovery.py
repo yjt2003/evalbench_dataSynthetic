@@ -62,6 +62,7 @@ def test_resume_skips_completed_and_matches_clean(small_run, monkeypatch):
     assert resumed["resumed_from"] == run_id
     assert resumed["checkpoint_hits"] == 3 and resumed["completed_queries"] == 8
     assert read_run(run_id)["state"] == "CANCELLED"
+    assert experiment.history()[0]["parent"] == run_id
     fresh = submit(config=small_run)
     for file in fresh["artifacts"]:
         assert (run_path(fresh["run_id"]) / file).read_bytes() == (

@@ -6,20 +6,18 @@ import platform
 import subprocess
 from importlib.metadata import version
 from pathlib import Path
-from statistics import mean
 
 import numpy as np
 from filelock import FileLock
 
 from . import campus, model, recovery
 from .data import load_dataset
-from .experiment import ExperimentSpec, Run, compare, read_run
-from .metrics import evaluate
+from .experiment import ExperimentSpec, Run, compare, history, read_run
+from .metrics import score_predictions
 from .retrievers import BM25, MiniLM
 
 
 def benchmark(docs, queries, labels, k, engines, groups=None, on_scoring=None, progress=None):
-    rows, rankings, summary, grouped = [], [], [], []
     ids = sorted(docs)
     predictions = {}
     for name, engine in engines.items():
@@ -43,37 +41,7 @@ def benchmark(docs, queries, labels, k, engines, groups=None, on_scoring=None, p
                 progress.put(name, qid, top)
     if on_scoring:
         on_scoring()
-    for name, predictions_by_id in predictions.items():
-        scores = []
-        for qid, top in predictions_by_id.items():
-            if progress:
-                progress.check()
-            metrics = evaluate([did for did, _ in top], labels[qid], k)
-            scores.append(metrics)
-            row = dict(model=name, query=qid, **metrics)
-            if groups:
-                row["group"] = groups[qid]
-                row["hard_negative_at_1"] = int(labels[qid].get(top[0][0]) == 0)
-            rows.append(row)
-            for rank, (did, value) in enumerate(top, 1):
-                pair = dict(model=name, query=qid, rank=rank, document=did,
-                            score=float(value), grade=labels[qid].get(did, 0))
-                if groups:
-                    pair["judged"] = did in labels[qid]
-                rankings.append(pair)
-        summary.append(dict(model=name, **{
-            key: mean(m[key] for m in scores) for key in scores[0]
-        }))
-        if groups:
-            for group in sorted(set(groups.values())):
-                subset = [r for r in rows if r["model"] == name and r["group"] == group]
-                averages = {key: mean(r[key] for r in subset)
-                            for key in [*scores[0], "hard_negative_at_1"]}
-                grouped.append(dict(model=name, group=group, queries=len(subset), **averages))
-    results = {"summary": summary, "per_query": rows, "rankings": rankings}
-    if groups:
-        results["by_group"] = grouped
-    return results
+    return score_predictions(predictions, labels, k, groups, progress)
 
 
 def execute(run, progress, config=None, dataset=None, k=None, approved_sha256=None, parent=None):
@@ -183,17 +151,21 @@ def main():
     parser.add_argument("--key", help="Idempotency key for a YAML submission")
     parser.add_argument("--timeout", type=float, help="Cooperative time budget in seconds")
     mode.add_argument("--status", metavar="RUN_ID")
+    mode.add_argument("--history", action="store_true")
     mode.add_argument("--compare", nargs=2, metavar=("BASE", "NEW"))
     parser.add_argument("--dataset", type=Path)
     parser.add_argument("--k", type=int)
     args = parser.parse_args()
     if args.key is not None and not args.config:
         parser.error("--key requires --config")
-    if args.timeout is not None and (args.status or args.compare or args.cancel):
+    if args.timeout is not None and (args.status or args.compare or args.cancel or args.history):
         parser.error("--timeout only applies to execution")
-    if (args.config or args.status or args.compare or args.resume or args.cancel) and (args.dataset or args.k is not None):
+    if (args.config or args.status or args.compare or args.resume or args.cancel or args.history) and (
+            args.dataset or args.k is not None):
         parser.error("--dataset and --k are only available in direct mode")
-    if args.cancel:
+    if args.history:
+        print(json.dumps(history(), indent=2, ensure_ascii=False))
+    elif args.cancel:
         recovery.request_cancel(args.cancel)
     elif args.status:
         print(json.dumps(read_run(args.status), indent=2))
