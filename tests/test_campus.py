@@ -1,0 +1,92 @@
+import csv
+import json
+
+import pytest
+
+from retrieval import campus
+from retrieval.__main__ import benchmark
+from retrieval.data import load_dataset
+from retrieval.synthetic import audit, build, check_overlap, write_review
+
+
+def test_seeded_generation(tmp_path):
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    for path in (first, second):
+        build(path, 42)
+        write_review(path)
+    assert audit(first) == audit(second)
+    assert (first / "review.csv").read_bytes() == (second / "review.csv").read_bytes()
+    with (first / "review.csv").open(encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    assert {(r["split"], r["group"]) for r in rows} == {
+        (s, g) for s in campus.SITES for g in campus.GROUPS
+    }
+    assert not any(r["human_grade"] for r in rows)
+    with pytest.raises(FileExistsError):
+        build(first, 17)
+    assert campus.generate("dev", 17)[0] != campus.generate("dev", 42)[0]
+
+
+@pytest.mark.parametrize("split", ["dev", "test"])
+def test_label_semantics(split):
+    docs, queries = campus.generate(split, 42)
+    for q in queries.values():
+        labels = campus.judgments(docs, q)
+        assert sum(labels.values()) == (2 if q["group"] == "multi" else 1)
+        for did, d in docs.items():
+            matches = (d["site"] == q["site"] and d["service"] == q["service"]
+                       and q["period"] in (None, d["period"]))
+            assert (labels.get(did) == 1) == matches
+            if labels.get(did) == 0:
+                assert d["service"] == q["service"]
+                assert (d["site"] == q["site"]) != (q["period"] in (None, d["period"]))
+        assert 0 in labels.values()
+
+
+@pytest.mark.parametrize("change", ["flip", "remove", "group", "text"])
+def test_corruption_rejected(tmp_path, change):
+    root = tmp_path / "data"
+    build(root, 42)
+    dev = root / "dev"
+    if change in ("flip", "remove"):
+        path = dev / "qrels.tsv"
+        rows = path.read_text().splitlines()
+        i = next(i for i, line in enumerate(rows) if line.endswith("\t0"))
+        if change == "flip":
+            rows[i] = rows[i][:-1] + "1"
+        else:
+            rows.pop(i)
+    else:
+        path = dev / "queries.jsonl"
+        rows = path.read_text().splitlines()
+        record = json.loads(rows[0])
+        record[change] = "changed"
+        rows[0] = json.dumps(record)
+    path.write_text("\n".join(rows) + "\n")
+    with pytest.raises(ValueError, match="inconsistent"):
+        load_dataset(dev)
+
+
+@pytest.mark.parametrize("test", [{"id": "other"}, {"q": "Example  QUERY "}])
+def test_leakage(test):
+    with pytest.raises(ValueError, match="overlap"):
+        check_overlap({"id": "example query"}, test)
+
+
+def test_grouped_near_miss_excludes_unjudged():
+    class Fixed:
+        def __init__(self, texts):
+            pass
+
+        def scores(self, query):
+            return [1, 0]
+
+    results = benchmark({"a": "a", "b": "b"}, {"q": "x", "r": "y", "s": "z"},
+                        {"q": {"a": 0, "b": 1}, "r": {"b": 1}, "s": {"a": 1}},
+                        1, {"fixed": Fixed}, {"q": "hard", "r": "hard", "s": "easy"})
+    easy, hard = results["by_group"]
+    assert hard["hard_negative_at_1"] == .5
+    assert hard["recall@1"] == 0
+    assert easy["recall@1"] == 1
+    assert [r["judged"] for r in results["rankings"]] == [True, False, True]
