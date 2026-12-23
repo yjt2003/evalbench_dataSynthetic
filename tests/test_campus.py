@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from retrieval import campus, crosscheck
+from retrieval import blind, campus, crosscheck
 from retrieval.__main__ import benchmark
 from retrieval.data import load_dataset
 from retrieval.synthetic import audit, build, check_overlap, write_review
@@ -38,6 +38,20 @@ def test_visible_text_independent_of_ids():
     queries["q"] = queries["q"].replace("before", "after")
     with pytest.raises(ValueError, match="disagree"):
         crosscheck.check(docs, queries, labels)
+
+
+def test_blind_review_omits_reference_labels(tmp_path):
+    root = tmp_path / "data"
+    build(root, 42)
+    write_review(root)
+    path = root / "blind.html"
+    blind.export(root, root / "review.csv", path)
+    raw = path.read_text(encoding="utf8")
+    payload, _ = json.JSONDecoder().raw_decode(raw.split("const {version,rows}=")[1])
+    assert len(payload["rows"]) == 36
+    assert all(row["human_grade"] == "" and "grade" not in row for row in payload["rows"])
+    with pytest.raises(FileExistsError):
+        blind.export(root, root / "review.csv", path)
 
 
 @pytest.mark.parametrize("split", ["dev", "test"])

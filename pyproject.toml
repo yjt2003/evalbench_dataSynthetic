@@ -79,7 +79,7 @@ google-evalbench = "evalbench.evalbench:run"
 include = ["evalbench*", "retrieval*"]
 
 [tool.setuptools.package-data]
-retrieval = ["dashboard.html"]
+retrieval = ["dashboard.html", "blind.html"]
 
 [dependency-groups]
 dev = [
