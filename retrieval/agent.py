@@ -2,7 +2,6 @@
 import argparse
 import asyncio
 import hashlib
-import inspect
 import json
 import os
 from pathlib import Path
@@ -11,18 +10,12 @@ from uuid import uuid4
 import yaml
 from pydantic import ValidationError
 
+from .contracts import INSTRUCTION, TOOLS, VERSION as POLICY_VERSION, profile, validate_call, validate_result
 from .data import load_dataset
-from .experiment import ExperimentSpec, key_id, local_operator, now
+from .experiment import ExperimentSpec, key_id, local_operator, now, spec_digest, run_path, read_run
 from .planning import Limits, Meter, StopPlanning, preflight, reason, SECRET
 
 PLANS = Path("results/agent")
-POLICY_VERSION = "2.0.0"
-INSTRUCTION = """Translate the researcher's request into one retrieval proposal.
-First call inspect_dataset. Then call propose_experiment with exactly the requested
-retrievers (bm25, minilm or hybrid), primary metric (precision, recall, mrr or ndcg) and k.
-Never substitute a different experiment. If any parameter is missing, conflicting
-or impossible, ask for clarification instead. You cannot approve or run a job.
-Do not claim that an experiment has run."""
 
 
 class Planner:
@@ -41,29 +34,33 @@ class Planner:
         if self.metadata is None:
             self.metadata = load_dataset(self.path)[3]
         event["accepted"] = True
-        return {key: self.metadata[key] for key in ("documents", "queries")}
+        counts = {key: self.metadata[key] for key in ("documents", "queries")}
+        event["output"] = counts
+        return validate_result("inspect_dataset", counts)
 
     def propose_experiment(self, retrievers: list[str], k: int, primary: str) -> dict:
         """Propose the requested retrievers, cutoff and primary metric for human review."""
         event = {"tool": "propose_experiment", "time": now(), "accepted": False}
         self.events.append(event)
         if self.metadata is None:
-            return {"error": "inspect_dataset first"}
+            return validate_result(event["tool"], {"error": "inspect_dataset first"})
         if self.spec is not None:
             raise ValueError("multiple proposals in the same request")
         try:
+            args = validate_call(event["tool"], dict(retrievers=retrievers, k=k, primary=primary))
+            event["input"] = args.model_dump()
             candidate = ExperimentSpec(
                 name=self.name, dataset=self.path.as_posix(), version=self.metadata["version"],
                 sha256=self.metadata["sha256"], retrievers=retrievers, k=k, primary=primary,
             )
             candidate.check(self.metadata)
         except ValidationError as exc:
-            return {"error": [e["msg"] for e in exc.errors()]}
+            return validate_result(event["tool"], {"error": [e["msg"] for e in exc.errors()]})
         except ValueError as exc:
-            return {"error": str(exc)}
+            return validate_result(event["tool"], {"error": str(exc)})
         self.spec = candidate
         event["accepted"] = True
-        return {"status": "awaiting human review"}
+        return validate_result(event["tool"], {"status": "awaiting human review"})
 
     def review(self, spec):
         self.inspect_dataset()
@@ -84,7 +81,7 @@ class Planner:
     def persist_trace(events, model_name, request, **outcome):
         folder = PLANS / str(uuid4())
         folder.mkdir(parents=True)
-        trace = {"model": model_name, "policy_version": POLICY_VERSION,
+        trace = {"model": model_name, "policy_version": POLICY_VERSION, "profile_sha256": spec_digest(profile()),
                  "events": events, **outcome}
         if request is not None:
             trace["request_sha256"] = hashlib.sha256(request.encode()).hexdigest()
@@ -142,8 +139,7 @@ async def _run(planner, request, model, meter):
     from google.adk.runners import InMemoryRunner
     from google.genai import types
 
-    tools = [planner.inspect_dataset, planner.propose_experiment]
-    allowed = {fn.__name__: inspect.signature(fn) for fn in tools}
+    tools = [getattr(planner, name) for name in TOOLS]
     agent = LlmAgent(name="experiment_planner", model=model, instruction=INSTRUCTION, tools=tools,
                      before_model_callback=meter.before, after_model_callback=meter.after,
                      on_model_error_callback=meter.on_error)
@@ -163,12 +159,13 @@ async def _run(planner, request, model, meter):
                 raise StopPlanning("PROVIDER")
             calls = event.get_function_calls()
             if len(calls) > 1:
+                planner.events.append(dict(time=now(), accepted=False, error="PARALLEL_TOOLS"))
                 raise StopPlanning("PARALLEL_TOOLS")
             for call in calls:
                 try:
-                    allowed[call.name].bind(**(call.args or {}))
-                except (KeyError, TypeError) as exc:
-                    planner.events.append({"tool": call.name if call.name in allowed else "unknown",
+                    validate_call(call.name, call.args or {})
+                except (ValueError, TypeError) as exc:
+                    planner.events.append({"tool": call.name if call.name in TOOLS else "unknown",
                                            "time": now(), "accepted": False})
                     raise ValueError("forbidden tool or invalid argument list") from exc
             if event.is_final_response() and planner.spec is None:
@@ -176,6 +173,64 @@ async def _run(planner, request, model, meter):
                 raise ValueError(f"No proposal. Model response: {text[:500]}")
     if not planner.spec:
         raise ValueError("no validated proposal")
+
+
+def proposal_trace(config, digest):
+    """Only link planner output inside the local proposal store."""
+    source = config.parent / "trace.json"
+    if (config.parent.parent.resolve() != PLANS.resolve() or not source.is_file()
+            or source.is_symlink() or config.name != "experiment.yaml"):
+        return None
+    trace = json.loads(source.read_text(encoding="utf8"))
+    if trace.get("status") != "PROPOSED" or trace.get("sha256") != digest:
+        raise ValueError("proposal does not match its trace")
+    return trace
+
+
+def replay(run_id):
+    """Recheck the accepted tool input locally, without running a model or a job."""
+    from .analysis import verify
+
+    folder = run_path(run_id)
+    record = read_run(run_id)
+    verify(record, folder)
+    link = json.loads((folder / "agent.json").read_text(encoding="utf8"))
+    trace = link["trace"]
+    if (link["run_id"] != record["run_id"] or link["trace_sha256"] != spec_digest(trace)
+            or trace["sha256"] != record["source"]["sha256"]
+            or trace["profile_sha256"] != spec_digest(profile())):
+        raise ValueError("agent replay inputs changed")
+    spec = ExperimentSpec.model_validate(record["spec"])
+    planner = Planner(spec.dataset, spec.name)
+    for event in trace["events"]:
+        if not event.get("accepted"):
+            continue
+        tool = event["tool"]
+        if tool == "review_spec":
+            planner.review(spec)
+        else:
+            args = validate_call(tool, event.get("input", {}))
+            result = getattr(planner, tool)(**args.model_dump())
+            if "error" in result or ("output" in event and result != event["output"]):
+                raise ValueError("tool replay mismatch")
+    if planner.spec != spec:
+        raise ValueError("proposal replay mismatch")
+    return dict(run_id=run_id, spec_sha256=record["spec_sha256"], replay="MATCH")
+
+
+def link_trace(record, trace, operator):
+    if trace is None:
+        return
+    target = run_path(record["run_id"]) / "agent.json"
+    payload = dict(run_id=record["run_id"], operator_sha256=operator,
+                   trace=trace, trace_sha256=spec_digest(trace))
+    if target.exists():
+        if json.loads(target.read_text(encoding="utf8"))["trace_sha256"] != payload["trace_sha256"]:
+            raise ValueError("existing run belongs to another trace")
+        return
+    temp = target.with_suffix(".tmp")
+    temp.write_text(json.dumps(payload, indent=2), encoding="utf8")
+    temp.replace(target)
 
 
 def approve_local(config, digest, timeout):
@@ -189,7 +244,9 @@ def approve_local(config, digest, timeout):
                    sha256=digest, state="REQUESTED")
     path.write_text(json.dumps(receipt, indent=2), encoding="utf8")
     try:
+        trace = proposal_trace(config, digest)
         record = submit(config=config, approved_sha256=digest, key=key, timeout=timeout)
+        link_trace(record, trace, receipt["operator_sha256"])
         receipt.update(state=record["state"], spec_sha256=record["spec_sha256"])
         return record
     except BaseException as exc:
@@ -211,6 +268,7 @@ def main():
     for field in ("dataset", "request", "model", "name"):
         propose.add_argument("--" + field, required=True)
     commands.add_parser("review", help="Offline preflight").add_argument("config", type=Path)
+    commands.add_parser("replay", help="Replay approved tools offline").add_argument("run_id")
     draft = commands.add_parser("draft", help="Create a validated proposal offline")
     draft.add_argument("--dataset", type=Path, required=True)
     draft.add_argument("--name", required=True)
@@ -222,6 +280,9 @@ def main():
     approve.add_argument("--sha256", required=True)
     approve.add_argument("--timeout", type=float)
     args = parser.parse_args()
+    if args.command == "replay":
+        print(json.dumps(replay(args.run_id)))
+        return
     if args.command == "approve":
         record = approve_local(args.config, args.sha256, args.timeout)
         print(record["run_id"])

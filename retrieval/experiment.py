@@ -72,12 +72,17 @@ def local_operator():
 
 class Run:
     def __init__(self, key=None):
+        from .contracts import VERSION, profile
+
         self.path = ROOT / (key_id(key) if key is not None else str(uuid4()))
         self.path.mkdir(parents=True)
-        self.record = dict(run_id=self.path.name, started=now(), history=[])
+        self.record = dict(run_id=self.path.name, started=now(), history=[],
+                           policy_version=VERSION, profile_sha256=spec_digest(profile()))
         self.transition("CREATED")
 
     def transition(self, state, **fields):
+        from .contracts import RunManifest
+
         current = self.record.get("state")
         expected = NEXT.get(current) if current else "CREATED"
         if state != expected and not (current in NEXT and state in ("FAILED", "CANCELLED")):
@@ -87,6 +92,7 @@ class Run:
             fields["finished"] = timestamp
         history = self.record["history"] + [dict(state=state, time=timestamp)]
         record = dict(self.record, **fields, state=state, history=history)
+        RunManifest.model_validate(record)
         tmp = self.path / "manifest.tmp"
         tmp.write_text(json.dumps(record, indent=2, allow_nan=False), encoding="utf8")
         tmp.replace(self.path / "manifest.json")

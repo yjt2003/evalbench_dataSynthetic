@@ -1,0 +1,66 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "dataset": {
+      "minLength": 1,
+      "title": "Dataset",
+      "type": "string"
+    },
+    "version": {
+      "minLength": 1,
+      "title": "Version",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "retrievers": {
+      "items": {
+        "enum": [
+          "bm25",
+          "minilm",
+          "hybrid"
+        ],
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Retrievers",
+      "type": "array"
+    },
+    "k": {
+      "minimum": 1,
+      "title": "K",
+      "type": "integer"
+    },
+    "primary": {
+      "default": "ndcg",
+      "enum": [
+        "precision",
+        "recall",
+        "mrr",
+        "ndcg"
+      ],
+      "title": "Primary",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "dataset",
+    "version",
+    "sha256",
+    "retrievers",
+    "k"
+  ],
+  "title": "PinnedSpec",
+  "type": "object"
+}

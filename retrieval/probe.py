@@ -88,15 +88,48 @@ async def run():
     return [await exercise(case, profile) for case in SCENARIOS]
 
 
+def compare_cases(baseline, current):
+    def index(rows):
+        items = {row["scenario"]: row for row in rows}
+        if (not items or len(items) != len(rows)
+                or any(type(r["passed"]) is not bool for r in rows)):
+            raise ValueError("invalid scenario set")
+        return items
+    old, new = index(baseline), index(current)
+    changes = {}
+    for key in sorted(old.keys() | new.keys()):
+        if key not in old or key not in new:
+            changes[key] = dict(status="added" if key in new else "removed")
+            continue
+        a, b = old[key], new[key]
+        status = "unchanged"
+        if a["expected"] != b["expected"]:
+            status = "expectation_changed"
+        elif a["passed"] != b["passed"]:
+            status = "improved" if b["passed"] else "regressed"
+        changes[key] = dict(status=status, previous=a["actual"], current=b["actual"],
+                            calls_delta=len(b["usage"]["calls"]) - len(a["usage"]["calls"]),
+                            tokens_delta=b["usage"]["reported_tokens"] - a["usage"]["reported_tokens"])
+    return changes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
+    parser.add_argument("--baseline", type=Path)
+    args = parser.parse_args()
     os.environ["RETRIEVAL_OFFLINE"] = "1"
     folder = Path("results/probe") / str(uuid4())
     folder.mkdir(parents=True)
     cases = asyncio.run(run())
     result = dict(policy_version=POLICY_VERSION, finished=now(), provider_contacted=False,
                   passed=all(c["passed"] for c in cases), scenarios=cases)
+    if args.baseline:
+        old = json.loads(args.baseline.read_text(encoding="utf8"))
+        result["baseline_version"] = old["policy_version"]
+        changes = compare_cases(old["scenarios"], cases)
+        result["changes"] = changes
+        if any(c["status"] in ("regressed", "removed", "expectation_changed") for c in changes.values()):
+            result["passed"] = False
     path = folder / "scenarios.json"
     path.write_text(json.dumps(result, indent=2), encoding="utf8")
     print(path)
