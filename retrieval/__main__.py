@@ -1,34 +1,41 @@
 import argparse
 import csv
+import hashlib
 import json
 import platform
 import subprocess
-from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
 from statistics import mean
-from uuid import uuid4
 
 import numpy as np
 
 from . import campus, model
 from .data import load_dataset
+from .experiment import ExperimentSpec, Run, compare, read_run
 from .metrics import evaluate
 from .retrievers import BM25, MiniLM
 
 
-def benchmark(docs, queries, labels, k, engines, groups=None):
+def benchmark(docs, queries, labels, k, engines, groups=None, on_scoring=None):
     rows, rankings, summary, grouped = [], [], [], []
     ids = sorted(docs)
+    predictions = {}
     for name, engine in engines.items():
         index = engine([docs[i] for i in ids])
-        scores = []
+        predictions[name] = {}
         for qid, text in queries.items():
             values = index.scores(text)
             if len(values) != len(ids) or not np.isfinite(values).all():
                 raise ValueError(f"{name}: invalid scores for {qid}")
             # Stable sort breaks score ties by document ID.
             top = sorted(zip(ids, values), key=lambda x: -x[1])[:k]
+            predictions[name][qid] = top
+    if on_scoring:
+        on_scoring()
+    for name, predictions_by_id in predictions.items():
+        scores = []
+        for qid, top in predictions_by_id.items():
             metrics = evaluate([did for did, _ in top], labels[qid], k)
             scores.append(metrics)
             row = dict(model=name, query=qid, **metrics)
@@ -57,21 +64,24 @@ def benchmark(docs, queries, labels, k, engines, groups=None):
     return results
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=Path, default=Path("datasets/synthetic_retrieval/v1"))
-    parser.add_argument("--k", type=int, default=3)
-    args = parser.parse_args()
-    docs, queries, labels, dataset = load_dataset(args.dataset)
-    if not 1 <= args.k <= len(docs):
-        parser.error("k must be between 1 and the corpus size")
-    run = Path("results/retrieval") / str(uuid4())
+def execute(run, config=None, dataset=None, k=None):
+    source = {"config": str(config)} if config else {"dataset": str(dataset or "datasets/synthetic_retrieval/v1"),
+                                                     "k": 3 if k is None else k}
+    run.transition("VALIDATING", source=source)
+    if config:
+        raw = config.read_text(encoding="utf8")
+        source["sha256"] = hashlib.sha256(raw.encode()).hexdigest()
+        spec = ExperimentSpec.parse_yaml(raw)
+        (run.path / "experiment.yaml").write_text(raw, encoding="utf8")
+    else:
+        spec = ExperimentSpec(name="local", **source, retrievers=["bm25", "minilm"])
+    docs, queries, labels, dataset = load_dataset(Path(spec.dataset))
     manifest = {
-        "run_id": run.name, "started": datetime.now(timezone.utc).isoformat(),
-        "dataset": dataset, "path": str(args.dataset), "k": args.k,
-        "model": model.MODEL, "revision": model.REVISION, "python": platform.python_version(),
+        "python": platform.python_version(),
         "packages": {p: version(p) for p in ("numpy", "rank-bm25", "onnxruntime", "tokenizers")},
     }
+    if "minilm" in spec.retrievers:
+        manifest.update(model=model.MODEL, revision=model.REVISION)
     if Path(".git").exists():
         manifest["commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         manifest["dirty"] = bool(subprocess.check_output(["git", "status", "--porcelain"]))
@@ -79,16 +89,59 @@ def main():
     if dataset.get("generator") == "campus":
         _, metadata = campus.generate(dataset["split"], dataset["seed"])
         groups = {key: item["group"] for key, item in metadata.items()}
-    results = benchmark(docs, queries, labels, args.k, {"bm25": BM25, "minilm": MiniLM}, groups)
-    run.mkdir(parents=True)
+    run.ready(spec, dataset, **manifest)
+    engines = {"bm25": BM25, "minilm": MiniLM}
+    run.transition("RUNNING")
+    results = benchmark(docs, queries, labels, spec.k,
+                        {key: engines[key] for key in spec.retrievers}, groups,
+                        on_scoring=lambda: run.transition("SCORING"))
+    artifacts = []
     for name, rows in results.items():
-        with (run / f"{name}.csv").open("w", newline="", encoding="utf8") as f:
+        path = run.path / f"{name}.csv"
+        with path.open("w", newline="", encoding="utf8") as f:
             writer = csv.DictWriter(f, fieldnames=rows[0])
             writer.writeheader()
             writer.writerows(rows)
-    manifest.update(finished=datetime.now(timezone.utc).isoformat(), summary=results["summary"])
-    (run / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf8")
-    print(run, *results["summary"], sep="\n")
+        artifacts.append(path.name)
+    primary = f"{spec.primary}@{spec.k}"
+    run.transition("COMPLETED", summary=results["summary"], artifacts=artifacts,
+                   primary_metric=primary,
+                   primary_scores={row["model"]: row[primary] for row in results["summary"]})
+    return run.record
+
+
+def submit(**options):
+    run = Run()
+    print(run.path, flush=True)
+    try:
+        return execute(run, **options)
+    except KeyboardInterrupt:
+        run.transition("CANCELLED")
+        raise
+    except Exception as exc:
+        run.transition("FAILED", error={"stage": run.record["state"],
+                                        "type": type(exc).__name__, "message": str(exc)})
+        raise
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--config", type=Path)
+    mode.add_argument("--status", metavar="RUN_ID")
+    mode.add_argument("--compare", nargs=2, metavar=("BASE", "NEW"))
+    parser.add_argument("--dataset", type=Path)
+    parser.add_argument("--k", type=int)
+    args = parser.parse_args()
+    if (args.config or args.status or args.compare) and (args.dataset or args.k is not None):
+        parser.error("--dataset and --k are only available in direct mode")
+    if args.status:
+        print(json.dumps(read_run(args.status), indent=2))
+    elif args.compare:
+        print(json.dumps(compare(*(read_run(key) for key in args.compare)), indent=2))
+    else:
+        record = submit(config=args.config, dataset=args.dataset, k=args.k)
+        print(*record["summary"], sep="\n")
 
 
 if __name__ == "__main__":

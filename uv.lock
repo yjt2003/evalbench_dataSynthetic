@@ -1445,6 +1445,8 @@ retrieval = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "onnxruntime" },
+    { name = "pydantic" },
+    { name = "pyyaml" },
     { name = "rank-bm25" },
     { name = "tokenizers" },
 ]
@@ -1488,7 +1490,9 @@ requires-dist = [
     { name = "protobuf" },
     { name = "pyaml-env" },
     { name = "pyarrow" },
+    { name = "pydantic", marker = "extra == 'retrieval'", specifier = ">=2,<3" },
     { name = "pymysql" },
+    { name = "pyyaml", marker = "extra == 'retrieval'", specifier = ">=6" },
     { name = "rank-bm25", marker = "extra == 'retrieval'", specifier = "==0.2.2" },
     { name = "ratelimit" },
     { name = "redis" },
