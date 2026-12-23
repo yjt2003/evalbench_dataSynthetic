@@ -94,7 +94,9 @@ def render(record, folder, *, check=False):
     return "\n".join(lines) + "\n"
 
 
-def write_report(record, folder, *, check=False, query=None):
+def write_report(record, folder, *, check=False, query=None, team=None):
+    if team and not query:
+        raise ValueError("team evidence requires a query")
     report = render(record, folder, check=check or query is not None)
     bundle = None
     if query is not None:
@@ -104,13 +106,22 @@ def write_report(record, folder, *, check=False, query=None):
                       dataset_sha256=record["dataset"]["sha256"],
                       measurements=knowledge.search(query, knowledge.evidence(record), 3),
                       guidance=knowledge.search(query, knowledge.notes(), 2))
+        sections = [("measurements", "本次已核验测量"), ("guidance", "项目文档，供核对方法")]
+        if team:
+            from .team import evidence, location
+            bundle["reviewed"] = knowledge.search(query, evidence(team, record["dataset"]["sha256"]), 3)
+            sections.append(("reviewed", "同数据集的团队审核资料"))
+            folder = location(team).parent / "reports" / team / record["run_id"]
+            folder.mkdir(exist_ok=True, parents=True)
         (folder / "evidence.json").write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf8")
         lines = ["", "## 本地证据索引", "", "检索词及完整命中片段见同目录 evidence.json。", ""]
-        for key, label in (("measurements", "本次已核验测量"), ("guidance", "项目文档，供核对方法")):
+        for key, label in sections:
             lines.extend(["### " + label, ""])
             if not bundle[key]:
                 lines.extend(["未命中。", ""])
             for hit in bundle[key]:
+                if key == "reviewed":
+                    lines.extend([f"来源运行 {hit['run_id']} · 审核时间 {hit['reviewed']}", ""])
                 lines.extend([f"`{hit['source']}` · SHA256 `{hit['revision']}`", ""])
                 snippet = hit["text"][:360] + ("…" if len(hit["text"]) > 360 else "")
                 lines.extend("    " + line for line in snippet.splitlines())
@@ -127,10 +138,14 @@ def main():
     parser.add_argument("run_id")
     parser.add_argument("--verify", action="store_true", help="Recompute metrics from rankings and qrels")
     parser.add_argument("--query", help="Verify and attach a local evidence index to a completed report")
+    parser.add_argument("--team", help="Include reviewed evidence from the same dataset")
     args = parser.parse_args()
     record = experiment.read_run(args.run_id)
     folder = experiment.run_path(args.run_id)
-    write_report(record, folder, check=args.verify, query=args.query)
+    write_report(record, folder, check=args.verify, query=args.query, team=args.team)
+    if args.team:
+        from .team import location
+        folder = location(args.team).parent / "reports" / args.team / record["run_id"]
     print(folder / "report.md")
 
 
