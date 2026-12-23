@@ -1,0 +1,10 @@
+name: cranfield-binary
+dataset: results/cranfield-v1
+version: 1.0.0
+sha256: 7db06e9fd25f4e3879a4920bd10e6e2d5f3bee3de37e12624fe4d24ae4ca0900
+retrievers:
+- bm25
+- minilm
+- hybrid
+k: 3
+primary: ndcg

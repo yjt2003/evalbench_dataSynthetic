@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>相关性盲审 · EvalBench</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3eb;color:#182c29;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main,header{max-width:1060px;margin:auto;padding:24px}header,nav,footer,.options,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #bfc6bc}b{font:700 21px Georgia,serif}small,#count,#mark{font:14px Consolas,monospace;letter-spacing:.04em}
+#count,footer button:last-child{margin-left:auto}progress{accent-color:#126552;width:120px}
+button,input{font:inherit;border:1px solid #adbab2;background:transparent;border-radius:6px;padding:7px 14px;color:inherit}
+button{cursor:pointer}button:hover{background:#e0e7dc}button:disabled{opacity:.45;cursor:auto}
+button[aria-pressed=true],#save{background:#125846;color:white;border-color:#125846}#save:hover{background:#083b30}
+#mark{color:#a04124}h1{font:normal clamp(24px,3vw,38px)/1.25 Georgia,serif;margin:16px 0;max-width:860px}
+p{margin:12px 0 22px;font-size:14px;color:#52635c}
+nav{gap:6px;margin:0 0 25px}nav button{font:15px Consolas,monospace;border-radius:3px}nav .done{box-shadow:inset 0 -4px #e49645}
+article{padding:18px 0;border-top:1px solid #c6cbc0}.row{gap:18px}
+.doc{flex:1;min-width:min(280px,100%);font:20px/1.42 Georgia,serif}input{width:100%;font-size:14px;margin-top:12px;background:#fffcf6}
+footer{border-top:1px solid #bfc6bc;padding-top:16px}#msg{font-size:14px}
+@media(max-width:600px){header,main{padding:16px}progress{display:none}#count{margin-left:0}.options button{padding:6px 10px}}
+</style>
+<header><b>EvalBench</b><span>相关性盲审</span><span id="count" aria-live="polite"></span><progress></progress><button id="save">导出审核表</button></header>
+<main>
+<nav aria-label="选择问题"></nav>
+<div id="mark"></div>
+<h1></h1>
+<p>逐篇判断文档能否满足查询。可选多篇，拿不准时保留待审并备注。关闭前请导出 CSV，页面不会自动保存。</p>
+<section></section>
+<footer><button id="prev">← 上一题</button><span id="msg" role="status"></span><button id="next">下一题 →</button></footer>
+</main>
+<script>
+const {version,rows}=__REVIEW__;
+const el=s=>document.querySelector(s);
+const keys=Object.keys(rows[0]), ids=[...new Set(rows.map(r=>r.qid))];
+let index=0, dirty=false;
+function add(root,tag,text){
+  const node=document.createElement(tag); node.textContent=text; root.append(node);return node;
+}
+const groups=ids.map(id=>rows.filter(row=>row.qid===id));
+const tabs=groups.map((group,i)=>{
+  const tab=add(el("nav"),"button",String(i+1).padStart(2,"0"));
+  tab.onclick=()=>show(i); return tab;
+});
+function update(){
+  const n=rows.filter(r=>r.human_grade!=="").length;
+  el("#count").textContent=n+" / "+rows.length+" 对";
+  el("progress").max=rows.length;el("progress").value=n;
+  tabs.forEach((tab,i)=>{
+    tab.setAttribute("aria-pressed",i===index);
+    tab.classList.toggle("done",groups[i].every(r=>r.human_grade!==""));
+  });
+}
+function edit(){dirty=true;el("#msg").textContent="有未导出的修改";update()}
+function show(i){
+  index=i;
+  const group=groups[i];
+  el("#prev").disabled=!i;el("#next").disabled=i===ids.length-1;
+  el("#mark").textContent="CAMPUS  "+version+"   /   "+group[0].split.toUpperCase()+"   /   "+group.length+" 篇候选";
+  el("h1").textContent=group[0].query;
+  el("section").replaceChildren();
+  group.forEach((r,j)=>{
+    const article=add(el("section"),"article",""), line=add(article,"div","");
+    line.className="row";
+    add(line,"small",String(j+1).padStart(2,"0"));
+    add(line,"div",r.document).className="doc";
+    const choices=add(line,"div","");choices.className="options";
+    const buttons=[["1","相关"],["0","不相关"],["","待审"]].map(([v,t])=>{
+      const b=add(choices,"button",t);
+      b.setAttribute("aria-pressed",r.human_grade===v);
+      b.onclick=()=>{r.human_grade=v;buttons.forEach(x=>x.setAttribute("aria-pressed",x===b));edit()};
+      return b;
+    });
+    const note=add(article,"input","");note.value=r.notes;note.placeholder="备注（选填）";
+    note.setAttribute("aria-label","第 "+(j+1)+" 篇备注");
+    note.oninput=()=>{r.notes=note.value;edit()};
+  });
+  update();window.scrollTo(0,0)
+}
+el("#prev").onclick=()=>show(index-1);
+el("#next").onclick=()=>show(index+1);
+el("#save").onclick=()=>{
+  const quote=s=>'"'+s.replaceAll('"','""')+'"';
+  const csv=[keys.map(quote).join(","),...rows.map(r=>keys.map(k=>{
+    const value=k==="notes" && /^\s*[=+@-]/.test(r[k]) ? "'"+r[k] : r[k];
+    return quote(value)
+  }).join(","))].join("\r\n");
+  const link=add(document.body,"a","");
+  link.href=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
+  link.download="campus-"+version+"-review.csv";link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);dirty=false;
+  el("#msg").textContent="已请求下载，请核对 CSV 文件";
+};
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true}});
+show(0);
+</script></html>

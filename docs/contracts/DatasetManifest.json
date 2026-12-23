@@ -1,0 +1,76 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "documents": {
+      "exclusiveMinimum": 0,
+      "title": "Documents",
+      "type": "integer"
+    },
+    "queries": {
+      "exclusiveMinimum": 0,
+      "title": "Queries",
+      "type": "integer"
+    },
+    "version": {
+      "minLength": 1,
+      "title": "Version",
+      "type": "string"
+    },
+    "source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source"
+    },
+    "split": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Split"
+    },
+    "generator": {
+      "anyOf": [
+        {
+          "const": "campus",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Generator"
+    },
+    "seed": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seed"
+    }
+  },
+  "required": [
+    "documents",
+    "queries",
+    "version"
+  ],
+  "title": "DatasetManifest",
+  "type": "object"
+}

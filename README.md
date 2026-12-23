@@ -1,6 +1,12 @@
 # EvalBench
 
-> **Fork notice**：本仓库是 `yjt2003/evalbench_dataSynthetic`，用于检索合成数据实验
+**检索实验 Agent**　从[技术总览与 16 节点进度](docs/technical-overview.md)查看当前能力、分模块设计、运行约束和待验收项。已有项目环境时，运行 `python -m retrieval.acceptance` 即可完成无模型权重的本地试验。
+
+环境准备和 SQLite 流程验证见[离线运行指南](docs/offline-retrieval.md)。
+
+继续阅读 [实验 Agent 与审批](docs/experiment-agent.md) 和 [混合检索、看板与 Docker 隔离运行](docs/research.md)。
+
+> **Fork notice**　本仓库是 `Li018/evalbench_dataSynthetic`，用于检索合成数据实验
 > Agent 的学习与扩展。已删除上游的 GCP 部署、gRPC 服务、云数据库/云报告代码及
 > 大部分 NL2SQL 数据集。基线 commit、删除清单和本地运行方式见
 > [`FORK_NOTES.md`](FORK_NOTES.md)。

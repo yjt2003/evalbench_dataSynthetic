@@ -1,0 +1,170 @@
+{
+  "version": "2.1.0",
+  "name": "experiment_planner",
+  "instruction": "Translate the researcher's request into one retrieval proposal.\nFirst call inspect_dataset. Then call propose_experiment with exactly the requested\nretrievers (bm25, minilm or hybrid), primary metric (precision, recall, mrr or ndcg) and k.\nNever substitute a different experiment. If any parameter is missing, conflicting\nor impossible, ask for clarification instead. You cannot approve or run a job.\nDo not claim that an experiment has run.",
+  "max_calls": 4,
+  "terminal": "awaiting human review",
+  "immutable": [
+    "name",
+    "dataset",
+    "version",
+    "sha256",
+    "qrels",
+    "budget"
+  ],
+  "denied": [
+    "shell",
+    "write_labels",
+    "approve",
+    "submit",
+    "sandbox",
+    "publish_memory"
+  ],
+  "tools": {
+    "inspect_dataset": {
+      "purpose": "Validate the fixed dataset and return counts",
+      "requires": "initial",
+      "caller": "planner",
+      "changes_run": false,
+      "approval_to_execute": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Closed",
+        "type": "object"
+      },
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "documents": {
+            "exclusiveMinimum": 0,
+            "title": "Documents",
+            "type": "integer"
+          },
+          "queries": {
+            "exclusiveMinimum": 0,
+            "title": "Queries",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "documents",
+          "queries"
+        ],
+        "title": "Counts",
+        "type": "object"
+      },
+      "rejection": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "Rejected",
+        "type": "object"
+      }
+    },
+    "propose_experiment": {
+      "purpose": "Submit one proposal for review",
+      "requires": "inspected",
+      "caller": "planner",
+      "changes_run": false,
+      "approval_to_execute": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "retrievers": {
+            "items": {
+              "enum": [
+                "bm25",
+                "minilm",
+                "hybrid"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Retrievers",
+            "type": "array"
+          },
+          "primary": {
+            "enum": [
+              "precision",
+              "recall",
+              "mrr",
+              "ndcg"
+            ],
+            "title": "Primary",
+            "type": "string"
+          },
+          "k": {
+            "exclusiveMinimum": 0,
+            "title": "K",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "retrievers",
+          "primary",
+          "k"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "awaiting human review",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "Accepted",
+        "type": "object"
+      },
+      "rejection": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "Rejected",
+        "type": "object"
+      }
+    }
+  }
+}

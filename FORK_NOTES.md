@@ -5,10 +5,14 @@
 
 - **上游基线**：`2b61741`（Merge pull request #764，2026-12-09 克隆）
 - **上游仓库**：`https://github.com/GoogleCloudPlatform/evalbench.git`
-- **本 fork**：`https://github.com/yjt2003/evalbench_dataSynthetic.git`
+- **当前远程仓库** [Li018/evalbench_dataSynthetic](https://github.com/Li018/evalbench_dataSynthetic)
 - **许可证**：Apache License 2.0（见 `LICENSE`）
 - **Python**：>= 3.11
 - **包入口**：`google-evalbench = evalbench.evalbench:run`
+
+## 检索扩展的维护入口
+
+本地扩展放在 [retrieval](retrieval/)、[experiments](experiments/) 和 [sandbox](sandbox/) 下。模块边界、复用选择与回归要求见[技术总览](docs/technical-overview.md)。下文保留基线精简记录。
 
 ## 这次清理保留了什么
 
@@ -89,8 +93,8 @@ CLI 是本项目的主要入口；服务端/反向流式代理会引入 protobuf
 3. `util/gcp.py`、`util/auth.py` 和云 SDK 依赖仍然保留，因为 Gemini/Claude
    Vertex 生成器、Cloud SQL 连接器仍会用到。后续若只做本地检索实验，可继续
    把依赖裁到最小。
-4. 上游 `uv.lock` 已删除：它锁定的是已移除的 `viewer` workspace 和云依赖。
-   本地用 `pip install -e .` 安装；若使用 uv，请先重新 `uv lock`。
+4. 已为精简后的仓库重新生成 `uv.lock`。使用 `uv sync --locked --extra retrieval`
+   安装，详见[离线运行指南](docs/offline-retrieval.md)。
 5. 删除文件后与上游的 diff 会很大。合并上游更新时建议按目录评估，而不是
    直接 merge；本文件就是差异清单的起点。
 

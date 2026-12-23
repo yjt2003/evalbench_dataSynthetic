@@ -22,6 +22,7 @@ dependencies = [
     "google-genai",
     "google-cloud-aiplatform",
     "google-cloud-secret-manager",
+    "google-cloud-iam",
     "pandas",
     "pymysql",
     "sqlalchemy",
@@ -68,11 +69,17 @@ dependencies = [
     "kubernetes>=36.0.3,<37",
 ]
 
+[project.optional-dependencies]
+retrieval = ["numpy", "onnxruntime", "tokenizers>=0.20,<1", "rank-bm25==0.2.2", "PyYAML>=6", "pydantic>=2,<3", "filelock"]
+
 [project.scripts]
 google-evalbench = "evalbench.evalbench:run"
 
 [tool.setuptools.packages.find]
-include = ["evalbench*"]
+include = ["evalbench*", "retrieval*"]
+
+[tool.setuptools.package-data]
+retrieval = ["dashboard.html", "blind.html"]
 
 [dependency-groups]
 dev = [

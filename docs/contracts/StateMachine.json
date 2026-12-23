@@ -1,0 +1,11 @@
+{
+  "CREATED": "VALIDATING",
+  "VALIDATING": "READY",
+  "READY": "RUNNING",
+  "RUNNING": "SCORING",
+  "SCORING": "COMPLETED",
+  "interrupt": [
+    "FAILED",
+    "CANCELLED"
+  ]
+}
