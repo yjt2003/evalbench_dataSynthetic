@@ -1,13 +1,16 @@
 # 本地离线实验
 
+[技术总览](technical-overview.md) · [数据契约](modules/02-data.md) · [检索和评分](modules/03-ranking.md)
+
 在仓库根目录打开 PowerShell。实测环境为 Windows、Python 3.12.7、CPU。首次安装依赖和下载模型需要网络，无需模型 API Key。
 
 ```powershell
 uv sync --locked --extra retrieval
-.venv/Scripts/python.exe -m retrieval.model
+$env:RETRIEVAL_OFFLINE = "1"
+.venv/Scripts/python.exe -m retrieval.acceptance
 ```
 
-模型下载命令会校验固定版本的 [MiniLM ONNX 权重及分词器](https://huggingface.co/Xenova/all-MiniLM-L6-v2/tree/751bff37182d3f1213fa05d7196b954e230abad9)，缓存在 results/minilm。清理缓存后需要重新运行下载命令。以下两条评测命令可以独立运行。
+上面的 BM25 验收不需要模型缓存。若要使用 MiniLM，需在允许下载且未开启离线开关的环境中单独运行 `python -m retrieval.model`。命令校验固定版本的 [MiniLM ONNX 权重及分词器](https://huggingface.co/Xenova/all-MiniLM-L6-v2/tree/751bff37182d3f1213fa05d7196b954e230abad9)，缓存在 results/minilm。开启离线开关后缺少缓存会停止。
 
 ## 验证原生 EvalBench
 
@@ -32,7 +35,7 @@ evalbench.py 读取 YAML、配置会话并加载 BAT 数据。get_orchestrator �
 
 BM25Okapi 使用小写单词和默认参数。MiniLM 截断至 256 tokens，对非填充位置做平均池化并归一化，用余弦相似度排序。同分时按文档 ID 字典序排序。两个模型均返回 K 篇文档，包括可能的零分结果。
 
-每次在 results/retrieval/<run_id>/ 下保存四份文件。
+每次在 `results/retrieval/<run_id>/` 下保存以下核心文件。另有 SQLite 检查点和运行锁，使用 YAML 时保存 experiment.yaml，校园数据另有 by_group.csv。
 
 | 文件 | 内容 |
 |---|---|

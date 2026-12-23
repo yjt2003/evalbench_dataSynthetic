@@ -1,5 +1,7 @@
 # EvalBench Documentation
 
+**本仓库的检索扩展**　[技术总览与模块索引](technical-overview.md) · [运行与验收](modules/08-acceptance.md) · [实验 Agent](experiment-agent.md) · [离线研究](research.md)
+
 Reference documentation for [EvalBench](/README.md). Start with the [main README](/README.md) for installation and a first run.
 
 ## Agentic evaluations

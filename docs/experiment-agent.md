@@ -1,5 +1,9 @@
 # 检索实验 Agent
 
+[技术总览](technical-overview.md) · [权限与故障分类](modules/05-agent.md) · [运行和恢复](modules/04-runs.md)
+
+离线开发时设置 `$env:RETRIEVAL_OFFLINE = "1"`，使用下方 draft 或 review。该开关会拒绝命令行 plan 和下载缺失权重。随时可用 `python -m retrieval.regression` 核对工具行为。
+
 目标是把研究人员的要求转换为可审核的 ExperimentSpec。模型没有启动检索、改写标签、调用 Shell 或选择文件路径的工具。研究人员在命令行指定数据集目录与名称，核对生成的 YAML 后单独执行。
 
 ## 复用决策

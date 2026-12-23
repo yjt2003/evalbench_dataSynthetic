@@ -1,5 +1,7 @@
 # 离线检索研究与复现
 
+[技术总览](technical-overview.md) · [证据与报告](modules/07-evidence.md) · [容器约束](modules/06-sandbox.md)
+
 在仓库根目录运行。使用 [基础环境指南](offline-retrieval.md) 安装依赖并校验 MiniLM 缓存。模型推理、看板、文档检索和评测均可离线执行。首次安装 Python 依赖、下载权重与构建镜像需要网络。
 
 ## 固定输入并比较三种检索器
@@ -28,12 +30,12 @@ Hybrid 使用等权倒数排名融合（RRF），在完整候选库上分别计�
 
 ```powershell
 .venv/Scripts/python.exe -m retrieval --history
-.venv/Scripts/python.exe -m retrieval.report LARGE_ID --verify
+.venv/Scripts/python.exe -m retrieval.report LARGE_ID --verify --query "hybrid hard ndcg@3"
 .venv/Scripts/python.exe -m retrieval.dashboard LARGE_ID SMALL_ID
 .venv/Scripts/python.exe -m retrieval.knowledge "hybrid hard ndcg" --run LARGE_ID --limit 3
 ```
 
-知识检索用本地 BM25+ 搜索三份项目指南和已完成实验的汇总表、分组表。中文使用双字分词，英文保留指标名。每个命中给出文件来源、版本摘要、原始片段和相关分数。可重复指定 --run，省略时扫描全部完成记录。数字以 --verify 核验的实验报告为准，检索分数只用于筛选证据，不生成因果解释。
+知识检索用本地 BM25+ 搜索技术总览、模块文档、操作指南和已核验的汇总表、分组表。中文使用双字分词，英文保留指标名。每个命中给出文件来源、版本摘要、原始片段和相关分数。可重复指定 --run，省略时扫描全部完成记录并提示跳过无法核验的记录。报告的 --query 同时保存 evidence.json。检索分数只用于筛选证据。
 
 ## 固定入口的 Docker 隔离运行
 
