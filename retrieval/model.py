@@ -1,5 +1,6 @@
 """Explicit one-time model download. Normal evaluation has no network path."""
 import hashlib
+import os
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -17,6 +18,8 @@ def verify(download=False):
         target = CACHE / Path(name).name
         if target.exists() and hashlib.sha256(target.read_bytes()).hexdigest() == digest:
             continue
+        if os.environ.get("RETRIEVAL_OFFLINE") == "1":
+            raise ValueError(f"Missing or invalid {target}. Offline mode prevents download.")
         if not download:
             raise ValueError(f"Missing or invalid {target}. Run python -m retrieval.model")
         url = f"https://huggingface.co/{MODEL}/resolve/{REVISION}/{name}"

@@ -4,6 +4,7 @@ import hashlib
 import json
 import platform
 import subprocess
+from time import perf_counter
 from importlib.metadata import version
 from pathlib import Path
 
@@ -11,6 +12,7 @@ import numpy as np
 from filelock import FileLock
 
 from . import campus, model, recovery
+from .analysis import artifact_hashes, verify
 from .data import load_dataset
 from .experiment import ExperimentSpec, Run, compare, history, read_run
 from .metrics import score_predictions
@@ -22,6 +24,8 @@ def benchmark(docs, queries, labels, k, engines, groups=None, on_scoring=None, p
     predictions = {}
     for name, engine in engines.items():
         index = None
+        latencies = []
+        index_ms = None
         predictions[name] = {}
         for qid, text in queries.items():
             if progress:
@@ -30,15 +34,25 @@ def benchmark(docs, queries, labels, k, engines, groups=None, on_scoring=None, p
                     predictions[name][qid] = cached
                     continue
             if index is None:
+                start = perf_counter()
                 index = engine([docs[i] for i in ids])
+                index_ms = (perf_counter() - start) * 1000
+            start = perf_counter()
             values = progress.query(index, name, qid, text) if progress else index.scores(text)
             if len(values) != len(ids) or not np.isfinite(values).all():
                 raise ValueError(f"{name}: invalid scores for {qid}")
             # Stable sort breaks score ties by document ID.
             top = sorted(zip(ids, values), key=lambda x: -x[1])[:k]
+            latencies.append((perf_counter() - start) * 1000)
             predictions[name][qid] = top
             if progress:
                 progress.put(name, qid, top)
+        if progress:
+            progress.timings[name] = {
+                "index_ms": index_ms, "fresh_queries": len(latencies),
+                "p50_ms": float(np.percentile(latencies, 50)) if latencies else None,
+                "p95_ms": float(np.percentile(latencies, 95)) if latencies else None,
+            }
     if on_scoring:
         on_scoring()
     return score_predictions(predictions, labels, k, groups, progress)
@@ -66,6 +80,7 @@ def execute(run, progress, config=None, dataset=None, k=None, approved_sha256=No
     if {"minilm", "hybrid"}.intersection(spec.retrievers):
         packages.extend(["onnxruntime", "tokenizers"])
     manifest = {
+        "metric_revision": hashlib.sha256(Path(__file__).with_name("metrics.py").read_bytes()).hexdigest(),
         "retrieval_revision": recovery.retrieval_revision(),
         "python": platform.python_version(),
         "packages": {p: version(p) for p in packages},
@@ -103,6 +118,7 @@ def execute(run, progress, config=None, dataset=None, k=None, approved_sha256=No
     primary = f"{spec.primary}@{spec.k}"
     progress.check()
     run.transition("COMPLETED", summary=results["summary"], artifacts=artifacts,
+                   artifact_sha256=artifact_hashes(run.path, artifacts),
                    primary_metric=primary,
                    primary_scores={row["model"]: row[primary] for row in results["summary"]})
     return run.record
@@ -172,7 +188,11 @@ def main():
     elif args.status:
         print(json.dumps(read_run(args.status), indent=2))
     elif args.compare:
-        print(json.dumps(compare(*(read_run(key) for key in args.compare)), indent=2))
+        from .experiment import run_path
+        records = [read_run(key) for key in args.compare]
+        for key, record in zip(args.compare, records):
+            verify(record, run_path(key))
+        print(json.dumps(compare(*records), indent=2))
     else:
         record = submit(config=args.config, dataset=args.dataset, k=args.k,
                         key=args.key, resume=args.resume, timeout=args.timeout)

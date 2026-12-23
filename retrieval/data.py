@@ -5,11 +5,18 @@ import json
 from . import campus
 
 
+def unique_fields(pairs):
+    values = dict(pairs)
+    if len(values) != len(pairs):
+        raise ValueError("duplicate JSON field in dataset")
+    return values
+
+
 def read_items(path, expected=None):
     items = {}
     seen = set()
     for line, row in enumerate(path.read_text(encoding="utf8").splitlines(), 1):
-        item = json.loads(row)
+        item = json.loads(row, object_pairs_hook=unique_fields)
         if not isinstance(item, dict):
             raise ValueError(f"{path}:{line}: expected a JSON object")
         key, text = item.pop("_id", None), item.get("text")
@@ -30,7 +37,13 @@ def read_items(path, expected=None):
 
 
 def load_dataset(root):
-    manifest = json.loads((root / "manifest.json").read_text(encoding="utf8"))
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf8"),
+                          object_pairs_hook=unique_fields)
+    if (not isinstance(manifest, dict)
+            or not isinstance(manifest.get("version"), str) or not manifest["version"].strip()
+            or any(type(manifest.get(key)) is not int or manifest[key] < 1
+                   for key in ("documents", "queries"))):
+        raise ValueError("invalid manifest version or counts")
     expected_docs = expected_queries = None
     if "generator" in manifest:
         if (manifest["generator"] != "campus" or manifest.get("version") not in campus.LAYOUTS
@@ -44,7 +57,10 @@ def load_dataset(root):
         rows = csv.reader(f, delimiter="\t")
         if next(rows, []) != ["query-id", "corpus-id", "score"]:
             raise ValueError("invalid qrels header")
-        for qid, did, grade in rows:
+        for row in rows:
+            if len(row) != 3:
+                raise ValueError(f"invalid qrels row {rows.line_num}: expected three columns")
+            qid, did, grade = row
             if qid not in queries or did not in docs:
                 raise ValueError(f"unknown qrels reference: {qid}, {did}")
             if did in labels[qid] or grade not in ("0", "1", "2", "3"):

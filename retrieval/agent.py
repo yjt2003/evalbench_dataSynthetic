@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import inspect
 import json
+import os
 from pathlib import Path
 from uuid import uuid4
 
@@ -14,6 +15,8 @@ from .data import load_dataset
 from .experiment import ExperimentSpec, now
 
 PLANS = Path("results/agent")
+POLICY_VERSION = "1.0.0"
+MAX_LLM_CALLS = 4
 INSTRUCTION = """Translate the researcher's request into one retrieval proposal.
 First call inspect_dataset. Then call propose_experiment with exactly the requested
 retrievers (bm25, minilm or hybrid), primary metric (precision, recall, mrr or ndcg) and k.
@@ -72,7 +75,8 @@ class Planner:
     def write_trace(self, model_name, request, **outcome):
         folder = PLANS / str(uuid4())
         folder.mkdir(parents=True)
-        trace = {"model": model_name, "events": self.events, **outcome}
+        trace = {"model": model_name, "policy_version": POLICY_VERSION,
+                 "events": self.events, **outcome}
         if request is not None:
             trace["request_sha256"] = hashlib.sha256(request.encode()).hexdigest()
             trace["instruction_sha256"] = hashlib.sha256(INSTRUCTION.encode()).hexdigest()
@@ -93,6 +97,8 @@ class Planner:
 
 
 async def plan(planner, request, model):
+    if isinstance(model, str) and os.environ.get("RETRIEVAL_OFFLINE") == "1":
+        raise ValueError("offline mode: use draft or review")
     # Keep the heavy ADK imports out of offline review and execution.
     from google.adk.agents import LlmAgent, RunConfig
     from google.adk.runners import InMemoryRunner
@@ -108,7 +114,7 @@ async def plan(planner, request, model):
         session = await runner.session_service.create_session(app_name="retrieval", user_id="local")
         async for event in runner.run_async(
             user_id="local", session_id=session.id, new_message=message,
-            run_config=RunConfig(max_llm_calls=4),
+            run_config=RunConfig(max_llm_calls=MAX_LLM_CALLS),
         ):
             if event.error_code:
                 planner.events.append({"error": event.error_code, "time": now()})

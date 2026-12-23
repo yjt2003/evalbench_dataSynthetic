@@ -1,5 +1,6 @@
 """Offline replay of ranking metrics and paired comparison of campus services."""
 import csv
+import hashlib
 import math
 import random
 from collections import defaultdict
@@ -9,6 +10,7 @@ from statistics import mean, quantiles
 
 from . import campus
 from .data import load_dataset
+from .experiment import ExperimentSpec, spec_digest
 from .metrics import score_predictions
 
 
@@ -19,9 +21,32 @@ def rows_from(folder, name):
 
 def verify(record, folder):
     """Recompute grading and aggregation without invoking either retriever."""
+    if record.get("state") != "COMPLETED" or record.get("run_id") != folder.name:
+        raise ValueError("expected a completed run matching the artifact directory")
+    spec = ExperimentSpec.model_validate(record["spec"])
+    if record["spec_sha256"] != spec_digest(spec.model_dump()):
+        raise ValueError("manifest spec digest mismatch")
+    if spec.k != record["k"] or spec.dataset != record["path"]:
+        raise ValueError("manifest inputs differ from spec")
+    if record.get("primary_metric", f"{spec.primary}@{spec.k}") != f"{spec.primary}@{spec.k}":
+        raise ValueError("primary metric differs from spec")
+    source = record.get("source")
+    if (not isinstance(source, dict) or not record.get("primary_metric")
+            or ("config" in source) == ("dataset" in source)):
+        raise ValueError("missing run provenance; replay with the current runner")
+    if "config" in source:
+        raw = (folder / "experiment.yaml").read_text(encoding="utf8")
+        digest = hashlib.sha256(raw.encode()).hexdigest()
+        if (digest != source["sha256"] or source.get("approved_sha256", digest) != digest
+                or ExperimentSpec.parse_yaml(raw) != spec):
+            raise ValueError("configuration snapshot differs from reviewed spec")
+    elif (source != {"dataset": spec.dataset, "k": spec.k}
+          or (folder / "experiment.yaml").exists() or spec.sha256 is not None):
+        raise ValueError("direct dataset source differs from run")
     docs, queries, labels, dataset = load_dataset(Path(record["path"]))
-    if dataset["sha256"] != record["dataset"]["sha256"]:
-        raise ValueError("dataset sha256 mismatch")
+    spec.check(dataset)
+    if dataset != record["dataset"]:
+        raise ValueError("dataset snapshot mismatch")
     k = record["k"]
     predictions = {name: {qid: [] for qid in queries} for name in record["spec"]["retrievers"]}
     for row in rows_from(folder, "rankings"):
@@ -39,6 +64,11 @@ def verify(record, folder):
         _, metadata = campus.from_manifest(dataset)
         groups = {qid: item["group"] for qid, item in metadata.items()}
     results = score_predictions(predictions, labels, k, groups)
+    if record["artifacts"] != [f"{name}.csv" for name in results]:
+        raise ValueError("artifact list differs from expected tables")
+    if "artifact_sha256" in record or "metric_revision" in record:
+        if record.get("artifact_sha256") != artifact_hashes(folder, record["artifacts"]):
+            raise ValueError("artifact digest differs from recorded result")
     if results["summary"] != record["summary"]:
         raise ValueError("manifest summary differs from rankings")
     primary = record.get("primary_metric")
@@ -48,6 +78,14 @@ def verify(record, folder):
         expected = [{key: str(v) for key, v in row.items()} for row in rows]
         if rows_from(folder, name) != expected:
             raise ValueError(f"{name}.csv differs from recomputed results")
+
+
+def artifact_hashes(folder, filenames):
+    hashes = {}
+    for name in filenames:
+        with (folder / name).open("rb") as stream:
+            hashes[name] = hashlib.file_digest(stream, "sha256").hexdigest()
+    return hashes
 
 
 def paired_summary(record, rows):

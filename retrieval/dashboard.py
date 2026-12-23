@@ -30,14 +30,18 @@ def snapshot(run_id):
                 if "by_group.csv" in record["artifacts"] else [])
 
 
+def export(ids, output):
+    data = json.dumps([snapshot(key) for key in ids], ensure_ascii=False, allow_nan=False)
+    template = Path(__file__).with_name("dashboard.html").read_text(encoding="utf8")
+    output.write_text(template.replace("__RUN_DATA__", data.replace("<", "\\u003c")), encoding="utf8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ids", nargs="+")
     parser.add_argument("--output", type=Path, default=Path("results/dashboard.html"))
     args = parser.parse_args()
-    data = json.dumps([snapshot(key) for key in args.ids], ensure_ascii=False, allow_nan=False)
-    template = Path(__file__).with_name("dashboard.html").read_text(encoding="utf8")
-    args.output.write_text(template.replace("__RUN_DATA__", data.replace("<", "\\u003c")), encoding="utf8")
+    export(args.ids, args.output)
     print(args.output)
 
 

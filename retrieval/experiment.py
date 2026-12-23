@@ -106,7 +106,10 @@ def run_path(run_id):
 
 def read_run(run_id):
     path = run_path(run_id) / "manifest.json"
-    return json.loads(path.read_text(encoding="utf8"))
+    record = json.loads(path.read_text(encoding="utf8"))
+    if not isinstance(record, dict) or record.get("run_id") != path.parent.name:
+        raise ValueError("run identity does not match directory")
+    return record
 
 
 def history():
@@ -122,7 +125,7 @@ def history():
                                 error=record.get("error", {}).get("category")))
         except (ValueError, OSError, AttributeError):
             entries.append(dict(run_id=path.parent.name, state="UNREADABLE", started=""))
-    return sorted(entries, key=lambda row: row["started"], reverse=True)
+    return sorted(entries, key=lambda row: str(row["started"]), reverse=True)
 
 
 def compare(left, right):
@@ -131,6 +134,9 @@ def compare(left, right):
             raise ValueError("comparison requires two completed lifecycle runs")
     if left["dataset"]["sha256"] != right["dataset"]["sha256"] or left["k"] != right["k"]:
         raise ValueError("comparison requires identical dataset and k")
+    if (left.get("metric_revision") and right.get("metric_revision")
+            and left["metric_revision"] != right["metric_revision"]):
+        raise ValueError("comparison requires identical metric implementations")
     baseline = {row["model"]: row for row in left["summary"]}
     delta = {}
     for row in right["summary"]:

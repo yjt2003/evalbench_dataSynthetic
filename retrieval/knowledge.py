@@ -3,14 +3,15 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 from rank_bm25 import BM25Plus
 
-from .analysis import rows_from
+from .analysis import rows_from, verify
 from .experiment import history, read_run, run_path
 
-GUIDES = ("offline-retrieval.md", "experiment-agent.md", "research.md")
+GUIDES = ("offline-retrieval.md", "experiment-agent.md", "research.md", "technical-overview.md")
 
 
 def tokenize(text):
@@ -24,8 +25,8 @@ def tokenize(text):
 
 
 def notes():
-    for name in GUIDES:
-        source = Path("docs") / name
+    sources = [Path("docs") / name for name in GUIDES]
+    for source in sources + sorted(Path("docs/modules").glob("*.md")):
         if not source.is_file():
             continue
         raw = source.read_text(encoding="utf8")
@@ -37,6 +38,7 @@ def notes():
 
 def evidence(record):
     folder = run_path(record["run_id"])
+    verify(record, folder)
     for name in ("summary", "by_group"):
         if name + ".csv" not in record["artifacts"]:
             continue
@@ -70,10 +72,17 @@ def main():
     sources = list(notes())
     ids = args.run or [r["run_id"] for r in history() if r["state"] == "COMPLETED"]
     for key in ids:
-        record = read_run(key)
-        if record.get("state") != "COMPLETED":
-            parser.error(f"{key} is not complete")
-        sources.extend(evidence(record))
+        try:
+            record = read_run(key)
+            if record.get("state") != "COMPLETED":
+                raise ValueError("run not complete")
+            hits = list(evidence(record))
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+            if args.run:
+                parser.error(f"{key}: {exc}")
+            print(f"Skipped unverified run {key}: {exc}", file=sys.stderr)
+            continue
+        sources.extend(hits)
     print(json.dumps(search(args.query, sources, args.limit), ensure_ascii=False, indent=2))
 
 

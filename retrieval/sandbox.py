@@ -62,6 +62,7 @@ def launch(config, digest, timeout):
     print(work, flush=True)
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         args = ["docker", "run", "--rm", "--name", name, "--network", "none", "--read-only",
+                "--env", "RETRIEVAL_OFFLINE=1",
                 "--cap-drop=ALL", "--security-opt=no-new-privileges", "--pids-limit=128",
                 "--cpus=2", "--memory=2g", "--memory-swap=2g", "--tmpfs", "/tmp:size=64m,noexec"]
         if os.name == "posix" and os.getuid() != 0:

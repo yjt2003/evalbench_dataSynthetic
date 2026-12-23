@@ -50,6 +50,8 @@ def render(record, folder, *, check=False):
         if check:
             verify(record, folder)
             lines.extend(["已核对数据摘要，并用保存的排名和原标注重新计算指标，结果一致。", ""])
+            if "artifact_sha256" not in record:
+                lines.extend(["历史记录没有 CSV 文件摘要，仅能复核评分及配置。", ""])
         dataset = record["dataset"]
         lines.extend([f"数据版本 {dataset['version']} · {dataset['documents']} 篇文档 · "
                       f"{dataset['queries']} 条查询 · K = {record['k']}",
@@ -69,6 +71,14 @@ def render(record, folder, *, check=False):
         if len(sections) > 1:
             lines.extend(["hard_negative_at_1 为首位命中显式困难负样本的比例，越低越好。",
                           "校园数据使用共享模板，问法组别不代表实测难度。", ""])
+        if record.get("timings"):
+            lines.extend(["## 本次检索耗时", "", "| 模型 | 建索引 ms | 新算查询 | P50 ms | P95 ms |",
+                          "|---|---:|---:|---:|---:|"])
+            for name, stats in record["timings"].items():
+                cells = ["—" if stats[k] is None else f"{stats[k]:.3f}"
+                         for k in ("index_ms", "p50_ms", "p95_ms")]
+                lines.append(f"| {name} | {cells[0]} | {stats['fresh_queries']} | {cells[1]} | {cells[2]} |")
+            lines.extend(["", "耗时含查询打分、重试和排序，不含建索引、读取缓存及写入检查点。", ""])
         queries = rows_from(folder, "per_query")
         lines.extend(paired_summary(record, queries))
         lines.extend(["## 前 K 无正例的查询", ""])

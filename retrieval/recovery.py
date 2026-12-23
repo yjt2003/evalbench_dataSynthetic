@@ -10,6 +10,7 @@ from pathlib import Path
 import backoff
 from filelock import FileLock, Timeout
 
+from .analysis import verify
 from .experiment import ExperimentSpec, key_id, now, read_run, run_path, spec_digest
 
 
@@ -68,6 +69,7 @@ def previous_submission(key, config, approval):
         raise ValueError("submission key already used with different inputs")
     if record["state"] != "COMPLETED":
         raise ValueError(f"existing run {record['run_id']} is {record['state']}")
+    verify(record, run_path(key_id(key)))
     return record
 
 
@@ -133,6 +135,7 @@ class Progress:
         self.reused = 0
         self.completed = 0
         self.retries = []
+        self.timings = {}
         self.query = backoff.on_exception(
             backoff.expo, (TimeoutError, ConnectionError), max_tries=3, factor=0.1,
             jitter=None, on_backoff=self._retry, logger=None,
@@ -154,7 +157,8 @@ class Progress:
         return index.scores(text)
 
     def stats(self):
-        return dict(checkpoint_hits=self.reused, completed_queries=self.completed, retries=self.retries)
+        return dict(checkpoint_hits=self.reused, completed_queries=self.completed,
+                    retries=self.retries, timings=self.timings)
 
     @contextmanager
     def open(self, parent):
