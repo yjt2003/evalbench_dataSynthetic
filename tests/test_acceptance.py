@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from retrieval import acceptance, agent, experiment, knowledge, model
+from retrieval import acceptance, agent, experiment, knowledge, model, readiness
 from retrieval.analysis import verify
 from retrieval.data import load_dataset
 from retrieval.__main__ import submit
@@ -36,8 +36,21 @@ def test_offline_acceptance(workspace, monkeypatch):
     timings = record["timings"]["bm25"]
     assert timings["fresh_queries"] == 336 and timings["p95_ms"] >= timings["p50_ms"]
     assert len(record["artifact_sha256"]) == 4
+    assert readiness.check_run("campus-bm25", record["run_id"])["scores"] == entry["primary_scores"]
+    config = workspace / "experiments/campus-bm25.yaml"
+    config.write_text(config.read_text() + "# altered")
+    with pytest.raises(ValueError, match="pinned configuration"):
+        readiness.check_run("campus-bm25", record["run_id"])
     with pytest.raises(FileExistsError):
         acceptance.accept(Path("accept"), False)
+
+
+def test_failed_readiness_cannot_approve(workspace):
+    with pytest.raises(ValueError):
+        readiness.check(Path("checks"), "../invalid", "bad")
+    receipt = json.loads(Path("checks/readiness.json").read_text())
+    assert receipt["state"] == "FAILED" and receipt["approval"] == "NOT_GRANTED"
+    assert receipt["live_provider"] == "UNTESTED"
 
 
 def test_full_requires_local_model(workspace, monkeypatch):

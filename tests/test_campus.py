@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from retrieval import campus
+from retrieval import campus, crosscheck
 from retrieval.__main__ import benchmark
 from retrieval.data import load_dataset
 from retrieval.synthetic import audit, build, check_overlap, write_review
@@ -26,6 +26,18 @@ def test_seeded_generation(tmp_path):
     with pytest.raises(FileExistsError):
         build(first, 17)
     assert campus.generate("dev", 17)[0] != campus.generate("dev", 42)[0]
+
+
+def test_visible_text_independent_of_ids():
+    docs = {"a": "Oak campus offers laptop loans in the morning at desk 200.",
+            "b": "Oak campus offers laptop loans in the afternoon at desk 300.",
+            "c": "Pine campus offers laptop loans in the afternoon at desk 400."}
+    queries = {"q": "At Oak, I need a portable PC on loan. Which desk can help before noon?"}
+    labels = {"q": {"a": 1, "b": 0}}
+    assert crosscheck.check(docs, queries, labels)["unjudged"] == 1
+    queries["q"] = queries["q"].replace("before", "after")
+    with pytest.raises(ValueError, match="disagree"):
+        crosscheck.check(docs, queries, labels)
 
 
 @pytest.mark.parametrize("split", ["dev", "test"])

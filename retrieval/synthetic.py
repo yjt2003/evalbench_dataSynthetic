@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 from statistics import mean
 
-from . import campus
+from . import campus, crosscheck
 from .data import load_dataset
 
 
@@ -56,6 +56,7 @@ def audit(root):
         _, metadata = campus.from_manifest(manifest)
         counts = Counter(g for rel in labels.values() for g in rel.values())
         report[split] = {
+            "visible_text_check": crosscheck.check(docs, queries, labels),
             **manifest, "positive_pairs": counts[1], "hard_negative_pairs": counts[0],
             "groups": dict(Counter(q["group"] for q in metadata.values())),
             "mean_query_words": round(mean(len(q.split()) for q in queries.values()), 2),
