@@ -3,6 +3,7 @@ import csv
 import math
 import random
 from collections import defaultdict
+from itertools import combinations
 from pathlib import Path
 from statistics import mean, quantiles
 
@@ -50,9 +51,9 @@ def verify(record, folder):
 
 
 def paired_summary(record, rows):
-    """Compare MiniLM with BM25, keeping repeated campus templates together."""
-    baseline, *others = [r["model"] for r in record["summary"]]
-    return [line for target in others
+    """Compare every pair, keeping repeated campus templates together."""
+    names = [r["model"] for r in record["summary"]]
+    return [line for baseline, target in combinations(names, 2)
             for line in _pair(record, rows, baseline, target)]
 
 
@@ -72,7 +73,7 @@ def _pair(record, rows, baseline, target):
     delta = {qid: scores[target][qid] - value for qid, value in scores[baseline].items()}
     wins = sum(v > 0 for v in delta.values())
     losses = sum(v < 0 for v in delta.values())
-    lines = [f"## 逐查询配对比较 · {metric}", "",
+    lines = [f"## 逐查询配对比较 · {target} / {baseline} · {metric}", "",
              f"{target} 减 {baseline} 的平均差为 {mean(delta.values()):+.4f}。"
              f"{target} 领先 {wins} 条，持平 {len(delta)-wins-losses} 条，落后 {losses} 条。", ""]
     for title, sign in [("提升", 1), ("下降", -1)]:

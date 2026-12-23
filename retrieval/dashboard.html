@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>EvalBench · 检索实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172f34;background:#f4f6f3;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1180px;margin:auto;padding:0 4%}header{background:#102f33;color:white}
+header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header>div{min-height:68px}header b{font-size:21px;letter-spacing:-.5px}header i{display:inline-block;margin-right:12px;width:19px;height:19px;background:repeating-linear-gradient(90deg,#b6f481 0 4px,transparent 4px 7px);transform:skew(-18deg)}
+small,label,footer{color:#52696d;font-size:13px}header small{color:#b8dfdb;font-family:Consolas,monospace;letter-spacing:1px}
+h1{font-size:32px;letter-spacing:-1px;margin:0 0 5px}h2{font-size:17px;margin:0}p{margin:5px 0 0}
+.hero{padding:32px 0 24px}select,input,button{font:inherit;min-height:39px;color:inherit;border:1px solid #c4d1ce;border-radius:6px;background:white;padding:6px 11px;max-width:100%}
+button,select{cursor:pointer}button:hover,button:focus{background:#e2f0eb}button:disabled{opacity:.42;cursor:default}
+section{background:white;border:1px solid #dfe6e3;border-radius:12px;padding:22px 24px;margin-bottom:18px}
+#heroStats,#details{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:24px;margin-top:20px}
+strong{font-size:32px;display:block;font-weight:600;letter-spacing:-1px}
+.track{background:#edf1ed;height:8px;margin:7px 0 12px;border-radius:3px}.bar{height:100%;border-radius:3px}
+#breakdown{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:16px}
+#breakdown .row{font-size:13px;gap:3px}h3{margin:0 0 12px;font-size:14px}
+#question{margin:15px 0 0;padding:15px 18px;background:#f1f6f3;font-size:17px;font-weight:600;border-left:3px solid #20846b}
+#details article{min-width:0;overflow-wrap:anywhere}#details p{border-top:1px solid #e4eae8;padding:10px 0;font-size:14px}
+.hit{color:#007457}em{font:12px Consolas,monospace;color:#60777b;display:block;margin-bottom:5px}
+#pager{display:flex;gap:10px;align-items:center}footer{overflow-wrap:anywhere;padding:2px 0 35px}#filters{margin:16px 0}
+@media(max-width:640px){section{padding:17px}h1{font-size:26px}.hero{padding:18px 0}header small{display:none}#heroStats{gap:10px}strong{font-size:25px}#details{grid-template-columns:1fr}#filters>*{width:100%}#breakdown{grid-template-columns:1fr 1fr;gap:14px}}
+</style>
+<header><div><b><i></i>EvalBench</b><small>AIS6002　/　RETRIEVAL LAB</small></div></header>
+<main>
+<div class="row hero"><div><h1>检索实验对比</h1><small id="meta"></small></div><select id="run" aria-label="实验记录"></select></div>
+<section><div class="row"><h2>模型表现</h2><select id="metric" aria-label="评测指标"></select></div>
+<div id="heroStats"></div></section>
+<section id="groupBox"><div class="row"><h2>不同问法下的表现</h2><small>同一刻度 0 – 100% · 按查询平均</small></div><div id="breakdown"></div></section>
+<section><div class="row"><h2>逐条核查</h2><div id="pager"><button id="prev" aria-label="上一条">←</button><small id="position"></small><button id="next" aria-label="下一条">→</button></div></div>
+<div id="filters" class="row"><input id="search" placeholder="搜索查询 ID 或英文内容" aria-label="搜索查询"><select id="group" aria-label="问法"></select><select id="miss" aria-label="命中情况"></select></div>
+<div id="question"></div><div id="details"></div></section>
+<footer id="foot"></footer>
+</main>
+<script>
+const runs=__RUN_DATA__, el=id=>document.getElementById(id);
+const palette={bm25:'#527497',minilm:'#00816c',hybrid:'#c56b29'};
+const names={bm25:'BM25',minilm:'MiniLM',hybrid:'Hybrid'};
+const labels={easy:'直接提问',medium:'同义改写',hard:'间接描述',multi:'多正例'};
+const pct=v=>(v*100).toFixed(2)+'%';
+let data,metric,filtered=[],cursor=0;
+function node(parent,tag,text,cls=''){
+ const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n
+}
+function options(id,list){el(id).replaceChildren(...list.map(([key,label])=>new Option(label,key)))}
+function bar(parent,row){
+ const n=node(node(parent,'div','','track'),'div','','bar');
+ n.style.width=pct(row[metric]);n.style.background=palette[row.model]
+}
+function draw(){
+ metric=el('metric').value;el('heroStats').replaceChildren();el('breakdown').replaceChildren();
+ const best=Math.max(...data.summary.map(r=>r[metric]));
+ for(const row of data.summary){
+  const cell=node(el('heroStats'),'div','');node(cell,'b',names[row.model]);node(cell,'strong',pct(row[metric]));
+  bar(cell,row);node(cell,'small',row[metric]===best?'当前最高':('距最高 '+((best-row[metric])*100).toFixed(2)+' 个百分点'))
+ }
+ el('groupBox').hidden=!data.groups.length;
+ for(const key of Object.keys(labels)){
+  const rows=data.groups.filter(r=>r.group===key);if(!rows.length)continue;
+  const cell=node(el('breakdown'),'div','');node(cell,'h3',labels[key]+' · '+rows[0].queries);
+  for(const r of rows){const line=node(cell,'div','','row');node(line,'span',names[r.model]);node(line,'b',pct(r[metric]));bar(cell,r)}
+ }
+ show()
+}
+function show(){
+ const item=filtered[cursor];el('prev').disabled=cursor===0;el('next').disabled=cursor>=filtered.length-1;
+ el('details').replaceChildren();el('position').textContent=(item?cursor+1:0)+' / '+filtered.length;
+ el('question').textContent=item?item[1].text:'没有匹配的查询，请调整筛选条件。';if(!item)return;
+ const [qid,q]=item;node(el('question'),'em',qid);
+ for(const [name,ranks] of Object.entries(q.ranks)){
+  const col=node(el('details'),'article','');const head=node(col,'h2',names[name]+' · '+pct(q.scores[name][metric]));
+  head.style.color=palette[name];
+  ranks.forEach(([id,g],i)=>{const p=node(col,'p','',g?'hit':'');node(p,'em','#'+(i+1)+'  '+id+(g?'  ✓ 正例':''));node(p,'span',data.docs[id])})
+ }
+}
+function filter(){
+ cursor=0;const term=el('search').value.toLowerCase().trim(),group=el('group').value,miss=el('miss').value;
+ filtered=Object.entries(data.queries).filter(([id,q])=>
+  (!group||group===q.group)&&(!miss||q.ranks[miss].every(r=>!r[1]))&&(id+' '+q.text).toLowerCase().includes(term));
+ show()
+}
+function load(){
+ data=runs[Number(el('run').value)];el('search').value='';
+ el('meta').textContent='v'+data.version+'　/　'+Object.keys(data.docs).length+' 篇文档　/　'+Object.keys(data.queries).length+' 条查询';
+ el('foot').textContent='已核验运行 '+data.id+' · 本地快照。不同规模使用不同候选库，模板数据不能代表真实用户。';
+ options('metric',Object.keys(data.summary[0]).filter(k=>k!=='model').map(k=>[k,k.replace('ndcg','nDCG').replace('mrr','MRR')]));
+ el('metric').value=data.primary;
+ options('group',[['','全部问法'],...Object.entries(labels).filter(([g])=>data.groups.some(r=>r.group===g))]);
+ options('miss',[['','全部命中情况'],...data.summary.map(r=>[r.model,names[r.model]+' 未命中'])]);
+ filtered=[];draw();filter()
+}
+options('run',runs.map((r,i)=>[i,r.name+' · '+r.id.slice(0,8)]));
+el('run').onchange=load;el('metric').onchange=draw;el('prev').onclick=()=>{cursor--;show()};el('next').onclick=()=>{cursor++;show()};
+for(const id of ['search','group','miss'])el(id).oninput=filter;
+load()
+</script></html>

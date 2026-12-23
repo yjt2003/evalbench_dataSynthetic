@@ -78,6 +78,9 @@ google-evalbench = "evalbench.evalbench:run"
 [tool.setuptools.packages.find]
 include = ["evalbench*", "retrieval*"]
 
+[tool.setuptools.package-data]
+retrieval = ["dashboard.html"]
+
 [dependency-groups]
 dev = [
     "pycodestyle>=2.14.0",
