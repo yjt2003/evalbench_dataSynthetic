@@ -27,6 +27,11 @@ def test_offline_acceptance(workspace, monkeypatch):
     assert result["state"] == "PASSED"
     assert result["runs"][0]["review"]["agreement"] is None
     assert (workspace / "accept/dashboard.html").is_file()
+    entry = result["runs"][0]
+    bundle = json.loads(Path(entry["evidence"]).read_text(encoding="utf8"))
+    assert bundle["query"] == "bm25 ndcg@3" and bundle["run_id"] == entry["run_id"]
+    assert bundle["guidance"] == [] and bundle["measurements"]
+    assert "未命中" in Path(entry["report"]).read_text(encoding="utf8")
     record = experiment.read_run(result["runs"][0]["run_id"])
     timings = record["timings"]["bm25"]
     assert timings["fresh_queries"] == 336 and timings["p95_ms"] >= timings["p50_ms"]
@@ -110,3 +115,20 @@ def test_strict_json_and_qrels(tmp_path):
         f.write("bad\n")
     with pytest.raises(ValueError, match="qrels row"):
         load_dataset(root)
+
+
+@pytest.mark.parametrize("args", [
+    ["review", "bad.yaml"],
+    ["draft", "--dataset", "absent", "--name", "invalid", "--k", "3",
+     "--retrievers", "bm25", "--primary", "ndcg"],
+])
+def test_offline_rejection_trace(workspace, monkeypatch, args):
+    Path("bad.yaml").write_text("name: [")
+    monkeypatch.setattr(sys, "argv", ["agent", *args])
+    with pytest.raises(SystemExit) as exc:
+        agent.main()
+    assert exc.value.code == 2 and not experiment.ROOT.exists()
+    trace, = agent.PLANS.glob("*/trace.json")
+    record = json.loads(trace.read_text())
+    assert record["policy_version"] == agent.POLICY_VERSION
+    assert record["status"] == "NO_PROPOSAL" and not (trace.parent / "experiment.yaml").exists()

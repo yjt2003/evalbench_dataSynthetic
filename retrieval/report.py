@@ -3,7 +3,7 @@ import argparse
 import csv
 import json
 
-from . import experiment
+from . import experiment, knowledge
 from .analysis import paired_summary, rows_from, verify
 
 
@@ -24,7 +24,7 @@ def diagnosis(error):
         return "K 超过候选文档数。请研究人员确认 K 或数据集。"
     if kind == "FileNotFoundError":
         return "文件缺失。核对工作目录和输入路径。"
-    if "Missing or invalid" in message and "retrieval.model" in message:
+    if error.get("category") == "MODEL_CACHE" or ("Missing or invalid" in message and "retrieval.model" in message):
         return "本地模型缓存缺失或校验失败。检查 results/minilm。"
     if stage == "VALIDATING":
         return "检查配置、数据字段及相关性标注。"
@@ -94,16 +94,44 @@ def render(record, folder, *, check=False):
     return "\n".join(lines) + "\n"
 
 
+def write_report(record, folder, *, check=False, query=None):
+    report = render(record, folder, check=check or query is not None)
+    bundle = None
+    if query is not None:
+        if record.get("state") != "COMPLETED" or not knowledge.tokenize(query):
+            raise ValueError("evidence requires a completed run and a non-empty query")
+        bundle = dict(query=query, run_id=record["run_id"], collected=experiment.now(),
+                      dataset_sha256=record["dataset"]["sha256"],
+                      measurements=knowledge.search(query, knowledge.evidence(record), 3),
+                      guidance=knowledge.search(query, knowledge.notes(), 2))
+        (folder / "evidence.json").write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf8")
+        lines = ["", "## 本地证据索引", "", "检索词及完整命中片段见同目录 evidence.json。", ""]
+        for key, label in (("measurements", "本次已核验测量"), ("guidance", "项目文档，供核对方法")):
+            lines.extend(["### " + label, ""])
+            if not bundle[key]:
+                lines.extend(["未命中。", ""])
+            for hit in bundle[key]:
+                lines.extend([f"`{hit['source']}` · SHA256 `{hit['revision']}`", ""])
+                snippet = hit["text"][:360] + ("…" if len(hit["text"]) > 360 else "")
+                lines.extend("    " + line for line in snippet.splitlines())
+                lines.append("")
+        lines.extend(["### 待验证问题", "",
+                      "可逐条检查漏检查询的正例排名与显式负例。仅凭词项匹配无法判断失败原因。", ""])
+        report += "\n".join(lines)
+    (folder / "report.md").write_text(report, encoding="utf8")
+    return bundle
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_id")
     parser.add_argument("--verify", action="store_true", help="Recompute metrics from rankings and qrels")
+    parser.add_argument("--query", help="Verify and attach a local evidence index to a completed report")
     args = parser.parse_args()
     record = experiment.read_run(args.run_id)
     folder = experiment.run_path(args.run_id)
-    path = folder / "report.md"
-    path.write_text(render(record, folder, check=args.verify), encoding="utf8")
-    print(path)
+    write_report(record, folder, check=args.verify, query=args.query)
+    print(folder / "report.md")
 
 
 if __name__ == "__main__":

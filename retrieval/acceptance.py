@@ -4,11 +4,11 @@ import os
 from pathlib import Path
 from uuid import uuid4
 
-from . import campus, dashboard, knowledge, model, synthetic
+from . import campus, dashboard, model, synthetic
 from .__main__ import submit
 from .agent import Planner
 from .experiment import ExperimentSpec, now, run_path
-from .report import render
+from .report import write_report
 
 
 def prepare(spec):
@@ -28,13 +28,20 @@ def accept(folder, full):
     receipt = {"started": now(), "mode": "full" if full else "bm25",
                "state": "RUNNING", "runs": [], "stage": "preflight"}
     path = folder / "acceptance.json"
-    synthetic.dump(path, receipt)
+
+    def checkpoint(stage):
+        receipt["stage"] = stage
+        temp = path.with_suffix(".tmp")
+        synthetic.dump(temp, receipt)
+        temp.replace(path)
+
+    checkpoint("preflight")
     try:
         if full:
             model.verify()
         configs = ["hybrid-v2", "hybrid-large"] if full else ["campus-bm25"]
         for name in configs:
-            receipt["stage"] = "data:" + name
+            checkpoint("data:" + name)
             config = Path("experiments") / f"{name}.yaml"
             raw = config.read_text(encoding="utf8")
             spec = ExperimentSpec.parse_yaml(raw)
@@ -47,7 +54,7 @@ def accept(folder, full):
             review = prepare(spec)
             planner = Planner(spec.dataset, spec.name)
             planner.review(spec)
-            receipt["stage"] = "execution:" + name
+            checkpoint("execution:" + name)
             snapshot = folder / config.name
             snapshot.write_text(raw, encoding="utf8")
             record = submit(config=snapshot, timeout=600)
@@ -57,15 +64,14 @@ def accept(folder, full):
             entry = dict(config=name, run_id=run_id, dataset_sha256=spec.sha256,
                          review=review, primary_scores=record["primary_scores"])
             receipt["runs"].append(entry)
-            receipt["stage"] = "verification:" + name
-            report = render(record, run_path(run_id), check=True)
-            (run_path(run_id) / "report.md").write_text(report, encoding="utf8")
-            hits = knowledge.search("bm25 ndcg@3", knowledge.evidence(record), 3)
-            if not hits:
+            checkpoint("verification:" + name)
+            bundle = write_report(record, run_path(run_id), query="bm25 ndcg@3")
+            if not bundle["measurements"]:
                 raise ValueError("expected local metric evidence")
-            synthetic.dump(folder / f"{name}-evidence.json", hits)
+            entry["report"] = (run_path(run_id) / "report.md").as_posix()
+            entry["evidence"] = (run_path(run_id) / "evidence.json").as_posix()
             entry["verified"] = True
-        receipt["stage"] = "dashboard"
+        checkpoint("dashboard")
         dashboard.export([item["run_id"] for item in reversed(receipt["runs"])], folder / "dashboard.html")
         receipt.update(state="PASSED", stage="complete")
     except BaseException as exc:
@@ -73,7 +79,7 @@ def accept(folder, full):
         raise
     finally:
         receipt["finished"] = now()
-        synthetic.dump(path, receipt)
+        checkpoint(receipt["stage"])
     return receipt
 
 

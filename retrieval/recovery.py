@@ -35,7 +35,7 @@ def classify(stage, exc):
         return "CHECKPOINT"
     if "changed since review" in text:
         return "APPROVAL"
-    if "retrieval.model" in text:
+    if "retrieval.model" in text or "Offline mode prevents download" in text:
         return "MODEL_CACHE"
     if stage == "VALIDATING":
         if any(word in text for word in ("qrels", "record", "grade", "dataset sha256",

@@ -73,10 +73,14 @@ class Planner:
         self.events.append({"tool": "review_spec", "time": now(), "accepted": True})
 
     def write_trace(self, model_name, request, **outcome):
+        return self.persist_trace(self.events, model_name, request, **outcome)
+
+    @staticmethod
+    def persist_trace(events, model_name, request, **outcome):
         folder = PLANS / str(uuid4())
         folder.mkdir(parents=True)
         trace = {"model": model_name, "policy_version": POLICY_VERSION,
-                 "events": self.events, **outcome}
+                 "events": events, **outcome}
         if request is not None:
             trace["request_sha256"] = hashlib.sha256(request.encode()).hexdigest()
             trace["instruction_sha256"] = hashlib.sha256(INSTRUCTION.encode()).hexdigest()
@@ -160,15 +164,26 @@ def main():
         return
     if args.command == "draft":
         planner = Planner(args.dataset, args.name)
-        planner.inspect_dataset()
-        result = planner.propose_experiment(args.retrievers, args.k, args.primary)
-        if "error" in result:
-            parser.error(str(result["error"]))
+        try:
+            planner.inspect_dataset()
+            result = planner.propose_experiment(args.retrievers, args.k, args.primary)
+            if "error" in result:
+                raise ValueError(str(result["error"]))
+        except (OSError, ValueError) as exc:
+            folder = planner.write_trace("offline-draft", None, status="NO_PROPOSAL",
+                                         error=type(exc).__name__)
+            parser.error(f"{exc} (trace: {folder / 'trace.json'})")
         path, digest = planner.save("offline-draft")
     elif args.command == "review":
-        spec = ExperimentSpec.parse_yaml(args.config.read_text(encoding="utf8"))
-        planner = Planner(spec.dataset, spec.name)
-        planner.review(spec)
+        planner = None
+        try:
+            spec = ExperimentSpec.parse_yaml(args.config.read_text(encoding="utf8"))
+            planner = Planner(spec.dataset, spec.name)
+            planner.review(spec)
+        except (OSError, ValueError, yaml.YAMLError) as exc:
+            folder = Planner.persist_trace(planner.events if planner else [], "offline-review",
+                                           None, status="NO_PROPOSAL", error=type(exc).__name__)
+            parser.error(f"{exc} (trace: {folder / 'trace.json'})")
         path, digest = planner.save("offline-review")
     else:
         planner = Planner(args.dataset, args.name)
