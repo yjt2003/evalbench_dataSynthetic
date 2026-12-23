@@ -13,10 +13,10 @@ from pydantic import ValidationError
 
 from .data import load_dataset
 from .experiment import ExperimentSpec, now
+from .planning import Limits, Meter, StopPlanning, preflight, reason, SECRET
 
 PLANS = Path("results/agent")
-POLICY_VERSION = "1.0.0"
-MAX_LLM_CALLS = 4
+POLICY_VERSION = "2.0.0"
 INSTRUCTION = """Translate the researcher's request into one retrieval proposal.
 First call inspect_dataset. Then call propose_experiment with exactly the requested
 retrievers (bm25, minilm or hybrid), primary metric (precision, recall, mrr or ndcg) and k.
@@ -32,6 +32,7 @@ class Planner:
         self.metadata = None
         self.spec = None
         self.events = []
+        self.usage = None
 
     def inspect_dataset(self) -> dict:
         """Validate the fixed dataset and return counts without document contents."""
@@ -73,6 +74,10 @@ class Planner:
         self.events.append({"tool": "review_spec", "time": now(), "accepted": True})
 
     def write_trace(self, model_name, request, **outcome):
+        if self.usage is not None:
+            outcome["usage"] = self.usage
+        if SECRET.search(model_name):
+            model_name = "redacted"
         return self.persist_trace(self.events, model_name, request, **outcome)
 
     @staticmethod
@@ -100,34 +105,71 @@ class Planner:
         return config, digest
 
 
-async def plan(planner, request, model):
+async def plan(planner, request, model, *, limits=None):
     if isinstance(model, str) and os.environ.get("RETRIEVAL_OFFLINE") == "1":
         raise ValueError("offline mode: use draft or review")
+    if isinstance(model, str) and limits is None:
+        raise StopPlanning("MISSING_BUDGET")
+    name = model if isinstance(model, str) else model.model
+    # Only injected test doubles can omit a cost profile.
+    meter = Meter(limits or Limits(model=name, usd_per_million=1, max_usd=1),
+                  require_usage=limits is not None)
+    try:
+        preflight(request, name, meter.limits)
+        async with asyncio.timeout(meter.limits.timeout_seconds):
+            # Validate locally before sending any request. The tool must still inspect first.
+            initial = load_dataset(planner.path)[3]
+            await _run(planner, request, model, meter)
+            if meter.blocked:
+                raise StopPlanning(meter.blocked)
+            if planner.metadata != initial:
+                raise StopPlanning("DATASET_CHANGED")
+    except BaseException as exc:
+        planner.spec = None
+        if meter.blocked == "CALL_LIMIT":
+            planner.events.append({"error": "LlmCallsLimitExceededError", "time": now()})
+            raise RuntimeError("LlmCallsLimitExceededError") from exc
+        if meter.blocked and not isinstance(exc, (TimeoutError, asyncio.CancelledError)):
+            raise StopPlanning(meter.blocked) from exc
+        raise
+    finally:
+        planner.usage = meter.summary()
+
+
+async def _run(planner, request, model, meter):
     # Keep the heavy ADK imports out of offline review and execution.
     from google.adk.agents import LlmAgent, RunConfig
     from google.adk.runners import InMemoryRunner
     from google.genai import types
 
-    if not request.strip():
-        raise ValueError("empty research request")
     tools = [planner.inspect_dataset, planner.propose_experiment]
     allowed = {fn.__name__: inspect.signature(fn) for fn in tools}
-    agent = LlmAgent(name="experiment_planner", model=model, instruction=INSTRUCTION, tools=tools)
+    agent = LlmAgent(name="experiment_planner", model=model, instruction=INSTRUCTION, tools=tools,
+                     before_model_callback=meter.before, after_model_callback=meter.after,
+                     on_model_error_callback=meter.on_error)
     message = types.Content(role="user", parts=[types.Part(text=request)])
     async with InMemoryRunner(agent=agent, app_name="retrieval") as runner:
         session = await runner.session_service.create_session(app_name="retrieval", user_id="local")
         async for event in runner.run_async(
             user_id="local", session_id=session.id, new_message=message,
-            run_config=RunConfig(max_llm_calls=MAX_LLM_CALLS),
+            run_config=RunConfig(max_llm_calls=meter.limits.max_calls),
         ):
+            if meter.blocked:
+                raise StopPlanning(meter.blocked)
             if event.error_code:
-                planner.events.append({"error": event.error_code, "time": now()})
-                raise RuntimeError(event.error_code)
-            for call in event.get_function_calls():
+                if event.error_code == "LlmCallsLimitExceededError":
+                    meter.stop("CALL_LIMIT")
+                planner.events.append({"error": "PROVIDER", "time": now()})
+                raise StopPlanning("PROVIDER")
+            calls = event.get_function_calls()
+            if len(calls) > 1:
+                raise StopPlanning("PARALLEL_TOOLS")
+            for call in calls:
                 try:
                     allowed[call.name].bind(**(call.args or {}))
                 except (KeyError, TypeError) as exc:
-                    planner.events.append({"tool": call.name, "time": now(), "accepted": False})
+                    planner.events.append({"tool": call.name if call.name in allowed else "unknown",
+                                           "time": now(), "accepted": False})
                     raise ValueError("forbidden tool or invalid argument list") from exc
             if event.is_final_response() and planner.spec is None:
                 text = "".join(p.text or "" for p in event.content.parts) if event.content else ""
@@ -140,6 +182,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     propose = commands.add_parser("plan", help="Send the request and counts to the selected ADK model")
+    propose.add_argument("--budget", type=Path, required=True)
+    propose.add_argument("--dry-run", action="store_true", help="Validate locally without a provider")
     for field in ("dataset", "request", "model", "name"):
         propose.add_argument("--" + field, required=True)
     commands.add_parser("review", help="Offline preflight").add_argument("config", type=Path)
@@ -188,12 +232,20 @@ def main():
     else:
         planner = Planner(args.dataset, args.name)
         try:
-            asyncio.run(plan(planner, args.request, args.model))
+            limits = Limits.load(args.budget)
+            preflight(args.request, args.model, limits)
+            if args.dry_run:
+                print(json.dumps(dict(dataset=planner.inspect_dataset(),
+                                      limits=limits.model_dump(), provider_contacted=False)))
+                return
+            if args.model == "offline-script":
+                raise StopPlanning("SIMULATION_ONLY")
+            asyncio.run(plan(planner, args.request, args.model, limits=limits))
         except Exception as exc:
             folder = planner.write_trace(args.model, args.request, status="NO_PROPOSAL",
-                                         error=type(exc).__name__)
-            print("No executable configuration. Trace:", folder / "trace.json")
-            raise
+                                         error=type(exc).__name__, reason=reason(exc),
+                                         next_action="NEEDS_HUMAN")
+            parser.error(f"{reason(exc)}. No executable configuration. Trace: {folder / 'trace.json'}")
         path, digest = planner.save(args.model, args.request)
     print("Review before execution:", path)
     print(path.read_text(encoding="utf8"))

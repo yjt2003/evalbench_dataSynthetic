@@ -1,0 +1,8 @@
+# Offline simulation only. Replace the model, rate and limits before a live pilot.
+model: offline-script
+max_calls: 4
+max_output_tokens: 512
+max_total_tokens: 24000
+timeout_seconds: 60
+usd_per_million: 1.0
+max_usd: 0.024
