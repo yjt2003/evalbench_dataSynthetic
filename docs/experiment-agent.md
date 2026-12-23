@@ -33,10 +33,10 @@
 .venv/Scripts/python.exe -m retrieval.agent review experiments/campus.yaml
 ```
 
-**自然语言提案** 需要已配置凭据的 ADK 模型。把 MODEL_ID 替换为可用模型名。此命令可能产生费用，请勿在请求中包含密钥和敏感数据。模型会收到指令、研究需求、工具描述和工具响应。数据概况只返回文档数与查询数。
+**自然语言提案** 需要已配置凭据的 ADK 模型。按[接入检查](modules/09-llm-readiness.md)准备独立的本地预算文件，将 MODEL_ID 替换为预算中锁定的真实模型名。以下命令保留 --dry-run，仅做本地检查。移除该选项且关闭离线开关后可能产生费用。模型会收到指令、研究需求、工具描述和工具响应。数据概况只返回文档数与查询数。
 
 ```powershell
-.venv/Scripts/python.exe -m retrieval.agent plan --dataset results/campus-v2/test --name campus-test --model MODEL_ID --request "比较 bm25 和 minilm，K 取 3，主指标为 ndcg"
+.venv/Scripts/python.exe -m retrieval.agent plan --dry-run --budget results/planner.yaml --dataset results/campus-v2/test --name campus-test --model MODEL_ID --request "比较 bm25 和 minilm，K 取 3，主指标为 ndcg"
 ```
 
 先 inspect_dataset，再 propose_experiment。最多 4 次模型调用。模型只提议检索器、K 和主指标。若模型请求澄清，补全后重新调用。程序校验字段合法性，模型是否忠实理解研究意图仍需人工判断。失败的模型请求只保存轨迹与错误类型。
