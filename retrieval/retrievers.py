@@ -1,9 +1,7 @@
 import re
 
 import numpy as np
-import onnxruntime as ort
 from rank_bm25 import BM25Okapi
-from tokenizers import Tokenizer
 
 from . import model
 
@@ -22,6 +20,9 @@ class BM25:
 
 class MiniLM:
     def __init__(self, texts):
+        import onnxruntime as ort
+        from tokenizers import Tokenizer
+
         model.verify()
         self.tokenizer = Tokenizer.from_file(str(model.CACHE / "tokenizer.json"))
         self.tokenizer.enable_truncation(max_length=256)

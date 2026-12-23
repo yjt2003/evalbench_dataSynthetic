@@ -48,7 +48,7 @@ class Planner:
             raise ValueError("multiple proposals in the same request")
         try:
             candidate = ExperimentSpec(
-                name=self.name, dataset=str(self.path), version=self.metadata["version"],
+                name=self.name, dataset=self.path.as_posix(), version=self.metadata["version"],
                 sha256=self.metadata["sha256"], retrievers=retrievers, k=k, primary=primary,
             )
             candidate.check(self.metadata)
@@ -124,6 +124,12 @@ def main():
     for field in ("dataset", "request", "model", "name"):
         propose.add_argument("--" + field, required=True)
     commands.add_parser("review", help="Offline preflight").add_argument("config", type=Path)
+    draft = commands.add_parser("draft", help="Create a validated proposal offline")
+    draft.add_argument("--dataset", type=Path, required=True)
+    draft.add_argument("--name", required=True)
+    draft.add_argument("--retrievers", nargs="+", required=True)
+    draft.add_argument("--k", type=int, required=True)
+    draft.add_argument("--primary", required=True)
     approve = commands.add_parser("approve", help="Run the reviewed YAML locally")
     approve.add_argument("config", type=Path)
     approve.add_argument("--sha256", required=True)
@@ -133,7 +139,14 @@ def main():
         record = submit(config=args.config, approved_sha256=args.sha256)
         print(record["primary_metric"], record["primary_scores"])
         return
-    if args.command == "review":
+    if args.command == "draft":
+        planner = Planner(args.dataset, args.name)
+        planner.inspect_dataset()
+        result = planner.propose_experiment(args.retrievers, args.k, args.primary)
+        if "error" in result:
+            parser.error(str(result["error"]))
+        path, digest = planner.save("offline-draft")
+    elif args.command == "review":
         spec = ExperimentSpec.parse_yaml(args.config.read_text(encoding="utf8"))
         planner = Planner(spec.dataset, spec.name)
         planner.review(spec)

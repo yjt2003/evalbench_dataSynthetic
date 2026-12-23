@@ -37,7 +37,7 @@ def test_real_adk_tool_loop_without_network(monkeypatch):
     asyncio.run(plan(planner, "BM25 recall@3", Script(model="offline-script")))
     path, digest = planner.save("offline-script")
     assert not experiment.ROOT.exists()
-    assert planner.spec.dataset == str(DATA)
+    assert Path(planner.spec.dataset) == DATA
     assert planner.spec.version == "1.0.0"
     trace = json.loads((path.parent / "trace.json").read_text())
     monkeypatch.syspath_prepend(str(Path("evalbench").resolve()))

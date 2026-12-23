@@ -82,9 +82,12 @@ def execute(run, config=None, dataset=None, k=None, approved_sha256=None):
     else:
         spec = ExperimentSpec(name="local", **source, retrievers=["bm25", "minilm"])
     docs, queries, labels, dataset = load_dataset(Path(spec.dataset))
+    packages = ["numpy", "rank-bm25"]
+    if "minilm" in spec.retrievers:
+        packages.extend(["onnxruntime", "tokenizers"])
     manifest = {
         "python": platform.python_version(),
-        "packages": {p: version(p) for p in ("numpy", "rank-bm25", "onnxruntime", "tokenizers")},
+        "packages": {p: version(p) for p in packages},
     }
     if "minilm" in spec.retrievers:
         manifest.update(model=model.MODEL, revision=model.REVISION)
