@@ -14,12 +14,12 @@ def dump(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf8")
 
 
-def build(root, seed):
+def build(root, seed, version=campus.VERSION):
     root.mkdir(parents=True, exist_ok=False)
     for split in campus.SITES:
         folder = root / split
         folder.mkdir()
-        docs, queries = campus.generate(split, seed)
+        docs, queries = campus.generate(split, seed, version)
         for filename, items in [("corpus", docs), ("queries", queries)]:
             with (folder / f"{filename}.jsonl").open("w", encoding="utf8") as f:
                 for key, item in items.items():
@@ -31,7 +31,7 @@ def build(root, seed):
                 for did, grade in campus.judgments(docs, query).items():
                     writer.writerow([qid, did, grade])
         dump(folder / "manifest.json", {
-            "version": campus.VERSION, "generator": "campus", "seed": seed,
+            "version": version, "generator": "campus", "seed": seed,
             "split": split, "documents": len(docs), "queries": len(queries),
             "source": "English campus service templates and constraint-based labels",
         })
@@ -53,7 +53,7 @@ def audit(root):
         if manifest.get("generator") != "campus" or manifest["split"] != split:
             raise ValueError(f"unexpected manifest for {split}")
         splits[split] = docs, queries, manifest["seed"]
-        _, metadata = campus.generate(split, manifest["seed"])
+        _, metadata = campus.from_manifest(manifest)
         counts = Counter(g for rel in labels.values() for g in rel.values())
         report[split] = {
             **manifest, "positive_pairs": counts[1], "hard_negative_pairs": counts[0],
@@ -62,6 +62,8 @@ def audit(root):
             "mean_document_words": round(mean(len(d.split()) for d in docs.values()), 2),
             "positive_counts": dict(Counter(sum(rel.values()) for rel in labels.values())),
         }
+    if report["dev"]["version"] != report["test"]["version"]:
+        raise ValueError("split version mismatch")
     dev, test = splits["dev"], splits["test"]
     if dev[2] != test[2]:
         raise ValueError("split seed mismatch")
@@ -77,7 +79,7 @@ def review_pairs(root):
     """Reproduce the original review sample with its reference labels."""
     for split in campus.SITES:
         docs, queries, labels, manifest = load_dataset(root / split)
-        _, metadata = campus.generate(split, manifest["seed"])
+        _, metadata = campus.from_manifest(manifest)
         for i, group in enumerate(campus.GROUPS):
             ids = [key for key, q in metadata.items() if q["group"] == group]
             qid = ids[(manifest["seed"] + i * 7) % len(ids)]
@@ -127,6 +129,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=Path("results/campus-v2"))
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--large", action="store_true", help="Use the 20-campus v2.1 layout")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--review", type=Path, help="Check a filled or partial review CSV")
     mode.add_argument("--check", action="store_true", help="Verify existing data without writing")
@@ -138,7 +141,7 @@ def main():
     if not args.check:
         if args.output.exists():
             parser.error("Output exists. Use --check or choose a new --output directory.")
-        build(args.output, args.seed)
+        build(args.output, args.seed, campus.LARGE_VERSION if args.large else campus.VERSION)
     report = audit(args.output)
     if not args.check:
         dump(args.output / "quality.json", report)

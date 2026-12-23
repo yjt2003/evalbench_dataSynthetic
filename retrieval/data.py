@@ -33,10 +33,10 @@ def load_dataset(root):
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf8"))
     expected_docs = expected_queries = None
     if "generator" in manifest:
-        if (manifest["generator"] != "campus" or manifest.get("version") != campus.VERSION
+        if (manifest["generator"] != "campus" or manifest.get("version") not in campus.LAYOUTS
                 or manifest.get("split") not in campus.SITES or type(manifest.get("seed")) is not int):
             raise ValueError("unsupported generator or invalid manifest")
-        expected_docs, expected_queries = campus.generate(manifest["split"], manifest["seed"])
+        expected_docs, expected_queries = campus.from_manifest(manifest)
     docs = read_items(root / "corpus.jsonl", expected_docs)
     queries = read_items(root / "queries.jsonl", expected_queries)
     labels = {qid: {} for qid in queries}

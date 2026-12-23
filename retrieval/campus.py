@@ -4,6 +4,15 @@ from itertools import product
 
 VERSION = "2.0.0"
 SITES = {"dev": ("Maple", "Willow"), "test": ("Cedar", "Birch", "Oak", "Pine")}
+LARGE_VERSION = "2.1.0"
+LAYOUTS = {
+    VERSION: SITES,
+    LARGE_VERSION: {
+        "dev": SITES["dev"] + ("Aspen", "Hazel"),
+        "test": SITES["test"] + ("Elm", "Spruce", "Cypress", "Fir", "Poplar", "Alder",
+                                 "Chestnut", "Juniper", "Walnut", "Ash", "Beech", "Cherry"),
+    },
+}
 TIMES = {"morning": "before noon", "afternoon": "after noon"}
 # Literal label, paraphrase, indirect intent. Each service has its own desk.
 SERVICES = {
@@ -23,11 +32,16 @@ SERVICES = {
 GROUPS = ("easy", "medium", "hard", "multi")
 
 
-def generate(split, seed):
+def from_manifest(manifest):
+    return generate(manifest["split"], manifest["seed"], manifest["version"])
+
+
+def generate(split, seed, version=VERSION):
+    sites = LAYOUTS[version][split]
     rng = random.Random(seed)
-    rooms = iter(rng.sample(range(100, 1000), len(SITES[split]) * len(SERVICES) * len(TIMES)))
+    rooms = iter(rng.sample(range(100, 1000), len(sites) * len(SERVICES) * len(TIMES)))
     docs, queries = {}, {}
-    for n, (site, service) in enumerate(product(SITES[split], SERVICES), 1):
+    for n, (site, service) in enumerate(product(sites, SERVICES), 1):
         action, problem = SERVICES[service]
         base = dict(site=site, service=service)
         for period, indirect in TIMES.items():

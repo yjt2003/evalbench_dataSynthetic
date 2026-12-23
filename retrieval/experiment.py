@@ -30,7 +30,7 @@ class ExperimentSpec(BaseModel):
     dataset: str = Field(min_length=1)
     version: str | None = None
     sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
-    retrievers: list[Literal["bm25", "minilm"]] = Field(min_length=1, max_length=2)
+    retrievers: list[Literal["bm25", "minilm", "hybrid"]] = Field(min_length=1, max_length=3)
     k: int = Field(ge=1)
     primary: Literal["precision", "recall", "mrr", "ndcg"] = "ndcg"
 

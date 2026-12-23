@@ -16,7 +16,7 @@ from .experiment import ExperimentSpec, now
 PLANS = Path("results/agent")
 INSTRUCTION = """Translate the researcher's request into one retrieval proposal.
 First call inspect_dataset. Then call propose_experiment with exactly the requested
-retrievers (bm25 or minilm), primary metric (precision, recall, mrr or ndcg) and k.
+retrievers (bm25, minilm or hybrid), primary metric (precision, recall, mrr or ndcg) and k.
 Never substitute a different experiment. If any parameter is missing, conflicting
 or impossible, ask for clarification instead. You cannot approve or run a job.
 Do not claim that an experiment has run."""

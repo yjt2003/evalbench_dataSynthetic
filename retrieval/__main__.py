@@ -14,7 +14,7 @@ from . import campus, model, recovery
 from .data import load_dataset
 from .experiment import ExperimentSpec, Run, compare, history, read_run
 from .metrics import score_predictions
-from .retrievers import BM25, MiniLM
+from .retrievers import BM25, MiniLM, Hybrid
 
 
 def benchmark(docs, queries, labels, k, engines, groups=None, on_scoring=None, progress=None):
@@ -63,26 +63,28 @@ def execute(run, progress, config=None, dataset=None, k=None, approved_sha256=No
         spec = ExperimentSpec(name="local", **source, retrievers=["bm25", "minilm"])
     docs, queries, labels, dataset = load_dataset(Path(spec.dataset))
     packages = ["numpy", "rank-bm25"]
-    if "minilm" in spec.retrievers:
+    if {"minilm", "hybrid"}.intersection(spec.retrievers):
         packages.extend(["onnxruntime", "tokenizers"])
     manifest = {
         "retrieval_revision": recovery.retrieval_revision(),
         "python": platform.python_version(),
         "packages": {p: version(p) for p in packages},
     }
-    if "minilm" in spec.retrievers:
+    if {"minilm", "hybrid"}.intersection(spec.retrievers):
         manifest.update(model=model.MODEL, revision=model.REVISION)
+    if "hybrid" in spec.retrievers:
+        manifest["fusion"] = {"method": "RRF", "offset": Hybrid.OFFSET, "ties": "mean rank"}
     if Path(".git").exists():
         manifest["commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         manifest["dirty"] = bool(subprocess.check_output(["git", "status", "--porcelain"]))
     groups = None
     if dataset.get("generator") == "campus":
-        _, metadata = campus.generate(dataset["split"], dataset["seed"])
+        _, metadata = campus.from_manifest(dataset)
         groups = {key: item["group"] for key, item in metadata.items()}
     if parent:
         recovery.validate_parent(parent, manifest, spec, dataset)
     run.ready(spec, dataset, **manifest)
-    engines = {"bm25": BM25, "minilm": MiniLM}
+    engines = {"bm25": BM25, "minilm": MiniLM, "hybrid": Hybrid}
     run.transition("RUNNING")
     with progress.open(parent):
         results = benchmark(docs, queries, labels, spec.k,

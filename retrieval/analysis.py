@@ -35,7 +35,7 @@ def verify(record, folder):
         raise ValueError("incomplete rankings")
     groups = None
     if dataset.get("generator") == "campus":
-        _, metadata = campus.generate(dataset["split"], dataset["seed"])
+        _, metadata = campus.from_manifest(dataset)
         groups = {qid: item["group"] for qid, item in metadata.items()}
     results = score_predictions(predictions, labels, k, groups)
     if results["summary"] != record["summary"]:
@@ -51,32 +51,38 @@ def verify(record, folder):
 
 def paired_summary(record, rows):
     """Compare MiniLM with BM25, keeping repeated campus templates together."""
-    if {r["model"] for r in record["summary"]} != {"bm25", "minilm"}:
-        return []
+    baseline, *others = [r["model"] for r in record["summary"]]
+    return [line for target in others
+            for line in _pair(record, rows, baseline, target)]
+
+
+def _pair(record, rows, baseline, target):
     metric = record["primary_metric"]
-    scores = {"bm25": {}, "minilm": {}}
+    scores = {baseline: {}, target: {}}
     for row in rows:
+        if row["model"] not in scores:
+            continue
         values = scores[row["model"]]
         if row["query"] in values:
             raise ValueError("duplicate query in paired comparison")
         values[row["query"]] = float(row[metric])
-    if (scores["bm25"].keys() != scores["minilm"].keys()
-            or len(scores["bm25"]) != record["dataset"]["queries"]):
+    if (scores[baseline].keys() != scores[target].keys()
+            or len(scores[baseline]) != record["dataset"]["queries"]):
         raise ValueError("paired query IDs do not match")
-    delta = {qid: scores["minilm"][qid] - value for qid, value in scores["bm25"].items()}
+    delta = {qid: scores[target][qid] - value for qid, value in scores[baseline].items()}
     wins = sum(v > 0 for v in delta.values())
     losses = sum(v < 0 for v in delta.values())
     lines = [f"## 逐查询配对比较 · {metric}", "",
-             f"MiniLM 减 BM25 的平均差为 {mean(delta.values()):+.4f}。"
-             f"MiniLM 领先 {wins} 条，持平 {len(delta)-wins-losses} 条，落后 {losses} 条。", ""]
+             f"{target} 减 {baseline} 的平均差为 {mean(delta.values()):+.4f}。"
+             f"{target} 领先 {wins} 条，持平 {len(delta)-wins-losses} 条，落后 {losses} 条。", ""]
     for title, sign in [("提升", 1), ("下降", -1)]:
         items = sorted((sign * v, qid) for qid, v in delta.items() if sign * v > 0)
         if items:
             lines.append(f"- {title}最大的查询（最多 3 条） " + "、".join(
                 f"{qid} ({sign * d:+.4f})" for d, qid in reversed(items[-3:])))
     dataset = record["dataset"]
-    if dataset.get("generator") == "campus" and dataset["version"] == campus.VERSION:
-        _, queries = campus.generate(dataset["split"], dataset["seed"])
+    if dataset.get("generator") == "campus" and dataset["version"] in campus.LAYOUTS:
+        _, queries = campus.from_manifest(dataset)
         clusters = defaultdict(list)
         for qid, diff in delta.items():
             clusters[queries[qid]["service"]].append(diff)
