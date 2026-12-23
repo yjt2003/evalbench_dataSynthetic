@@ -70,27 +70,71 @@ def audit(root):
     return {"splits": report, "exact_split_overlap": 0, "shared_templates": True}
 
 
+REVIEW_COLUMNS = ["split", "group", "qid", "did", "query", "document", "human_grade", "notes"]
+
+
+def review_pairs(root):
+    """Reproduce the original review sample with its reference labels."""
+    for split in campus.SITES:
+        docs, queries, labels, manifest = load_dataset(root / split)
+        _, metadata = campus.generate(split, manifest["seed"])
+        for i, group in enumerate(campus.GROUPS):
+            ids = [key for key, q in metadata.items() if q["group"] == group]
+            qid = ids[(manifest["seed"] + i * 7) % len(ids)]
+            for did, grade in labels[qid].items():
+                yield (split, group, qid, did, queries[qid], docs[did]), grade
+
+
 def write_review(root):
-    """Sample both positive and near-miss pairs for each wording group."""
     with (root / "review.csv").open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["split", "group", "qid", "did", "query", "document", "human_grade", "notes"])
-        for split in campus.SITES:
-            docs, queries, labels, manifest = load_dataset(root / split)
-            _, metadata = campus.generate(split, manifest["seed"])
-            for i, group in enumerate(campus.GROUPS):
-                ids = [key for key, q in metadata.items() if q["group"] == group]
-                qid = ids[(manifest["seed"] + i * 7) % len(ids)]
-                for did, grade in labels[qid].items():
-                    writer.writerow([split, group, qid, did, queries[qid], docs[did], "", ""])
+        writer.writerow(REVIEW_COLUMNS)
+        for values, _ in review_pairs(root):
+            writer.writerow([*values, "", ""])
+
+
+def review_status(root, file):
+    expected = dict(review_pairs(root))
+    total = len(expected)
+    disagreements = []
+    reviewed = 0
+    with file.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames != REVIEW_COLUMNS:
+            raise ValueError("invalid review header")
+        for row in reader:
+            key = tuple(row[c] for c in REVIEW_COLUMNS[:6])
+            if key not in expected or None in row or None in row.values():
+                raise ValueError(f"unknown, changed or repeated pair at line {reader.line_num}")
+            grade = expected.pop(key)
+            value = row["human_grade"].strip()
+            if not value:
+                continue
+            if value not in ("0", "1"):
+                raise ValueError(f"invalid human_grade at line {reader.line_num}")
+            reviewed += 1
+            if int(value) != grade:
+                disagreements.append(dict(split=row["split"], qid=row["qid"], did=row["did"],
+                                          human=int(value), generated=grade))
+    if expected:
+        raise ValueError(f"missing {len(expected)} review pairs")
+    return dict(total=total, reviewed=reviewed, pending=total-reviewed,
+                agreement=(reviewed-len(disagreements))/reviewed if reviewed else None,
+                disagreements=disagreements)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=Path("results/campus-v2"))
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--check", action="store_true", help="Verify existing data without writing")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--review", type=Path, help="Check a filled or partial review CSV")
+    mode.add_argument("--check", action="store_true", help="Verify existing data without writing")
     args = parser.parse_args()
+    if args.review:
+        audit(args.output)
+        print(json.dumps(review_status(args.output, args.review), indent=2))
+        return
     if not args.check:
         if args.output.exists():
             parser.error("Output exists. Use --check or choose a new --output directory.")

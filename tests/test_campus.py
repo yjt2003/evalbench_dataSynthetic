@@ -90,3 +90,36 @@ def test_grouped_near_miss_excludes_unjudged():
     assert hard["recall@1"] == 0
     assert easy["recall@1"] == 1
     assert [r["judged"] for r in results["rankings"]] == [True, False, True]
+
+
+def test_human_review_counts_missing_and_disagreement(tmp_path):
+    from retrieval.synthetic import review_status, review_pairs
+
+    root = tmp_path / "campus"
+    build(root, 42)
+    write_review(root)
+    file = root / "review.csv"
+    initial = review_status(root, file)
+    assert initial["pending"] == 36 and initial["agreement"] is None
+    with file.open(encoding="utf-8-sig", newline="") as f:
+        header, *rows = list(csv.reader(f))
+    grades = [grade for _, grade in review_pairs(root)]
+    rows[0][-2] = str(grades[0])
+    rows[1][-2] = str(1 - grades[1])
+
+    def save():
+        with file.open("w", encoding="utf-8-sig", newline="") as f:
+            csv.writer(f).writerows([header, *rows])
+
+    save()
+    report = review_status(root, file)
+    assert report["agreement"] == .5 and report["pending"] == 34
+    assert report["disagreements"][0]["did"] == rows[1][3]
+    rows.pop()
+    save()
+    with pytest.raises(ValueError, match="missing"):
+        review_status(root, file)
+    rows.append(rows[0])
+    save()
+    with pytest.raises(ValueError, match="repeated"):
+        review_status(root, file)

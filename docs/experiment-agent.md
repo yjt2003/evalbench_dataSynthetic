@@ -53,3 +53,30 @@
 ```
 
 测试用脚本化 BaseLlm 提供离线响应，实际运行 ADK 事件循环、工具、轨迹评分和 BM25。该测试不衡量在线模型的理解准确率。
+
+## 完全离线的操作流程
+
+以下命令假定已安装依赖并生成 campus-v2。使用 BM25 时不需要任何模型权重。命令从仓库根目录运行。草案与预检都复用 Planner 和 ExperimentSpec。
+
+```powershell
+.venv/Scripts/python.exe -m retrieval.synthetic --check
+.venv/Scripts/python.exe -m retrieval.synthetic --review results/campus-v2/review.csv
+.venv/Scripts/python.exe -m retrieval.agent draft --name campus-bm25 --dataset results/campus-v2/test --retrievers bm25 --k 3 --primary ndcg
+```
+
+人工核对草案后可按上文批准。审核表只读，空白属于待审，一致率仅统计有效的 0 和 1。重复、漏行和文本变动会拒绝统计。分歧不会自动修改原始相关性标签。
+
+研究人员也可直接执行已有配置。换成 experiments/campus.yaml 会同时运行本地 MiniLM，需提前备好模型缓存。
+
+```powershell
+.venv/Scripts/python.exe -m retrieval --config experiments/campus-bm25.yaml --key campus-baseline-01 --timeout 120
+.venv/Scripts/python.exe -m retrieval --history
+.venv/Scripts/python.exe -m retrieval.report RUN_ID --verify
+```
+
+- 同一提交键只用于同一份 YAML，已完成时返回原结果。更改配置需换键。省略键时每次独立运行。旧版没有状态的记录标为 LEGACY。
+- 在另一终端用 `python -m retrieval --cancel RUN_ID` 请求停止。时间预算和取消均在查询、评分或文件输出边界检查，无法打断正在运行的一次模型调用。
+- 仅单条检索的 TimeoutError 与 ConnectionError 自动重试，最多再试两次。配置、标注、评分错误不自动修改。失败时运行 `python -m retrieval.report RUN_ID` 查看诊断。
+- 用 `python -m retrieval --resume RUN_ID --timeout 120` 从通过校验的中断运行续跑。每次创建新 ID，复用 SQLite 中已提交的查询排名，重新聚合全部指标。保留原目录，包含 predictions.db 及可能的 WAL 文件。禁止续跑仍持有运行锁的任务，数据、检索代码和环境必须兼容。未完成校验的任务须重新提交。
+- 报告在 results/retrieval/RUN_ID/report.md。--verify 需要原数据，从保存的排序和原始标签重算各项指标并核对 CSV。它无法证明当时模型输出的原始分值真实无误。
+- 同时评测两种模型时报告列出主指标差值和代表性查询。校园数据使用服务类别作为配对重采样单位，保留同一服务的问法和校区关联。区间用于敏感性分析，不代表真实世界的泛化能力。
