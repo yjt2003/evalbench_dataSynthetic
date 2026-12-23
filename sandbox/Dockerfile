@@ -6,4 +6,4 @@ RUN pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: \
     pydantic==2.14.4 onnxruntime==1.32.0 tokenizers==0.23.3
 COPY retrieval/ /app/retrieval/
 USER 65532:65532
-ENTRYPOINT ["python","-m","retrieval","--config","/app/input.yaml"]
+ENTRYPOINT ["python","-m","retrieval.worker"]
