@@ -60,6 +60,7 @@ def initialize(team, days):
             db.executescript("""
                 CREATE TABLE members(actor TEXT PRIMARY KEY, role TEXT NOT NULL);
                 CREATE TABLE settings(retention INTEGER NOT NULL);
+                CREATE TABLE allowed_runs(run_id TEXT PRIMARY KEY, revision TEXT NOT NULL);
                 CREATE TABLE audit(at TEXT, actor TEXT, action TEXT, target TEXT, detail TEXT);
                 CREATE TABLE cards(id TEXT PRIMARY KEY, kind TEXT, run_id TEXT,
                     revision TEXT, category TEXT, dataset TEXT, scope TEXT, text TEXT,
@@ -109,6 +110,45 @@ def source(key):
     return record, spec_digest(record)
 
 
+def admit(team, run_id):
+    """Register a specific immutable run for proposals by non-admin researchers."""
+    with access(team) as (db, actor):
+        record, revision = source(run_id)
+        db.execute("INSERT INTO allowed_runs VALUES(?,?)", (record["run_id"], revision))
+        audit(db, actor, "admit", record["run_id"], revision)
+
+
+def authorized_source(db, actor, key):
+    admin = db.execute("SELECT role FROM members WHERE actor=?", (actor,)).fetchone()[0] == "admin"
+    row = db.execute("SELECT revision FROM allowed_runs WHERE run_id=?", (key,)).fetchone()
+    if not admin and not row:
+        raise PermissionError("team admin must admit this run")
+    record, digest = source(key)
+    if row and digest != row["revision"]:
+        raise ValueError("admitted run changed")
+    return record, digest
+
+
+def triage(team, run_id):
+    from .report import diagnosis
+
+    with access(team, "researcher") as (db, actor):
+        record, revision = authorized_source(db, actor, run_id)
+        if record["state"] != "FAILED":
+            raise ValueError("expected a failed run")
+        error = record["error"]
+        category = error["category"]
+        audit(db, actor, "triage", run_id, category)
+    options = ["stop", "escalate", "resubmit"]
+    if "spec" in record and category in ("TIME_BUDGET", "TRANSIENT_EXHAUSTED", "LOCAL_IO"):
+        options.append("resume")
+    dataset = record.get("dataset", {}).get("sha256")
+    prior = records(team, "experience", dataset=dataset, category=category) if dataset else []
+    return dict(run_id=run_id, revision=revision, state="NEEDS_HUMAN", category=category,
+                stage=error["stage"], signal=error["type"], retries=len(record.get("retries", [])),
+                advice=diagnosis(error), options=options, reviewed_history=prior)
+
+
 def clean(value):
     if not value.strip() or len(value) > 1500 or SECRET.search(value):
         raise ValueError("empty, oversized or potentially sensitive text")
@@ -119,7 +159,7 @@ def propose(team, kind, run_id, scope, text, action="document", resolution=None,
     if kind not in KINDS or action not in ACTIONS:
         raise ValueError("unknown kind or action")
     with access(team, "researcher") as (db, actor):
-        record, revision = source(run_id)
+        record, revision = authorized_source(db, actor, run_id)
         if kind == "evidence" and (record["state"] != "COMPLETED" or action != "document"):
             raise ValueError("report evidence requires a verified measurement")
         if paper:
@@ -129,7 +169,7 @@ def propose(team, kind, run_id, scope, text, action="document", resolution=None,
             text = f"{raw.strip()}\n\nSHA256 {hashlib.sha256(raw.encode()).hexdigest()}\n{text}"
         fixed_revision = None
         if resolution:
-            fixed, fixed_revision = source(resolution)
+            fixed, fixed_revision = authorized_source(db, actor, resolution)
             if (kind != "experience" or record["state"] != "FAILED"
                     or fixed.get("resumed_from") != record["run_id"]):
                 raise ValueError("resolution must be a direct retry of the failed run")
@@ -163,6 +203,10 @@ def decide(team, entry, decision, note):
             raise PermissionError("a second account must review")
         if decision == "approved":
             check_source(row)
+            if row["resolution"] and db.execute(
+                    "SELECT 1 FROM cards WHERE resolution=? AND state='approved' AND expires>?",
+                    (row["resolution"], now())).fetchone():
+                raise ValueError("resolution already counted")
         db.execute("UPDATE cards SET state=?, reviewer=?, reviewed=? WHERE id=?",
                    (decision, actor, now(), entry))
         audit(db, actor, decision, entry, clean(note))
@@ -223,6 +267,8 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("identity")
     commands.add_parser("init").add_argument("--days", required=True, type=int)
+    commands.add_parser("admit").add_argument("run_id")
+    commands.add_parser("triage").add_argument("run_id")
     assign = commands.add_parser("grant")
     assign.add_argument("account")
     assign.add_argument("role", choices=(*ROLES, "disabled"))
@@ -252,7 +298,7 @@ def main():
         return
     if not args["team"]:
         parser.error("--team is required")
-    handler = dict(init=initialize, grant=grant, propose=propose, decide=decide,
+    handler = dict(init=initialize, grant=grant, admit=admit, triage=triage, propose=propose, decide=decide,
                    list=records, history=history, statistics=statistics)[command]
     print(json.dumps(handler(**args), ensure_ascii=False, indent=2))
 

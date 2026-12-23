@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import pytest
 
 from retrieval import experiment, team
@@ -66,6 +64,8 @@ def test_feedback_and_expiry(workspace, monkeypatch):
         with pytest.raises(ValueError):
             submit(config=path)
     key = next(experiment.ROOT.iterdir()).name
+    advice = team.triage("one", key)
+    assert advice["state"] == "NEEDS_HUMAN" and "resume" not in advice["options"]
     fixed = submit(resume=key)
     with pytest.raises(ValueError, match="requires"):
         team.propose("one", "evidence", key, "bad", "failed")
@@ -76,6 +76,19 @@ def test_feedback_and_expiry(workspace, monkeypatch):
     assert not list(team.evidence("one", fixed["dataset"]["sha256"]))
     monkeypatch.setattr(team, "now", lambda: "2999-01-01")
     assert not team.records("one", "experience")
+
+
+def test_researcher_needs_explicit_source(workspace):
+    actor, path = workspace
+    key = submit(config=path)["run_id"]
+    team.grant("one", "d" * 64, "researcher")
+    actor[0] = "d" * 64
+    with pytest.raises(PermissionError):
+        team.propose("one", "evidence", key, "test", "pilot")
+    actor[0] = "a" * 64
+    team.admit("one", key)
+    actor[0] = "d" * 64
+    assert team.propose("one", "evidence", key, "test", "pilot")
 
 
 def test_reject_orphan_or_modified_source(workspace):
