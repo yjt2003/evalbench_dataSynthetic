@@ -4,7 +4,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5, NAMESPACE_URL
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -61,8 +61,8 @@ def now():
 
 
 class Run:
-    def __init__(self):
-        self.path = ROOT / str(uuid4())
+    def __init__(self, key=None):
+        self.path = ROOT / (key_id(key) if key is not None else str(uuid4()))
         self.path.mkdir(parents=True)
         self.record = dict(run_id=self.path.name, started=now(), history=[])
         self.transition("CREATED")
@@ -85,13 +85,27 @@ class Run:
     def ready(self, spec, dataset, **environment):
         spec.check(dataset)
         data = spec.model_dump()
-        digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+        digest = spec_digest(data)
         self.transition("READY", spec=data, spec_sha256=digest, dataset=dataset,
                         k=spec.k, path=spec.dataset, **environment)
 
 
+def spec_digest(data):
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
+def key_id(key):
+    if not key.strip():
+        raise ValueError("empty submission key")
+    return str(uuid5(NAMESPACE_URL, "evalbench/retrieval/" + key))
+
+
+def run_path(run_id):
+    return ROOT / str(UUID(run_id))
+
+
 def read_run(run_id):
-    path = ROOT / str(UUID(run_id)) / "manifest.json"
+    path = run_path(run_id) / "manifest.json"
     return json.loads(path.read_text(encoding="utf8"))
 
 

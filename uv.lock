@@ -1442,6 +1442,7 @@ dependencies = [
 
 [package.optional-dependencies]
 retrieval = [
+    { name = "filelock" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "onnxruntime" },
@@ -1466,6 +1467,7 @@ requires-dist = [
     { name = "backoff" },
     { name = "cloud-sql-python-connector", extras = ["pg8000"] },
     { name = "cloud-sql-python-connector", extras = ["pytds"] },
+    { name = "filelock", marker = "extra == 'retrieval'" },
     { name = "gitpython" },
     { name = "google-adk", specifier = ">=2.14.0" },
     { name = "google-auth", specifier = ">=2.55.2" },

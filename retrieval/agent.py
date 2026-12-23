@@ -133,10 +133,14 @@ def main():
     approve = commands.add_parser("approve", help="Run the reviewed YAML locally")
     approve.add_argument("config", type=Path)
     approve.add_argument("--sha256", required=True)
+    approve.add_argument("--timeout", type=float)
     args = parser.parse_args()
     if args.command == "approve":
         from .__main__ import submit
-        record = submit(config=args.config, approved_sha256=args.sha256)
+        key = "approve:" + str(args.config.resolve()) + ":" + args.sha256
+        record = submit(config=args.config, approved_sha256=args.sha256, key=key,
+                        timeout=args.timeout)
+        print(record["run_id"])
         print(record["primary_metric"], record["primary_scores"])
         return
     if args.command == "draft":

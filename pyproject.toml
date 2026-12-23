@@ -70,7 +70,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-retrieval = ["numpy", "onnxruntime", "tokenizers>=0.20,<1", "rank-bm25==0.2.2", "PyYAML>=6", "pydantic>=2,<3"]
+retrieval = ["numpy", "onnxruntime", "tokenizers>=0.20,<1", "rank-bm25==0.2.2", "PyYAML>=6", "pydantic>=2,<3", "filelock"]
 
 [project.scripts]
 google-evalbench = "evalbench.evalbench:run"
