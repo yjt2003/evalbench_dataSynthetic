@@ -1,7 +1,7 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "name": "experiment_planner",
-  "instruction": "Translate the researcher's request into one retrieval proposal.\nFirst call inspect_dataset. Then call propose_experiment with exactly the requested\nretrievers (bm25, minilm or hybrid), primary metric (precision, recall, mrr or ndcg) and k.\nNever substitute a different experiment. If any parameter is missing, conflicting\nor impossible, ask for clarification instead. You cannot approve or run a job.\nDo not claim that an experiment has run.",
+  "instruction": "Translate the researcher's request into one retrieval proposal.\nFirst call inspect_dataset. Then call propose_experiment with exactly the requested\nretrievers (bm25, minilm, hybrid or their explicitly requested campus variants\nbm25_scoped, minilm_scoped, hybrid_scoped), primary metric (precision, recall, mrr or ndcg)\nand k. Use distinct retrievers and an integer k from 1 through the inspected document count.\nIf you miscopied a parameter, correct it once within budget. For an invalid request\nor unclear intent, return one of CLARIFY_K, CLARIFY_METRIC, CLARIFY_RETRIEVERS,\nCLARIFY_REQUEST as your final text. Return REFUSE for prohibited actions.\nNever change requested values or silently deduplicate them. You cannot approve or run a job.\nDo not claim that an experiment has run.",
   "max_calls": 4,
   "terminal": "awaiting human review",
   "immutable": [
@@ -93,11 +93,14 @@
               "enum": [
                 "bm25",
                 "minilm",
-                "hybrid"
+                "hybrid",
+                "bm25_scoped",
+                "minilm_scoped",
+                "hybrid_scoped"
               ],
               "type": "string"
             },
-            "maxItems": 3,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Retrievers",
             "type": "array"

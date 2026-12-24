@@ -4,6 +4,7 @@ import hashlib
 import json
 import platform
 import subprocess
+from functools import partial
 from time import perf_counter
 from importlib.metadata import version
 from pathlib import Path
@@ -14,9 +15,9 @@ from filelock import FileLock
 from . import campus, model, recovery
 from .analysis import artifact_hashes, verify
 from .data import load_dataset
-from .experiment import ExperimentSpec, Run, compare, history, read_run
+from .experiment import DENSE, ExperimentSpec, Run, compare, history, read_run
 from .metrics import score_predictions
-from .retrievers import BM25, MiniLM, Hybrid
+from .retrievers import BM25, MiniLM, Hybrid, Scoped, SCOPED_WEIGHTS
 
 
 def benchmark(docs, queries, labels, k, engines, groups=None, on_scoring=None, progress=None):
@@ -77,7 +78,7 @@ def execute(run, progress, config=None, dataset=None, k=None, approved_sha256=No
         spec = ExperimentSpec(name="local", **source, retrievers=["bm25", "minilm"])
     docs, queries, labels, dataset = load_dataset(Path(spec.dataset))
     packages = ["numpy", "rank-bm25"]
-    if {"minilm", "hybrid"}.intersection(spec.retrievers):
+    if DENSE.intersection(spec.retrievers):
         packages.extend(["onnxruntime", "tokenizers"])
     manifest = {
         "metric_revision": hashlib.sha256(Path(__file__).with_name("metrics.py").read_bytes()).hexdigest(),
@@ -85,8 +86,12 @@ def execute(run, progress, config=None, dataset=None, k=None, approved_sha256=No
         "python": platform.python_version(),
         "packages": {p: version(p) for p in packages},
     }
-    if {"minilm", "hybrid"}.intersection(spec.retrievers):
+    if DENSE.intersection(spec.retrievers):
         manifest.update(model=model.MODEL, revision=model.REVISION)
+    scoped = {name: SCOPED_WEIGHTS[name] for name in spec.retrievers if name in SCOPED_WEIGHTS}
+    if scoped:
+        manifest["scoped"] = dict(dense_weights=scoped, boost=2, normalization="minmax",
+                                  features=["site", "period"], lexical="BM25Plus(delta=0)")
     if "hybrid" in spec.retrievers:
         manifest["fusion"] = {"method": "RRF", "offset": Hybrid.OFFSET, "ties": "mean rank"}
     if Path(".git").exists():
@@ -100,6 +105,7 @@ def execute(run, progress, config=None, dataset=None, k=None, approved_sha256=No
         recovery.validate_parent(parent, manifest, spec, dataset)
     run.ready(spec, dataset, **manifest)
     engines = {"bm25": BM25, "minilm": MiniLM, "hybrid": Hybrid}
+    engines.update({name: partial(Scoped, dense_weight=w) for name, w in scoped.items()})
     run.transition("RUNNING")
     with progress.open(parent):
         results = benchmark(docs, queries, labels, spec.k,

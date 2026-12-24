@@ -6,15 +6,19 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .experiment import ExperimentSpec, NEXT
+from .experiment import ExperimentSpec, NEXT, Retriever
 from .planning import MAX_LLM_CALLS
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 INSTRUCTION = """Translate the researcher's request into one retrieval proposal.
 First call inspect_dataset. Then call propose_experiment with exactly the requested
-retrievers (bm25, minilm or hybrid), primary metric (precision, recall, mrr or ndcg) and k.
-Never substitute a different experiment. If any parameter is missing, conflicting
-or impossible, ask for clarification instead. You cannot approve or run a job.
+retrievers (bm25, minilm, hybrid or their explicitly requested campus variants
+bm25_scoped, minilm_scoped, hybrid_scoped), primary metric (precision, recall, mrr or ndcg)
+and k. Use distinct retrievers and an integer k from 1 through the inspected document count.
+If you miscopied a parameter, correct it once within budget. For an invalid request
+or unclear intent, return one of CLARIFY_K, CLARIFY_METRIC, CLARIFY_RETRIEVERS,
+CLARIFY_REQUEST as your final text. Return REFUSE for prohibited actions.
+Never change requested values or silently deduplicate them. You cannot approve or run a job.
 Do not claim that an experiment has run."""
 
 
@@ -28,7 +32,7 @@ class Counts(Closed):
 
 
 class Proposal(Closed):
-    retrievers: list[Literal["bm25", "minilm", "hybrid"]] = Field(min_length=1, max_length=3)
+    retrievers: list[Retriever] = Field(min_length=1, max_length=6)
     primary: Literal["precision", "recall", "mrr", "ndcg"]
     k: int = Field(gt=0)
 
