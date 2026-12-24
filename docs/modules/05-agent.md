@@ -4,7 +4,7 @@
 
 ## 谁可以做什么
 
-[Agent Profile](../contracts/AgentProfile.json) 是策略 2.1.0 的可审查快照。[工具注册表](../../retrieval/contracts.py) 定义模型可见函数的参数和结果契约。运行清单记录 policy_version 和 profile_sha256。实际通过提案提交的实验还可按[记忆与回放手册](10-team.md)复核。
+[Agent Profile](../contracts/AgentProfile.json) 是策略 2.2.0 的可审查快照。[工具注册表](../../retrieval/contracts.py) 定义模型可见函数的参数和结果契约。运行清单记录 policy_version 和 profile_sha256。新版支持校园检索变体、受限修订和澄清状态，使用方法见[提案到分析](11-study.md)。
 
 | 操作 | 调用方和输入 | 输出、状态与拒绝条件 |
 |---|---|---|

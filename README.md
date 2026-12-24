@@ -1,5 +1,7 @@
 # EvalBench
 
+**科研 Agent**　[从自然语言提案到带引用的分析报告](docs/modules/11-study.md) · [六种校园检索方法的对照实验](docs/modules/03-ranking.md)。默认分析可在离线环境执行。
+
 **检索实验 Agent**　从[技术总览与 16 节点进度](docs/technical-overview.md)查看当前能力、分模块设计、运行约束和待验收项。已有项目环境时，运行 `python -m retrieval.acceptance` 即可完成无模型权重的本地试验。
 
 环境准备和 SQLite 流程验证见[离线运行指南](docs/offline-retrieval.md)。
