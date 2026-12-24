@@ -1,0 +1,207 @@
+{
+  "run_id": "6d84d97d-7a49-4eba-b9c0-5256aeef1944",
+  "started": "2026-12-24T06:46:08.425913+00:00",
+  "history": [
+    {
+      "state": "CREATED",
+      "time": "2026-12-24T06:46:08.430459+00:00"
+    },
+    {
+      "state": "VALIDATING",
+      "time": "2026-12-24T06:46:08.433599+00:00"
+    },
+    {
+      "state": "READY",
+      "time": "2026-12-24T06:46:08.628509+00:00"
+    },
+    {
+      "state": "RUNNING",
+      "time": "2026-12-24T06:46:08.630221+00:00"
+    },
+    {
+      "state": "SCORING",
+      "time": "2026-12-24T06:46:27.595719+00:00"
+    },
+    {
+      "state": "COMPLETED",
+      "time": "2026-12-24T06:46:27.872915+00:00"
+    }
+  ],
+  "policy_version": "2.2.0",
+  "profile_sha256": "3f5f5a2c34d15ee3ca1df650e8da61c222d3e7acfa56bc9f35f29f6bde954b43",
+  "state": "COMPLETED",
+  "timeout_seconds": 1000.0,
+  "source": {
+    "config": "experiments\\scoped-v2.yaml",
+    "sha256": "f9456764f5b7dc808e32f741ea526dca9eb2f7bfe985f3e1d95946e20b270ee2"
+  },
+  "resumed_from": null,
+  "spec": {
+    "name": "scoped-v2",
+    "dataset": "results/campus-v2/test",
+    "version": "2.0.0",
+    "sha256": "a0938ef8045d325d9cf206be630f40929e7e409abcd52250113e415bd2218223",
+    "retrievers": [
+      "bm25",
+      "minilm",
+      "hybrid",
+      "bm25_scoped",
+      "minilm_scoped",
+      "hybrid_scoped"
+    ],
+    "k": 3,
+    "primary": "ndcg"
+  },
+  "spec_sha256": "b445d07a1cc324d49f7f25f9512ad943cd311a9f5f87fdfc158ce344292fc35b",
+  "dataset": {
+    "version": "2.0.0",
+    "generator": "campus",
+    "seed": 42,
+    "split": "test",
+    "documents": 96,
+    "queries": 336,
+    "source": "English campus service templates and constraint-based labels",
+    "sha256": "a0938ef8045d325d9cf206be630f40929e7e409abcd52250113e415bd2218223"
+  },
+  "k": 3,
+  "path": "results/campus-v2/test",
+  "metric_revision": "f011e560f8d4460b3a3cfe55d2c39b72fbb08bc01f56f450c805f1967dc60926",
+  "retrieval_revision": "46adc8232560f78915a752eae46ccf9040b7bbf17c6a5e1819accf5876356ba0",
+  "python": "3.12.7",
+  "packages": {
+    "numpy": "2.5.5",
+    "rank-bm25": "0.2.2",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3"
+  },
+  "model": "Xenova/all-MiniLM-L6-v2",
+  "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+  "scoped": {
+    "dense_weights": {
+      "bm25_scoped": 0.0,
+      "minilm_scoped": 1.0,
+      "hybrid_scoped": 0.9
+    },
+    "boost": 2,
+    "normalization": "minmax",
+    "features": [
+      "site",
+      "period"
+    ],
+    "lexical": "BM25Plus(delta=0)"
+  },
+  "fusion": {
+    "method": "RRF",
+    "offset": 60,
+    "ties": "mean rank"
+  },
+  "commit": "b1e7f9d0a8135bc5dc2b997a7ef20c9a5cd4ee04",
+  "dirty": true,
+  "checkpoint_hits": 0,
+  "completed_queries": 2016,
+  "retries": [],
+  "timings": {
+    "bm25": {
+      "index_ms": 1.0292999795638025,
+      "fresh_queries": 336,
+      "p50_ms": 0.5324500089045614,
+      "p95_ms": 1.1834000324597582
+    },
+    "minilm": {
+      "index_ms": 1553.440599993337,
+      "fresh_queries": 336,
+      "p50_ms": 8.724649989744648,
+      "p95_ms": 10.789800027851015
+    },
+    "hybrid": {
+      "index_ms": 1170.6073000095785,
+      "fresh_queries": 336,
+      "p50_ms": 9.825750021263957,
+      "p95_ms": 11.689249993651174
+    },
+    "bm25_scoped": {
+      "index_ms": 1.6976000042632222,
+      "fresh_queries": 336,
+      "p50_ms": 0.49234999460168183,
+      "p95_ms": 0.8167499909177423
+    },
+    "minilm_scoped": {
+      "index_ms": 1091.007399954833,
+      "fresh_queries": 336,
+      "p50_ms": 9.052199980942532,
+      "p95_ms": 11.19917500182055
+    },
+    "hybrid_scoped": {
+      "index_ms": 1025.0330000417307,
+      "fresh_queries": 336,
+      "p50_ms": 9.577700024237856,
+      "p95_ms": 10.826149969943799
+    }
+  },
+  "summary": [
+    {
+      "model": "bm25",
+      "precision@3": 0.25396825396825395,
+      "recall@3": 0.6190476190476191,
+      "mrr@3": 0.49007936507936506,
+      "ndcg@3": 0.5236626823554488
+    },
+    {
+      "model": "minilm",
+      "precision@3": 0.3571428571428571,
+      "recall@3": 0.9285714285714286,
+      "mrr@3": 0.7728174603174603,
+      "ndcg@3": 0.812459166643779
+    },
+    {
+      "model": "hybrid",
+      "precision@3": 0.3551587301587301,
+      "recall@3": 0.9226190476190477,
+      "mrr@3": 0.7688492063492064,
+      "ndcg@3": 0.8090211781250084
+    },
+    {
+      "model": "bm25_scoped",
+      "precision@3": 0.2777777777777778,
+      "recall@3": 0.6904761904761905,
+      "mrr@3": 0.6349206349206349,
+      "ndcg@3": 0.6490918930272123
+    },
+    {
+      "model": "minilm_scoped",
+      "precision@3": 0.376984126984127,
+      "recall@3": 0.9880952380952381,
+      "mrr@3": 0.9672619047619048,
+      "ndcg@3": 0.9726467188562934
+    },
+    {
+      "model": "hybrid_scoped",
+      "precision@3": 0.376984126984127,
+      "recall@3": 0.9880952380952381,
+      "mrr@3": 0.9642857142857143,
+      "ndcg@3": 0.9704498721513616
+    }
+  ],
+  "artifacts": [
+    "summary.csv",
+    "per_query.csv",
+    "rankings.csv",
+    "by_group.csv"
+  ],
+  "artifact_sha256": {
+    "summary.csv": "1f435171dbd7e8af08d8eff1711ec37f816829515cdf7db44a4fa590d745595d",
+    "per_query.csv": "a8332b798b884ae2db5fe6f02f38ae7b8682f7e8c7d416ce314992149a9cc035",
+    "rankings.csv": "e24b48626ff482ec948aac9b50ae104582b624995d8f590e46959bba890589c0",
+    "by_group.csv": "9dbfef910482a0d989a8a5f9a239a910ade0bff4b87f8b2afcd3e30dfcfe1e09"
+  },
+  "primary_metric": "ndcg@3",
+  "primary_scores": {
+    "bm25": 0.5236626823554488,
+    "minilm": 0.812459166643779,
+    "hybrid": 0.8090211781250084,
+    "bm25_scoped": 0.6490918930272123,
+    "minilm_scoped": 0.9726467188562934,
+    "hybrid_scoped": 0.9704498721513616
+  },
+  "finished": "2026-12-24T06:46:27.872915+00:00"
+}

@@ -1,0 +1,13 @@
+name: scoped-large
+dataset: results/campus-large/test
+version: 2.1.0
+sha256: b96061891b3443952686c1b9087fc0836ad947dc9d0dfc70f3c5438dfb803e4a
+retrievers:
+- bm25
+- minilm
+- hybrid
+- bm25_scoped
+- minilm_scoped
+- hybrid_scoped
+k: 3
+primary: ndcg
