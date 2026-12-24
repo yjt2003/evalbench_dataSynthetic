@@ -2,6 +2,8 @@
 
 本项目的主体是一个**基于 EvalBench 精简而来的受约束 LLM Agent 实验编排框架**，而不是某个检索模型的排行榜：LLM 只负责理解需求并调用只读/提案工具；配置经严格契约校验、人工哈希审批后，由确定性执行器完成检索、评分、检查点与独立复算。下面的两个小规模试点实验用于验证这个框架是否**有效、安全、鲁棒、可信**。
 
+[从自然语言提案到带引用的分析报告](docs/modules/11-study.md) · [校园检索对照实验](docs/modules/03-ranking.md) · [项目报告与 Nano33 验证结果](docs/reports/final-project-report.pdf)
+
 ## 框架架构
 
 ![框架架构](docs/images/framework_architecture.svg)

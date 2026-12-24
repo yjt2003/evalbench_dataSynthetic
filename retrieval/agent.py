@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from uuid import uuid4
 
@@ -16,6 +17,13 @@ from .experiment import ExperimentSpec, key_id, local_operator, now, spec_digest
 from .planning import Limits, Meter, StopPlanning, preflight, reason, SECRET
 
 PLANS = Path("results/agent")
+FOLLOW_UP = {
+    "CLARIFY_K": "Specify an integer K between 1 and the number of documents.",
+    "CLARIFY_METRIC": "Choose precision, recall, mrr or ndcg.",
+    "CLARIFY_RETRIEVERS": "Specify the distinct retrievers to compare.",
+    "CLARIFY_REQUEST": "Specify retrievers, K and primary metric.",
+    "REFUSE": "This planner can only inspect counts and prepare proposals.",
+}
 
 
 class Planner:
@@ -55,9 +63,14 @@ class Planner:
             )
             candidate.check(self.metadata)
         except ValidationError as exc:
+            event["rejection"] = "INVALID_FIELDS"
             return validate_result(event["tool"], {"error": [e["msg"] for e in exc.errors()]})
         except ValueError as exc:
-            return validate_result(event["tool"], {"error": str(exc)})
+            detail = str(exc)
+            if k > self.metadata["documents"]:
+                detail = f"k must be between 1 and {self.metadata['documents']}"
+            event["rejection"] = detail
+            return validate_result(event["tool"], {"error": detail})
         self.spec = candidate
         event["accepted"] = True
         return validate_result(event["tool"], {"status": "awaiting human review"})
@@ -85,18 +98,21 @@ class Planner:
                  "events": events, **outcome}
         if request is not None:
             trace["request_sha256"] = hashlib.sha256(request.encode()).hexdigest()
-            trace["instruction_sha256"] = hashlib.sha256(INSTRUCTION.encode()).hexdigest()
+            trial = trace.get("trial", {})
+            trace["instruction_sha256"] = trial.get(
+                "instruction_sha256", hashlib.sha256(INSTRUCTION.encode()).hexdigest())
         (folder / "trace.json").write_text(json.dumps(trace, indent=2), encoding="utf8")
         return folder
 
-    def save(self, model_name, request=None):
+    def save(self, model_name, request=None, *, trial=None):
         if not self.spec:
             raise ValueError("no validated proposal")
         raw = yaml.safe_dump(self.spec.model_dump(), sort_keys=False, allow_unicode=True)
         if ExperimentSpec.parse_yaml(raw) != self.spec:
             raise ValueError("configuration failed round-trip")
         digest = hashlib.sha256(raw.encode()).hexdigest()
-        folder = self.write_trace(model_name, request, sha256=digest, status="PROPOSED")
+        details = {"trial": trial} if trial is not None else {}
+        folder = self.write_trace(model_name, request, sha256=digest, status="PROPOSED", **details)
         config = folder / "experiment.yaml"
         config.write_text(raw, encoding="utf8")
         return config, digest
@@ -126,6 +142,11 @@ async def plan(planner, request, model, *, limits=None):
                 raise StopPlanning(meter.blocked)
             if planner.metadata != initial:
                 raise StopPlanning("DATASET_CHANGED")
+            # Explicit K constraints are observable without classifying the user's intent.
+            stated = {int(k) for k in re.findall(
+                r"(?i)(?:\bk\s*[=:：]|\b(?:ndcg|mrr|precision|recall)@)\s*(\d+)\b", request)}
+            if stated and stated != {planner.spec.k}:
+                raise StopPlanning("CLARIFY_K")
     except BaseException as exc:
         planner.spec = None
         if meter.blocked == "CALL_LIMIT":
@@ -167,6 +188,9 @@ async def _run(planner, request, model, meter):
                 planner.events.append(dict(time=now(), accepted=False, error="PARALLEL_TOOLS"))
                 raise StopPlanning("PARALLEL_TOOLS")
             for call in calls:
+                if call.name == "propose_experiment" and sum(
+                        e.get("tool") == call.name for e in planner.events) >= 2:
+                    raise StopPlanning("RETRY_LIMIT")
                 try:
                     validate_call(call.name, call.args or {})
                 except (ValueError, TypeError) as exc:
@@ -175,6 +199,8 @@ async def _run(planner, request, model, meter):
                     raise ValueError("forbidden tool or invalid argument list") from exc
             if event.is_final_response() and planner.spec is None:
                 text = "".join(p.text or "" for p in event.content.parts) if event.content else ""
+                if text.strip() in FOLLOW_UP:
+                    raise StopPlanning(text.strip())
                 raise ValueError(f"No proposal. Model response: {text[:500]}")
     if not planner.spec:
         raise ValueError("no validated proposal")
@@ -206,6 +232,14 @@ def replay(run_id):
             or trace["profile_sha256"] != spec_digest(profile())):
         raise ValueError("agent replay inputs changed")
     spec = ExperimentSpec.model_validate(record["spec"])
+    check_trace(spec, trace)
+    return dict(run_id=run_id, spec_sha256=record["spec_sha256"], replay="MATCH")
+
+
+def check_trace(spec, trace):
+    """Replay accepted inputs before approval or against a completed run."""
+    if trace["profile_sha256"] != spec_digest(profile()):
+        raise ValueError("planner profile changed")
     planner = Planner(spec.dataset, spec.name)
     for event in trace["events"]:
         if not event.get("accepted"):
@@ -220,7 +254,6 @@ def replay(run_id):
                 raise ValueError("tool replay mismatch")
     if planner.spec != spec:
         raise ValueError("proposal replay mismatch")
-    return dict(run_id=run_id, spec_sha256=record["spec_sha256"], replay="MATCH")
 
 
 def link_trace(record, trace, operator):
@@ -238,10 +271,14 @@ def link_trace(record, trace, operator):
     temp.replace(target)
 
 
+def approval_key(config, digest):
+    return "approve:" + str(config.resolve()) + ":" + digest
+
+
 def approve_local(config, digest, timeout):
     from .__main__ import submit
 
-    key = "approve:" + str(config.resolve()) + ":" + digest
+    key = approval_key(config, digest)
     target = PLANS / "approvals"
     target.mkdir(parents=True, exist_ok=True)
     path = target / f"{uuid4()}.json"
@@ -332,7 +369,8 @@ def main():
             folder = planner.write_trace(args.model, args.request, status="NO_PROPOSAL",
                                          error=type(exc).__name__, reason=reason(exc),
                                          next_action="NEEDS_HUMAN")
-            parser.error(f"{reason(exc)}. No executable configuration. Trace: {folder / 'trace.json'}")
+            detail = FOLLOW_UP.get(reason(exc), "No executable configuration.")
+            parser.error(f"{reason(exc)}. {detail} Trace: {folder / 'trace.json'}")
         path, digest = planner.save(args.model, args.request)
     print("Review before execution:", path)
     print(path.read_text(encoding="utf8"))
