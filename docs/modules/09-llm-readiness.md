@@ -2,6 +2,16 @@
 
 [返回总览](../technical-overview.md) · [规划入口](../../retrieval/agent.py) · [预算与计量](../../retrieval/planning.py) · [脚本化演练](../../retrieval/probe.py) · [联合验收](../../retrieval/readiness.py)
 
+## DeepSeek Flash 单条规划检查
+
+使用[官方服务](https://api-docs.deepseek.com/)的 `deepseek-flash` 模型别名。服务端可能更新别名对应的版本。使用项目原有的 ADK 工具、校验和计量链路，关闭思考模式，不回传推理文本。仅向官方接口提交规划请求、工具定义和工具返回值，数据检查工具只返回文档数与查询数。
+
+```powershell
+python -m retrieval.agent plan --dry-run --budget experiments/deepseek-flash.yaml --model deepseek-flash --dataset results/campus-v2/test --name flash-A1 --request "Compare bm25 and minilm, K=3, primary ndcg"
+```
+
+验证后如需实测，先核对[预算](../../experiments/deepseek-flash.yaml)，通过环境变量 `DEEPSEEK_API_KEY` 提供官方凭据，解除 `RETRIEVAL_OFFLINE=1` 后去掉 `--dry-run`。单个规划试验最多调用四次，SDK 不自动重试。认证失败记为 AUTH，不能当作模型拒绝请求或参数错误。有效提案需另行审批。当前策略为 2.2.0，结果应与论文中使用 2.1.0 的试验分开统计。
+
 ## 目前能验证到哪里
 
 已接通 ADK 的规划循环、函数工具、结构化提案、预算和异常停止流程。本地脚本替代服务商返回值，不加载远程模型。离线通过意味着可以安排小规模接口联调。它无法验证密钥有效性、模型工具兼容性、实际费率或语言理解能力。人工数据复核和服务商联调分开记录。

@@ -1,0 +1,8 @@
+# Conservative accounting ceiling for a short planning trial.
+model: deepseek-flash
+max_calls: 4
+max_output_tokens: 1024
+max_total_tokens: 24000
+timeout_seconds: 120
+usd_per_million: 2
+max_usd: 0.048
