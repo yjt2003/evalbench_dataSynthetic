@@ -11,6 +11,8 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ROOT = Path("results/retrieval")
+Retriever = Literal["bm25", "minilm", "hybrid", "bm25_scoped", "minilm_scoped", "hybrid_scoped"]
+DENSE = {"minilm", "hybrid", "minilm_scoped", "hybrid_scoped"}
 NEXT = {
     "CREATED": "VALIDATING", "VALIDATING": "READY", "READY": "RUNNING",
     "RUNNING": "SCORING", "SCORING": "COMPLETED",
@@ -31,7 +33,7 @@ class ExperimentSpec(BaseModel):
     dataset: str = Field(min_length=1)
     version: str | None = None
     sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
-    retrievers: list[Literal["bm25", "minilm", "hybrid"]] = Field(min_length=1, max_length=3)
+    retrievers: list[Retriever] = Field(min_length=1, max_length=6)
     k: int = Field(ge=1)
     primary: Literal["precision", "recall", "mrr", "ndcg"] = "ndcg"
 
@@ -50,6 +52,8 @@ class ExperimentSpec(BaseModel):
         return spec
 
     def check(self, dataset):
+        if dataset.get("generator") != "campus" and any(r.endswith("_scoped") for r in self.retrievers):
+            raise ValueError("scoped ranking requires a campus dataset")
         if self.k > dataset["documents"]:
             raise ValueError("k exceeds corpus size")
         for key in ("version", "sha256"):

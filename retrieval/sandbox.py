@@ -15,7 +15,7 @@ from filelock import FileLock
 from . import model
 from .analysis import verify
 from .data import load_dataset
-from .experiment import ExperimentSpec, local_operator, now, run_path
+from .experiment import DENSE, ExperimentSpec, local_operator, now, run_path
 from .worker import check_code
 
 IMAGE = "ais6002-retrieval:local"
@@ -43,7 +43,7 @@ def stage(config, digest, temp):
     spec.check(load_dataset(inputs)[3])
     (temp / "input.yaml").write_text(raw, encoding="utf8")
     mounts = [(inputs, spec.dataset), (temp / "input.yaml", "input.yaml")]
-    if set(spec.retrievers) & {"minilm", "hybrid"}:
+    if DENSE.intersection(spec.retrievers):
         model.verify()
         cache = temp / "model"
         cache.mkdir()

@@ -116,7 +116,12 @@ async def plan(planner, request, model, *, limits=None):
         async with asyncio.timeout(meter.limits.timeout_seconds):
             # Validate locally before sending any request. The tool must still inspect first.
             initial = load_dataset(planner.path)[3]
-            await _run(planner, request, model, meter)
+            if isinstance(model, str) and model == "deepseek-flash":
+                from .deepseek import flash_planner
+                async with flash_planner(limits) as adapter:
+                    await _run(planner, request, adapter, meter)
+            else:
+                await _run(planner, request, model, meter)
             if meter.blocked:
                 raise StopPlanning(meter.blocked)
             if planner.metadata != initial:

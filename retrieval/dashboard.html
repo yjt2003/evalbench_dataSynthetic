@@ -23,12 +23,20 @@ strong{font-size:32px;display:block;font-weight:600;letter-spacing:-1px}
 .hit{color:#007457}em{font:12px Consolas,monospace;color:#60777b;display:block;margin-bottom:5px}
 #pager{display:flex;gap:10px;align-items:center}footer{overflow-wrap:anywhere;padding:2px 0 35px}#filters{margin:16px 0}
 @media(max-width:640px){section{padding:17px}h1{font-size:26px}.hero{padding:18px 0}header small{display:none}#heroStats{gap:10px}strong{font-size:25px}#details{grid-template-columns:1fr}#filters>*{width:100%}#breakdown{grid-template-columns:1fr 1fr;gap:14px}}
+.paired #heroStats{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.paired #details{grid-template-columns:repeat(3,minmax(0,1fr))}
+.delta{font-size:14px;color:#007259;font-weight:600}.down{color:#ad462f}
+.pairTitle{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.pairTitle b{font-size:17px}.prior{font-size:18px;color:#617477;letter-spacing:0;font-weight:400}
+.paired #breakdown .track{margin-top:3px;margin-bottom:9px}
+.paired #breakdown .row:nth-of-type(5),.paired #breakdown .row:nth-of-type(9){margin-top:16px}
+@media(max-width:790px){.paired #details{grid-template-columns:1fr}#breakdown{grid-template-columns:1fr}#breakdown .row{flex-wrap:nowrap}section{min-width:0}}
 </style>
 <header><div><b><i></i>EvalBench</b><small>AIS6002　/　RETRIEVAL LAB</small></div></header>
 <main>
 <div class="row hero"><div><h1>检索实验对比</h1><small id="meta"></small></div><select id="run" aria-label="实验记录"></select></div>
 <section><div class="row"><h2>模型表现</h2><select id="metric" aria-label="评测指标"></select></div>
-<div id="heroStats"></div></section>
+<div id="heroStats"></div><p id="note" hidden><small>左为基线，右为优化版。优化版从文本识别校区和时段，优先排列匹配的文档。混合检索同时调整融合方式。逐条核查可筛选提升与下降的查询。</small></p></section>
 <section id="groupBox"><div class="row"><h2>不同问法下的表现</h2><small>同一刻度 0 – 100% · 按查询平均</small></div><div id="breakdown"></div></section>
 <section><div class="row"><h2>逐条核查</h2><div id="pager"><button id="prev" aria-label="上一条">←</button><small id="position"></small><button id="next" aria-label="下一条">→</button></div></div>
 <div id="filters" class="row"><input id="search" placeholder="搜索查询 ID 或英文内容" aria-label="搜索查询"><select id="group" aria-label="问法"></select><select id="miss" aria-label="命中情况"></select></div>
@@ -39,6 +47,13 @@ strong{font-size:32px;display:block;font-weight:600;letter-spacing:-1px}
 const runs=__RUN_DATA__, el=id=>document.getElementById(id);
 const palette={bm25:'#527497',minilm:'#00816c',hybrid:'#c56b29'};
 const names={bm25:'BM25',minilm:'MiniLM',hybrid:'Hybrid'};
+const families=Object.keys(names);
+for(const base of families){
+ names[base+'_scoped']=names[base]+' · 优化';
+ palette[base+'_scoped']=palette[base];
+}
+const pairs=()=>families.filter(k=>[k,k+'_scoped'].every(m=>data.summary.some(r=>r.model===m)));
+const order=m=>families.indexOf(m.split('_')[0])*2+Number(m.endsWith('_scoped'));
 const labels={easy:'直接提问',medium:'同义改写',hard:'间接描述',multi:'多正例'};
 const pct=v=>(v*100).toFixed(2)+'%';
 let data,metric,filtered=[],cursor=0;
@@ -48,22 +63,38 @@ function node(parent,tag,text,cls=''){
 function options(id,list){el(id).replaceChildren(...list.map(([key,label])=>new Option(label,key)))}
 function bar(parent,row){
  const n=node(node(parent,'div','','track'),'div','','bar');
- n.style.width=pct(row[metric]);n.style.background=palette[row.model]
+ n.style.width=pct(row[metric]);n.style.background=palette[row.model];
+ if(pairs().includes(row.model))n.style.opacity='.48'
 }
 function draw(){
  metric=el('metric').value;el('heroStats').replaceChildren();el('breakdown').replaceChildren();
  const best=Math.max(...data.summary.map(r=>r[metric]));
+ const matched=pairs();
+ document.body.classList.toggle('paired',matched.length>0);
+ el('note').hidden=!matched.length;
+ for(const base of matched){
+  const original=data.summary.find(r=>r.model===base), revised=data.summary.find(r=>r.model===base+'_scoped');
+  const cell=node(el('heroStats'),'div',''),title=node(cell,'div','','pairTitle');
+  node(title,'b',names[base]);const delta=revised[metric]-original[metric];
+  node(title,'span',(delta>0?'+':'')+(100*delta).toFixed(2)+' 个百分点','delta'+(delta<0?' down':''));
+  const score=node(cell,'strong','');
+  node(score,'span',pct(original[metric])+' → ','prior');node(score,'span',pct(revised[metric]));
+  bar(cell,original);bar(cell,revised);
+  const diffs=Object.values(data.queries).map(q=>q.scores[revised.model][metric]-q.scores[base][metric]);
+  node(cell,'small',['提升','持平','下降'].map((v,i)=>v+' '+diffs.filter(d=>Math.sign(d)===1-i).length).join('　'))
+ }
  for(const row of data.summary){
+  if(matched.includes(row.model.split('_')[0]))continue;
   const cell=node(el('heroStats'),'div','');node(cell,'b',names[row.model]);node(cell,'strong',pct(row[metric]));
   bar(cell,row);node(cell,'small',row[metric]===best?'当前最高':('距最高 '+((best-row[metric])*100).toFixed(2)+' 个百分点'))
  }
  el('groupBox').hidden=!data.groups.length;
  for(const key of Object.keys(labels)){
-  const rows=data.groups.filter(r=>r.group===key);if(!rows.length)continue;
+  const rows=data.groups.filter(r=>r.group===key).sort((a,b)=>order(a.model)-order(b.model));if(!rows.length)continue;
   const cell=node(el('breakdown'),'div','');node(cell,'h3',labels[key]+' · '+rows[0].queries);
   for(const r of rows){const line=node(cell,'div','','row');node(line,'span',names[r.model]);node(line,'b',pct(r[metric]));bar(cell,r)}
  }
- show()
+ filter()
 }
 function show(){
  const item=filtered[cursor];el('prev').disabled=cursor===0;el('next').disabled=cursor>=filtered.length-1;
@@ -78,8 +109,14 @@ function show(){
 }
 function filter(){
  cursor=0;const term=el('search').value.toLowerCase().trim(),group=el('group').value,miss=el('miss').value;
+ function match(q){
+  if(!miss)return true;
+  if(!miss.includes(':'))return q.ranks[miss].every(r=>!r[1]);
+  const [base,sign]=miss.split(':');
+  return Math.sign(q.scores[base+'_scoped'][metric]-q.scores[base][metric])===Number(sign)
+ }
  filtered=Object.entries(data.queries).filter(([id,q])=>
-  (!group||group===q.group)&&(!miss||q.ranks[miss].every(r=>!r[1]))&&(id+' '+q.text).toLowerCase().includes(term));
+  (!group||group===q.group)&&match(q)&&(id+' '+q.text).toLowerCase().includes(term));
  show()
 }
 function load(){
@@ -89,8 +126,9 @@ function load(){
  options('metric',Object.keys(data.summary[0]).filter(k=>k!=='model').map(k=>[k,k.replace('ndcg','nDCG').replace('mrr','MRR')]));
  el('metric').value=data.primary;
  options('group',[['','全部问法'],...Object.entries(labels).filter(([g])=>data.groups.some(r=>r.group===g))]);
- options('miss',[['','全部命中情况'],...data.summary.map(r=>[r.model,names[r.model]+' 未命中'])]);
- filtered=[];draw();filter()
+ options('miss',[['','全部命中情况'],...pairs().flatMap(k=>[[k+':1',names[k]+' 优化后提升'],[k+':-1',names[k]+' 优化后下降']]),
+  ...data.summary.map(r=>[r.model,names[r.model]+' 未命中'])]);
+ draw()
 }
 options('run',runs.map((r,i)=>[i,r.name+' · '+r.id.slice(0,8)]));
 el('run').onchange=load;el('metric').onchange=draw;el('prev').onclick=()=>{cursor--;show()};el('next').onclick=()=>{cursor++;show()};
