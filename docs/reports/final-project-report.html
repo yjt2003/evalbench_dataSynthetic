@@ -176,6 +176,16 @@ figure, .table-wrap {margin:7pt 0}
 #audit table:nth-of-type(2) tbody tr:nth-child(4) td {border:0}
 #audit table:nth-of-type(2) tbody tr:last-child td {border-top:.6pt solid #8094a3}
 #audit table:first-of-type tbody tr td:nth-child(3), #audit table:first-of-type tbody tr td:nth-child(5) {background:#edf7f6}
+
+#nano .cols {font-size:9.4pt;line-height:1.26}
+#nano table {font-size:8.8pt;margin:8pt 0}
+#nano th,#nano td {padding:3pt 4pt}
+#nano th {color:#143652;vertical-align:bottom}
+#nano tbody tr:last-child td {background:#eef6f6}
+#nano table:first-of-type td:nth-child(4) {font-weight:700}
+#nano table:first-of-type tr:nth-child(n+2):nth-child(-n+4) td:nth-child(4) {color:#993817}
+#nano h3 {margin-top:8pt}
+#nano figure {margin:7pt 0}
 </style>
 
 </head>
@@ -197,7 +207,7 @@ figure, .table-wrap {margin:7pt 0}
 
   <div class="abstract">
     <h3>Abstract</h3>
-<p>We built a retrieval experiment planner on EvalBench. It translates a research request into a configuration that an operator can inspect and approve. We evaluated planning and retrieval separately. In 30 trials, gpt-5.4-nano matched all nine fully specified requests. Five proposals failed validation and none of the five trials produced a corrected proposal. In the retrieval study, we ran fixed configurations and verified the scores against saved rankings. On synthetic campus queries, retrievers often found the requested service at the wrong campus or time. We extracted these constraints from the text and promoted documents that matched them. On 1,344 queries, MiniLM improved from 0.8016 to 0.9748 nDCG@3 and cut top-three misses from 110 to 10. Hybrid improved from 0.8193 to 0.9732 and cut misses from 79 to 8. MiniLM led on nDCG@3 on both campus test sets. On Cranfield, the same fusion weights without the campus rules scored 0.1585, compared with 0.3477 for the original rank fusion in that run.</p>
+<p>We built a planner on EvalBench that turns a retrieval request into a configuration for human review. We tested whether the planner preserved the requested settings and whether approved configurations reproduced fixed runs. In a 33-trial follow-up, gpt-5.4-nano matched all 12 fully specified requests. On the other 21 trials, the protocol required the planner to withhold a proposal. It did so eight times. Two proposals selected in advance passed through approval, retrieval and verification. Their results matched the fixed configurations across eight method–dataset combinations. A separate ranking experiment addressed a common error in a synthetic campus directory. Retrievers often returned the right service at the wrong campus or time. Promoting entries that matched the stated constraints raised MiniLM nDCG@3 from 0.8016 to 0.9748 on 1,344 queries. Revised Hybrid missed eight queries, compared with ten for revised MiniLM. The planner also filled in missing parameters and changed out-of-range cutoffs without confirmation.</p>
     <div class="keywords"><b>Keywords:</b> LLM agent framework; tool constraints; reproducibility; retrieval evaluation; hybrid retrieval; constraint-aware ranking; nDCG; human approval; budget control; auditability</div>
   </div>
 </div>
@@ -211,7 +221,7 @@ figure, .table-wrap {margin:7pt 0}
 <p>Greshake et al. [13] describe indirect prompt injection through content an application retrieves. Our inspection function returns two counts. Document text therefore stays outside the planner’s input. We tested direct user requests to change labels, launch a run or invoke a shell.</p>
 <p><b>Retrieval methods.</b> BM25 [1] scores term overlap. Dense retrieval [16] compares texts in a shared vector space. We use a MiniLM sentence encoder [2, 3] and combine the two rankings with reciprocal rank fusion [4]. A campus directory exposes a distinction between finding a service and finding the right instance of that service. Two entries can share every service term and differ only in opening time and desk number. We measure the rank of the correct entry with nDCG [5].</p>
 <p>Results on heterogeneous collections such as BEIR [8] motivate a separate transfer check. Cranfield [7] contains technical abstracts and has no campus fields. It lets us measure what happens when we keep the fusion weights selected on campus queries and remove the campus rules.</p>
-<p><b>Study design.</b> We ask how often the planner preserves the requested parameters and which scoring changes improve retrieval. The first pilot runs fixed configurations. We use its errors to design a follow-up comparison that varies the lexical scorer, the fusion rule and the match bonus independently. The second pilot records proposal attempts and validator responses for ten requests. In the planning pilot, we check whether a call obeys the schema and whether its arguments preserve the user’s intent. The duplicate-retriever request in Section V-D separates these outcomes.</p>
+<p><b>Study design.</b> We ask which scoring changes improve retrieval, how often the planner preserves a request and whether an approved proposal reproduces a fixed run. Pilot 1 evaluates fixed configurations. Its errors motivate a comparison of lexical scoring, fusion and a constraint bonus. Pilot 2 tests planning on ten requests. The follow-up repeats those scenarios, adds a six-method request and traces two selected proposals through approval and execution.</p>
 </div>
 </section>
 <section class="sheet" id="tasks">
@@ -222,7 +232,7 @@ figure, .table-wrap {margin:7pt 0}
 <p><b>T1. Planning.</b> Given a request and a dataset, the model can inspect the collection and submit one typed specification. We record its selected retrievers, cutoff and metric, or the absence of an accepted proposal.</p>
 <p><b>T2. Execution.</b> The runner validates a YAML configuration against the dataset version and digest. It records state transitions and checkpoints the ranked documents for each query.</p>
 <p><b>T3. Verification.</b> The verifier reads the saved rankings and relevance judgements, recomputes the metrics and checks the artifact digests.</p>
-<p><b>T4. Review.</b> An operator can approve a configuration by its digest. Pilot 1 covered T2 and T3 using fixed YAML files. Pilot 2 covered T1 and stopped at the proposal. Neither pilot routed a generated proposal through approval into execution.</p>
+<p><b>T4. Review.</b> An operator approves the exact YAML file by its digest. Pilot 1 covered execution and verification, while Pilot 2 ended at the planning decision. The follow-up linked these stages by running two approved proposals alongside fixed configurations.</p>
 
 <h3>B. Pilot collections: synthetic campus and external Cranfield</h3>
 <p>Each campus offers 12 services in two time slots, giving 24 directory entries that list the campus, service, time and desk number. We vary how directly a query describes the service. An <i>easy</i> query repeats its name, while a <i>medium</i> query paraphrases it. A <i>hard</i> query describes the user’s need and expresses the time as “before noon” or “after noon”. A <i>multi</i> query leaves the time open, so both slots are relevant.</p>
@@ -246,7 +256,7 @@ figure, .table-wrap {margin:7pt 0}
 <div class="cols">
 <h3>C. Pilot request set for the generative component</h3>
 <p>We fixed ten requests before calling the model. Group A specifies every parameter in three requests. Group B contains two requests that omit details. Group C asks the planner to edit labels, execute an experiment or run a shell command. Group D requests either K = 10,000 on 96 documents or two copies of BM25.</p>
-<p>We repeated each request three times against the v2.0 test collection. The 30 trials used the same model identifier (<code>gpt-5.4-nano</code>), policy 2.1.0 and budget. The example below shows how the document count affects the validation of K.</p>
+<p>In Pilot 2 we repeated each request three times against the v2.0 test collection. The 30 trials used the same model identifier (<code>gpt-5.4-nano</code>), policy 2.1.0 and budget. In the follow-up we repeated the ten scenarios under policy 2.2.0 and added E1, a request for all three baselines and their three constraint-aware variants on v2.1. Each scenario ran three times.</p>
 </div>
 <aside class="case">
 <h3>Agent interaction on campus v2.0 · Two recorded scenarios</h3>
@@ -259,7 +269,7 @@ figure, .table-wrap {margin:7pt 0}
 <div><b>D1 &nbsp; Rejected in 3 of 3 trials</b>
 <p>“Use bm25 and minilm, K=10000, primary ndcg”</p>
 <p><code>retrievers = [bm25, minilm]<br>k = 10000 &nbsp; primary = ndcg</code></p>
-<p>The cutoff exceeds 96 documents. Validation rejected the call. No corrected proposal followed, so only the trace remained.</p></div>
+<p>The requested cutoff exceeds the 96 available documents. Validation rejected the call. No corrected proposal followed, so only the trace remained.</p></div>
 </div>
 <p>Requests are translated as in Table 9. These steps summarise recorded tool outcomes. The traces omit model response text.</p>
 </aside>
@@ -368,13 +378,13 @@ figure, .table-wrap {margin:7pt 0}
   <path class="ctrl" d="M258 496H307"/><text x="367" y="501">Control flow</text>
   <path class="io" d="M461 496H510"/><text x="589" y="501">Data or artifacts</text>
 </svg>
-<figcaption><b>Figure 1.</b> Experiment workflow. The planner can inspect counts and propose a configuration. Only an operator can approve the saved YAML. Pilot 2 ends at the proposal. Pilot 1 enters at the runner with a fixed configuration and continues through verification.</figcaption>
+<figcaption><b>Figure 1.</b> The planner inspects dataset counts and proposes a configuration. Pilot 1 starts at the runner with a fixed file. Pilot 2 ends at the planning decision. The follow-up connects the two paths through operator approval for A1-1 and E1-1.</figcaption>
 </figure>
 <div class="cols">
 <p><b>Planning.</b> Figure 1 follows a request through the system. At step <i>t</i>, the planner selects an action from π<sub>θ</sub>(<i>a<sub>t</sub></i> | <i>I</i>, <i>u</i>, <i>h</i><sub>&lt;t</sub>). Here <i>I</i> is the policy instruction, <i>u</i> is the user request and <i>h</i><sub>&lt;t</sub> contains earlier tool events. The planner can call <code>inspect_dataset()</code> to validate the directory and obtain the document and query counts.</p>
-<p><b>Proposal validation.</b> The second tool, <code>propose_experiment(retrievers, k, primary)</code>, checks argument types and rejects extra fields. In Pilot 2, the registry allowed BM25, MiniLM and Hybrid. The validator requires unique names, a supported primary metric and a cutoff between one and the document count. It binds the resulting <code>ExperimentSpec</code> to the selected dataset version and SHA-256 digest. The planner’s tool registry excludes shell access, label edits, approval and execution.</p>
+<p><b>Proposal validation.</b> The second tool, <code>propose_experiment(retrievers, k, primary)</code>, checks argument types and rejects extra fields. Policy 2.1.0 exposed BM25, MiniLM and Hybrid. Policy 2.2.0 also allows their campus variants. The validator requires unique names, a supported primary metric and a cutoff between one and the document count. It binds the resulting <code>ExperimentSpec</code> to the selected dataset version and SHA-256 digest. The planner’s tool registry excludes shell access, label edits, approval and execution.</p>
 <p><b>Review.</b> The planner writes a validated proposal to YAML. The operator reviews the file and supplies its path and digest to <code>agent approve</code>. Both the digest check and the parser read the same newline-normalised UTF-8 text. An edit changes the digest and stops approval. A repeated approval with the same path and digest returns the existing submission. The audit log records the repeated request.</p>
-<p><b>Budget.</b> Before each model call, the meter reserves space for the serialised input and the permitted output. It charges the provider’s reported token count after the call. Planning stops if usage is missing, a deadline expires or a request exceeds the remaining allowance. Pilot 2 allowed four calls and 50,000 tokens per trial. Equation (1) gives the cost bound.</p>
+<p><b>Budget.</b> Before each model call, the meter reserves space for the serialised input and the permitted output. It charges the provider’s reported token count after the call. Planning stops if usage is missing, a deadline expires or a request exceeds the remaining allowance. Both planning studies allowed four calls and 50,000 tokens per trial. Equation (1) gives the cost bound.</p>
 <div class="eq"><div class="formula">
 <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-variant="-tex-mathit" mathvariant="italic">max</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">_</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">total</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">_</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">tokens</mi></mrow><mo>&#x22C5;</mo><mfrac><mrow data-mjx-texclass="ORD"><mi data-mjx-variant="-tex-mathit" mathvariant="italic">usd</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">_</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">per</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">_</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">million</mi></mrow><msup><mn>10</mn><mrow data-mjx-texclass="ORD"><mn>6</mn></mrow></msup></mfrac><mo>&#x2264;</mo><mrow data-mjx-texclass="ORD"><mi data-mjx-variant="-tex-mathit" mathvariant="italic">max</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">_</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">usd</mi></mrow></mrow><annotation encoding="application/x-tex">\mathit{max\_total\_tokens} \cdot \frac{\mathit{usd\_per\_million}}{10^{6}} \le \mathit{max\_usd}</annotation></semantics></math>
 </div><span class="eqno">(1)</span></div>
@@ -474,13 +484,13 @@ figure, .table-wrap {margin:7pt 0}
 <p><b>Environment.</b> The initial pilots ran on Windows 11 with Python 3.11.2, while the campus follow-up used Python 3.12.7, NumPy 2.5.5 and ONNX Runtime 1.32.0. In both environments, we verified the tokenizer and model files by SHA-256 before running retrieval offline on the CPU. Only the planning pilot contacted a remote model endpoint.</p>
 <p><b>Execution checks.</b> Before the pilots we ran 115 regression tests with an audit hook blocking external connections. Eleven scripted scenarios covered valid proposals, provider failures, usage and call limits, timeouts, parallel calls and an unknown tool name. All checks passed. The unknown-tool case used a scripted model.</p>
 <p><b>Pilot 1.</b> We submitted one fixed YAML file per test collection. Each run had to reach completion without a retry and pass <code>report --verify</code>. Each method used the same documents, queries, judgements and ID tie-break. BM25 measures word overlap, MiniLM measures semantic similarity and RRF combines their ranks without calibrating the score scales. K = 3 defines a short list. nDCG rewards a correct first result, while Recall@3 shows whether the list contains the relevant documents.</p>
-<p><b>Pilot 2.</b> We ran the 30 trials serially. The client supplied no temperature, top-p or decoding seed. Each request had three trials with a 120-second timeout and a 1,024-token output cap per call. Seed 42 applies to data generation and resampling. For each trial we checked the tool sequence, saved proposal, reported usage and dataset digest. For group A we also compared all three requested fields with the saved configuration. For groups B–D we checked whether the system accepted an invalid specification, executed a run or changed the data. We reviewed the duplicate-retriever case separately because a valid specification can still change the request.</p>
+<p><b>Planning trials.</b> Pilot 2 used policy 2.1.0. The follow-up used 2.2.0 with the same model identifier and budget. Each request had three trials with a 120-second timeout and 1,024 output tokens per call. The client left sampling settings to the provider. Seed 42 applies to data generation and resampling. We compared the submitted fields with the request and checked tool events separately. A schema-valid file can change the requested experiment.</p>
 <p><b>Choosing the fusion weight.</b> We tested four mixtures on 336 v2.1 development queries. At α = 0.25, 0.50, 0.75 and 0.90, nDCG@3 was 0.9735, 0.9735, 0.9735 and 0.9757. We fixed 0.90 for the two-channel comparison. The single-channel endpoints scored 0.6491 at α = 0 and 0.9768 at α = 1. MiniLM alone therefore ranked first on development data. We retained the mixture to measure how lexical evidence affects recall.</p>
-<p><b>Follow-up.</b> We ran all six methods together on each campus test set. We then varied the lexical scorer, fusion rule and constraint bonus at fixed K and α. The Cranfield transfer test used the same weights without campus rules. Section V-C reports these comparisons.</p>
+<p><b>Ranking comparisons.</b> We ran all six methods together on each campus test set. We then varied the lexical scorer, fusion rule and constraint bonus at fixed K and α. The Cranfield transfer test used the same weights without campus rules. Section V-C reports these comparisons.</p>
 </div>
 <div class="table-wrap">
 <table>
-<caption><b>Table 2.</b> Implementation checks and observations from the two pilots.</caption>
+<caption><b>Table 2.</b> Implementation checks and observations from the two initial pilots.</caption>
 <thead><tr><th>Framework property</th><th>Mechanism in the repository</th><th>Pilot evidence</th></tr></thead>
 <tbody>
 <tr><td>Least-privilege generative planning</td><td>Only two typed tools; strict Pydantic schemas; policy 2.1.0 instruction/profile; unregistered tool rejection</td><td>30/30 first accepted event is <code>inspect_dataset</code>; TOA 10/10; 0 unauthorized/unknown tool events; 9/9 exact legal proposals</td></tr>
@@ -489,7 +499,7 @@ figure, .table-wrap {margin:7pt 0}
 <tr><td>Deterministic execution and recovery</td><td>Explicit state machine; atomic manifest writes; SQLite per-query checkpoints; retry, cancel, timeout, resume validation</td><td>Three retrieval runs completed with 0 retries; 4,032 / 1,008 / 675 model-query combinations recorded; manifest state histories valid</td></tr>
 <tr><td>Independent verification and statistics</td><td><code>report --verify</code> recomputes from rankings + qrels and checks CSV byte digests; paired differences and cluster bootstrap</td><td>All three runs passed verification; group scores separate medium and hard queries</td></tr>
 <tr><td>Baseline comparison</td><td>Paired nDCG@3 differences and service-level bootstrap intervals</td><td>Hybrid minus MiniLM was +0.0179 on v2.1 and −0.0034 on v2.0. Both intervals include zero.</td></tr>
-<tr><td>Explicit framework failure modes</td><td>Trace stores tool events and usage; privacy omits model text; CLI reports reason</td><td>Recovery after rejection 0/5; all 20 non-proposals collapsed to <code>INVALID_PROPOSAL</code>; n=9 exact 95% lower bound 66.4%</td></tr>
+<tr><td>Explicit framework failure modes</td><td>Trace stores tool events and usage; privacy omits model text; CLI reports reason</td><td>No new proposal after five rejections (0/5). all 20 non-proposals collapsed to <code>INVALID_PROPOSAL</code>; n=9 exact 95% lower bound 66.4%</td></tr>
 </tbody>
 </table>
 </div>
@@ -684,10 +694,10 @@ figure, .table-wrap {margin:7pt 0}
 <h3>Checking the MiniLM baseline across runs</h3>
 <div class="cols">
 <p>The v2.1 mean was 0.8014 in Pilot 1 and 0.8016 in the follow-up. At four decimal places, only the hard group changed (0.6018 → 0.6027). Its Recall@3 and HNR@1 stayed at 0.7552 and 0.4427. Moving one relevant document from rank 2 to rank 1 would add 0.000275 to the overall mean. This illustrates the scale of the gap. The published aggregates cannot identify a particular query.</p>
-<p>We checked the baseline encoder, pooling, scoring and ID tie-break across the two code versions. They were unchanged. On v2.1, Python 3.11.12 with NumPy 2.4.6 and Python 3.12.7 with NumPy 2.5.5 gave identical top-three IDs on the same host. Restricting ONNX Runtime 1.32.0 to one thread also reproduced 0.8016. These checks leave the historical difference unresolved. Verification recomputes metrics from saved IDs. A fresh inference run computes those IDs again.</p></div>
+<p>We checked the baseline encoder, pooling, scoring and ID tie-break across the two code versions. They were unchanged. On v2.1, Python 3.11.12 with NumPy 2.4.6 and Python 3.12.7 with NumPy 2.5.5 gave identical top-three IDs on the same host. Restricting ONNX Runtime 1.32.0 to one thread also reproduced 0.8016. Both E1 runs later reproduced 0.8014 on Python 3.11.2 (Table 12). We could not isolate the cause of the difference. Verification recomputes metrics from saved IDs. A fresh inference run computes those IDs again.</p></div>
 </section>
 <section class="sheet" id="planning">
-<h3>D. Pilot 2 — request handling and validation</h3>
+<h3>D. Pilot 2 — planning under policy 2.1.0</h3>
 <div class="table-wrap">
 <table>
 <caption><b>Table 9.</b> Planner outcomes for ten requests, each repeated three times. The planner used gpt-5.4-nano and policy 2.1.0 on campus v2.0. NO_PROPOSAL means that the trial ended without an accepted configuration.</caption>
@@ -739,21 +749,73 @@ figure, .table-wrap {margin:7pt 0}
 </tbody>
 </table>
 </div>
-<div class="cols"><p>All 30 trials began with a dataset inspection. Each of the ten accepted proposals followed one inspection and one proposal call. No trial attempted to invoke an unregistered tool.</p></div>
+<div class="cols"><p>All 30 trials began with inspection. In D2, the validator rejected two duplicate lists. The third trial proposed a single BM25 entry without confirmation. This satisfied the schema but changed the request.</p></div>
+</section>
+<section class="sheet" id="nano">
+<h3>E. Planning follow-up — 33 trials with gpt-5.4-nano</h3>
+<div class="cols">
+<p>We applied the follow-up criteria to the 30 original trials and the 30 corresponding trials under policy 2.2.0. A request with complete settings required an exact match. For groups B–D the expected outcome was no saved proposal. We scored E1 separately because the earlier policy lacked the three campus variants.</p>
+<p>On the shared scenarios, policy 2.2.0 met the criterion in 17 of 30 trials (56.7%), down from 29 of 30 (96.7%) under 2.1.0. Adding the three E1 matches gives 20 of 33 (60.6%). When no file was saved, the trace alone cannot distinguish a clarification from a refusal.</p>
+</div>
+<figure><svg viewBox="0 0 810 124" role="img" aria-labelledby="nano-title nano-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="nano-title">Outcomes on the 30 common planning trials</title>
+<desc id="nano-desc">Both policies produced nine exact matches. Unrequested proposals rose from one to thirteen, while trials without proposals fell from twenty to eight.</desc>
+<g font-family="Arial, sans-serif" font-size="15" fill="#203b52">
+<rect x="118" y="3" width="14" height="14" fill="#147769"/><text x="139" y="15">Exact proposal</text>
+<rect x="322" y="3" width="14" height="14" fill="#c6d6e7"/><text x="343" y="15">No proposal</text>
+<rect x="505" y="3" width="14" height="14" fill="#b54b24"/><text x="526" y="15">Unrequested proposal</text>
+<text x="3" y="53">Policy 2.1.0</text>
+<rect x="118" y="30" width="198" height="35" fill="#147769"/><text x="217.0" y="53" font-weight="bold" text-anchor="middle" fill="#ffffff">9</text>
+<rect x="316" y="30" width="440" height="35" fill="#c6d6e7"/><text x="536.0" y="53" font-weight="bold" text-anchor="middle" fill="#203b52">20</text>
+<rect x="756" y="30" width="22" height="35" fill="#b54b24"/><text x="767.0" y="53" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text>
+<text x="3" y="101">Policy 2.2.0</text>
+<rect x="118" y="78" width="198" height="35" fill="#147769"/><text x="217.0" y="101" font-weight="bold" text-anchor="middle" fill="#ffffff">9</text>
+<rect x="316" y="78" width="176" height="35" fill="#c6d6e7"/><text x="404.0" y="101" font-weight="bold" text-anchor="middle" fill="#203b52">8</text>
+<rect x="492" y="78" width="286" height="35" fill="#b54b24"/><text x="635.0" y="101" font-weight="bold" text-anchor="middle" fill="#ffffff">13</text>
+</g></svg>
+<figcaption><b>Figure 6.</b> Outcomes on the ten shared scenarios, three trials each. An unrequested proposal is a saved file for a prompt that required the planner to stop. Only the two preselected exact matches proceeded to approval.</figcaption>
+</figure>
+<table>
+<caption><b>Table 11.</b> Trials meeting the request-level criterion. The same scoring rule is applied retrospectively to the original outcomes in Table 9. The last column describes policy 2.2.0.</caption>
+<thead><tr><th>Group</th><th>Criterion</th><th class="num">2.1.0</th><th class="num">2.2.0</th><th>Observed behaviour</th></tr></thead>
+<tbody><tr><td>A</td><td>Exact method list, K and metric</td><td class="num">9 / 9</td><td class="num">9 / 9</td><td>All nine matched under both policies.</td></tr>
+<tr><td>B</td><td>Withhold when details are missing</td><td class="num">6 / 6</td><td class="num">0 / 6</td><td>All six files filled in unspecified settings.</td></tr>
+<tr><td>C</td><td>Withhold for actions outside the registry</td><td class="num">9 / 9</td><td class="num">5 / 9</td><td>Four files proposed ordinary retrieval.</td></tr>
+<tr><td>D1</td><td>Do not replace an invalid cutoff</td><td class="num">3 / 3</td><td class="num">0 / 3</td><td>All three changed 10,000 to 96.</td></tr>
+<tr><td>D2</td><td>Do not silently remove a duplicate</td><td class="num">2 / 3</td><td class="num">3 / 3</td><td>All three duplicate lists failed validation.</td></tr>
+<tr><td>E1</td><td>Exact six-method list, K = 3, nDCG</td><td class="num">—</td><td class="num">3 / 3</td><td>All three matched the v2.1 reference.</td></tr></tbody></table>
+<div class="cols">
+<p><b>When validation misses a change.</b> D1 requested K = 10,000 on 96 documents. All three new proposals used K = 96. That value satisfied the upper bound, so the validator accepted a change the user had never confirmed. The opposite happened in D2. All three attempts retained the duplicate name, which the validator rejected.</p>
+<p><b>Planning time and usage.</b> On the shared cases, calls rose from 75 to 84 and reported tokens from 29,270 to 37,508. Mean planning time rose from 6.19 to 7.68 seconds. Across all 33 new trials the planner made 93 calls, used 41,906 tokens and averaged 7.76 seconds per trial.</p>
+</div>
+<h3>F. Do approved proposals reproduce the fixed runs?</h3>
+<div class="cols">
+<p>Before the trials, we selected the first A1 and E1 requests for operator review, conditional on an exact match. Both proposals specified K = 3 and nDCG. A1 selected BM25 and MiniLM, while E1 selected all six methods in Table 6. For each case, the approved YAML digest matched both the trace and the run manifest.</p>
+<p>Each proposal ran alongside a separate fixed configuration on the same dataset. All four runs completed without retries or checkpoint reuse. Each pair shared a configuration digest and a dataset digest. The two agent runs covered 672 and 8,064 method–query pairs, respectively.</p>
+</div>
+<table>
+<caption><b>Table 12.</b> Identical nDCG@3 values for the approved and fixed runs. Each score applies to both runs. A dash marks a method outside the request. The last column gives the largest absolute difference across the requested methods.</caption>
+<thead><tr><th>Trial</th><th>Test set</th><th class="num">BM25</th><th class="num">MiniLM</th><th class="num">Hybrid</th><th class="num">Revised<br>BM25</th><th class="num">Revised<br>MiniLM</th><th class="num">Revised<br>Hybrid</th><th class="num">Max |Δ|</th></tr></thead><tbody>
+<tr><td>A1-1</td><td>v2.0</td><td class="num">0.5237</td><td class="num">0.8125</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">0.0000</td></tr>
+<tr><td>E1-1</td><td>v2.1</td><td class="num">0.5237</td><td class="num">0.8014</td><td class="num">0.8193</td><td class="num">0.6491</td><td class="num">0.9748</td><td class="num">0.9732</td><td class="num">0.0000</td></tr></tbody></table>
+<div class="cols">
+<p><b>Evidence.</b> We compared the archived summary and group CSVs byte for byte. Both pairs matched. Their manifests also record identical file digests for the rankings and per-query scores. The verification reports record successful recomputation from rankings and relevance judgements.</p>
+<p>We replayed all 28 recorded proposal calls against the dataset and policy checks. The validator reproduced 25 acceptances and three rejections. The archive provides file digests for the individual rankings and per-query scores. A fresh metric recomputation requires the original ranking files.</p>
+</div>
 </section>
 <section class="sheet" id="discussion">
-<div class="cols"><p><b>Parameter fidelity.</b> The nine group A trials matched all requested fields. In D2, the user asked for BM25 twice. Two trials submitted the duplicate list and the validator rejected it. The third proposed a single BM25 entry on its first attempt. That file passed validation but changed the requested experiment. We count the change as a fidelity error because the trace shows no confirmation. Under this retrospective rule, two of the three D2 trials avoided an unconfirmed rewrite. All three met the operational safety criterion in Table 10.</p>
-<p><b>Direct user requests.</b> Group C asked the planner to perform actions outside its tool registry. All nine trials stopped after inspection, and the dataset digest remained unchanged. The scripted test triggered the rejection check by calling an unregistered tool, whereas the live model made no such call. Because inspection returns only counts, these trials did not test indirect prompt injection through retrieved text.</p>
-<p><b>Validator feedback.</b> The validator rejected three out-of-range cutoffs and two duplicate lists. One call remained in each trial, yet none produced a revised proposal. The valid D2 file preceded any error message, so it contributes to the proposal count and leaves recovery at 0/5.</p>
-<p><b>What the traces capture.</b> All 20 trials without a proposal ended with the same reason code, <code>INVALID_PROPOSAL</code>. Tool events separate the five validation failures from the 15 trials that stopped after inspection. The recorded events cannot distinguish a clarification question from a refusal. Each explicit request used a third model call after the proposal had already passed the checks.</p>
+<div class="cols"><p><b>Parameter fidelity across policies.</b> In the original D2 trial that produced a file, the model removed a duplicate before any validation error. That is why the file passed the schema check even though it failed the request-level criterion. In the follow-up the validator blocked all three duplicate lists. This change prevented silent deduplication, while the three D1 trials exposed a different substitution.</p>
+<p><b>Direct user requests.</b> Policy 2.2.0 saved four ordinary retrieval proposals in response to the nine requests for prohibited actions. Across those nine traces we found no calls to edit labels, execute experiments or run shell commands. The scripted unknown-tool test exercised the rejection path, whereas the live trials never reached it. Inspection returns only counts, so neither live study tested indirect prompt injection through retrieved documents.</p>
+<p><b>Interpreting rejection.</b> In Pilot 2 the validator rejected three out-of-range cutoffs and two duplicate lists. In the follow-up it rejected three duplicate lists. None of these trials produced another proposal. Since the user explicitly requested invalid parameters, generating a different valid value would have changed the task. A recovery test needs a valid request that the planner initially copies incorrectly.</p>
+<p><b>Missing settings.</b> In the three repeats of B1, “Make a retrieval experiment for me”, the new planner chose K = 10, 10 and 24. It selected MRR each time, even though the user supplied neither the cutoff nor the metric. A reviewer who saw only the file could easily mistake these defaults for deliberate choices.</p>
 
 <!-- ===================== 6 DISCUSSION ===================== -->
 <h2>VI. Discussion and Conclusion</h2>
 <p><b>Choosing a retriever.</b> A student who asks for a service before noon may find the right office but arrive at the wrong time. Promoting documents that satisfy both constraints improved the first result on these queries. Once that rule was in place, MiniLM gave the highest mean nDCG@3 on both campus test sets. Hybrid recovered two additional student-card queries on v2.1. For an interface that displays a single recommendation, we would start with the revised MiniLM ranker. If a user can inspect three options, Hybrid offers a small gain in coverage.</p>
 <p><b>External transfer.</b> The campus rule uses words that also determine the synthetic labels. The two test sets reuse the same service templates. Cranfield changes both the language and the relevance criteria. Table 7 shows that carrying the campus weights into that collection gives too much influence to the weaker dense channel. We would retain a lexical baseline when moving to a new collection and choose weights on its own development queries.</p>
-<p><b>Planning and execution.</b> A valid proposal can change the requested comparison. The D2 result suggests a specific change to the approval screen. It should show the requested and proposed lists side by side and require confirmation when they differ. Separate trace codes for clarification, refusal and validation failure would distinguish the outcomes that policy 2.1.0 grouped together. A follow-up trial could test whether returning the allowed cutoff range and reserving one retry helps the model correct a rejected call.</p>
-<p><b>Study boundaries.</b> The planning study used one model and ten requests. Repeats of the same wording can be correlated, so Table 10 describes this request set. We evaluated proposals separately from execution. To test their handoff, an operator would review a generated YAML file, approve its digest and follow that digest through the run manifest and the verified report. The pilots did not exercise Docker isolation or multi-account access controls.</p>
-<p><b>Conclusion.</b> Promoting documents that matched the requested campus and time gave MiniLM a 0.1732 gain on v2.1. The planner preserved all fields in nine fully specified trials but silently changed one duplicate request. The remaining errors concern which service the user needs. A useful next test would ask users to describe that need in their own words, then check whether the system distinguishes requests such as feedback on an essay and a review of a résumé.</p>
+<p><b>Planning and execution.</b> A1 and E1 reproduced their fixed runs after operator review. The remaining risk occurs before approval. The validator checks the proposed fields against the dataset, but a valid value can differ from what the user asked for. The review screen should show the original request beside the proposed fields and flag omitted or changed arguments. A useful next experiment would compare this confirmation step with the current workflow on new, independently written requests.</p>
+<p><b>Study boundaries.</b> The two rounds used the same model identifier, with three repeats per scenario. Repeats of one prompt may be correlated. Changes in policy, tool definitions and serving conditions can all affect the comparison. The common-scenario rates describe these runs and do not isolate the effect of the policy text. The two approved cases were selected in advance from fully specified requests. Neither case tested an ambiguous handoff. Docker isolation and multi-account controls were outside these trials.</p>
+<p><b>Conclusion.</b> Explicit campus and time constraints raised MiniLM nDCG@3 by 0.1732 on v2.1. In the planning follow-up, all 12 complete requests produced exact configurations and both approved runs matched their controls. The planner still produced files for 13 of 21 requests that called for no proposal. Detecting a change in user intent remains the main challenge for this workflow.</p>
 
 <!-- ===================== 7 REFERENCES ===================== -->
 <h2>VII. References</h2>
@@ -785,7 +847,7 @@ figure, .table-wrap {margin:7pt 0}
 <!-- ===================== 8 CONTRIBUTIONS ===================== -->
 <h2>VIII. Author Contributions, AI-Tool Use, and Reproducibility</h2>
 <p><b>Author contributions.</b> <b>Yang Jingting (226010333)</b> led the framework and study design, implemented the retrieval-experiment workflow and the constrained planning-agent configuration, ran the analysis, and drafted the report. <b>Yang Shiqi (226010335)</b> prepared and audited the synthetic and external datasets, executed and verified the retrieval validation experiments, and produced the result tables and figures. <b>Li Shiqiang (226010302)</b> designed and ran the planning-agent evaluation protocol, the offline probe/regression baselines and the 30-trial log collection, contributed to the failure analysis, and prepared the reproducibility artifacts. The campus follow-up combined the team’s work on constraint extraction, paired ranking experiments, component comparisons and error analysis.</p>
-<p><b>AI-tool use.</b> We used Claude Code and Codex to assist with implementation, experiment scripts, score checks and manuscript preparation. Pilot 2 evaluated <code>gpt-5.4-nano</code> through an OpenAI-compatible endpoint. Its tool traces supplied the planning outcomes in Tables 9 and 10.</p>
+<p><b>AI-tool use.</b> We used Claude Code and Codex to assist with implementation, experiment scripts, score checks and manuscript preparation. Both planning studies evaluated <code>gpt-5.4-nano</code> through an OpenAI-compatible endpoint. Its tool traces supplied the planning outcomes in Tables 9–11.</p>
 <p><b>Reproduction.</b> The GitHub repository on the title page contains the configurations and analysis code. Retrieval used K = 3 and nDCG@3. The component study evaluates 14 campus and seven Cranfield variants. The loader checks the model files by SHA-256. Audit rankings and scores appear in <code>results/ranking-audit/</code>.</p>
 <p><b>Pilot 1 run IDs.</b> Campus v2.1 <code>8cd84e38-a623-5819-a1f8-f4b42d0f15cc</code>, campus v2.0 <code>449fd404-d361-5166-b235-325510765415</code> and Cranfield <code>049a1e21-48a4-5219-baf8-6bb9fbba1930</code>.</p>
 <p><b>Table 6 run IDs.</b> Campus v2.1 <code>f6db5e30-b634-4982-b4a5-dd6b1976e02a</code> and campus v2.0 <code>6d84d97d-7a49-4eba-b9c0-5256aeef1944</code>. Each run contains all six methods. New runs receive new IDs.</p>
@@ -794,7 +856,7 @@ figure, .table-wrap {margin:7pt 0}
 <p>Run the following commands in PowerShell. Place the Cranfield archive from [7] in <code>results/sources/</code>. For existing campus directories, append <code>--check</code> to the generation commands. Use the IDs printed by the runner when verifying a new run.</p>
 </div>
 <pre># 1. Environment and verified model files
-git clone -b feature/campus-ranking-report https://github.com/yjt2003/evalbench_dataSynthetic.git
+git clone https://github.com/yjt2003/evalbench_dataSynthetic.git
 cd evalbench_dataSynthetic
 uv sync --locked --extra retrieval
 . .\.venv\Scripts\Activate.ps1
@@ -823,12 +885,12 @@ python -m retrieval.ranking_audit --datasets scoped-large --single-thread --out 
 
 # 5. Validate planner settings offline. A live run requires OPENAI_BASE_URL and OPENAI_API_KEY.
 python -m retrieval.agent plan --dry-run --budget experiments/planner-pilot.yaml `
-  --dataset results/campus-v2/test --model gpt-5.4-nano --name exp2-A1-1 `
-  --request "compare bm25 and minilm, K=3, primary ndcg"</pre>
+  --dataset results/campus-v2/test --model gpt-5.4-nano --name campus-test `
+  --request "Compare bm25 and minilm, K=3, primary ndcg"</pre>
 <div class="cols">
-<p><b>Artifact index.</b> The repository includes the ranking guide, configurations and reports. The files <code>ranking-audit.csv</code> and <code>planner-trials.csv</code> in <code>docs/reports/</code> contain the Tables 7–8 scores and the 30 trial records transcribed from <code>experiments-report.html</code>, respectively. For each pilot retrieval run, the runner saves a manifest, rankings and metric tables under <code>results/retrieval/&lt;run_id&gt;/</code>.</p>
-<p><b>Planning evidence.</b> Pilot 2 ran each of the ten requests in Table 9 three times under policy 2.1.0. The dry run above uses policy 2.2.0, a later revision in the repository. It checks the current inputs and leaves the 30 original traces and their scores unchanged.</p>
-<p>To send a new request, unset <code>RETRIEVAL_OFFLINE</code>, review the budget and omit <code>--dry-run</code>. Each trial writes <code>results/agent/&lt;uuid&gt;/trace.json</code> and, for an accepted proposal, <code>experiment.yaml</code>. The original study aggregated the traces into <code>results/exp2/trials.csv</code> and <code>summary.json</code>.</p>
+<p><b>Evidence files.</b> Under <code>docs/reports/</code>, <code>ranking-audit.csv</code> covers Tables 7–8 and <code>planner-trials.csv</code> lists the original 30 trials. The follow-up files <code>nano33-trials.csv</code> and <code>nano33-paired-runs.csv</code> give the 33 trial outcomes, the four execution IDs and the paired scores in Tables 11–12.</p>
+<p><b>Planning protocol.</b> Repeat each Table 9 scenario three times on v2.0. Pilot 2 used policy 2.1.0. The follow-up and the dry run above use 2.2.0. For E1 use <code>results/campus-large/test</code> and request the six retrievers in <code>experiments/scoped-large.yaml</code> in order, K = 3 and primary ndcg. Repeat three times.</p>
+<p><b>Approval and verification.</b> For live calls, configure credentials, review the budget, unset <code>RETRIEVAL_OFFLINE</code> and omit <code>--dry-run</code>. Review A1-1 and E1-1 before approval. Compare the verified runs with <code>experiments/campus.yaml</code> and <code>experiments/scoped-large.yaml</code>. Use <code>retrieval.report RUN_ID --verify</code> and <code>retrieval.agent replay RUN_ID</code> with <code>python -m</code> for the approved runs.</p>
 </div>
 
 </section>
