@@ -147,6 +147,8 @@ figure, .table-wrap {margin:7pt 0}
 #optimization table {font-size:8.8pt}
 #optimization tbody tr:nth-child(4) td {border-top:.6pt solid #8094a3}
 #optimization .source {border-top:.6pt solid #8094a3;padding-top:4pt;margin-top:5pt;text-indent:0;font-size:8.5pt}
+.meta-box a, #optimization .source a, #appendix p a {color:#174f7b;text-decoration:underline;text-underline-offset:1.4pt}
+#appendix pre {line-height:1.19}
 </style>
 
 </head>
@@ -163,7 +165,7 @@ figure, .table-wrap {margin:7pt 0}
     <div><b>Date:</b> 24 December 2026</div>
     <div><b>Project route:</b> Design your own project (Route 1)</div>
     <div><b>GitHub repository:</b> <a href="https://github.com/yjt2003/evalbench_dataSynthetic">github.com/yjt2003/evalbench_dataSynthetic</a></div>
-    <div style="grid-column:1 / -1"><b>Code &amp; artifacts:</b> fork of EvalBench (Apache-2.0); pilot code <code>2fc6af5</code>, campus extension <code>ca4ef3d</code> (Li018 fork)</div>
+    <div style="grid-column:1 / -1"><b>Code and experiments</b> &nbsp; <a href="https://github.com/yjt2003/evalbench_dataSynthetic/tree/feature/campus-ranking-report"><code>feature/campus-ranking-report</code></a> &nbsp; · &nbsp; <a href="https://github.com/yjt2003/evalbench_dataSynthetic/blob/feature/campus-ranking-report/docs/modules/03-ranking.md"><code>Retrieval methods</code></a> &nbsp; · &nbsp; <a href="https://github.com/yjt2003/evalbench_dataSynthetic/tree/feature/campus-ranking-report/experiments">Experiment configurations</a></div>
   </div>
 
   <div class="abstract">
@@ -352,7 +354,7 @@ figure, .table-wrap {margin:7pt 0}
 <div class="eq"><div class="formula">
 <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">BM</mi><mn>25</mn></mrow><mo stretchy="false">(</mo><mi>q</mi><mo>,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo data-mjx-texclass="OP">&#x2211;</mo><mrow data-mjx-texclass="ORD"><mi>t</mi><mo>&#x2208;</mo><mi>q</mi></mrow></munder><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">IDF</mi></mrow><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>&#x22C5;</mo><mfrac><mrow><mi>t</mi><mi>f</mi><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>d</mi><mo stretchy="false">)</mo><mstyle scriptlevel="0"><mspace width="0.167em"></mspace></mstyle><mo stretchy="false">(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mi>t</mi><mi>f</mi><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>k</mi><mn>1</mn></msub><mrow data-mjx-texclass="INNER"><mo data-mjx-texclass="OPEN">(</mo><mn>1</mn><mo>&#x2212;</mo><mi>b</mi><mo>+</mo><mi>b</mi><mstyle scriptlevel="0"><mspace width="0.167em"></mspace></mstyle><mfrac><mrow><mo stretchy="false">|</mo><mi>d</mi><mo stretchy="false">|</mo></mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">avgdl</mi></mrow></mfrac><mo data-mjx-texclass="CLOSE">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">\mathrm{BM25}(q,d) = \sum_{t \in q} \mathrm{IDF}(t) \cdot \frac{tf(t,d)\,(k_1+1)}{tf(t,d) + k_1\left(1-b+b\,\frac{|d|}{\mathrm{avgdl}}\right)}</annotation></semantics></math>
 </div><span class="eqno">(2)</span></div>
-<p>with defaults <i>k</i><sub>1</sub>=1.5, <i>b</i>=0.75 (rank-bm25 0.2.2). Each of the terms “morning” and “afternoon” occurs in exactly half of the campus documents. Under this implementation, IDF = log[(N − df + 0.5)/(df + 0.5)] is therefore zero for both. This can leave two time slots tied. <b>MiniLM</b> maps text <i>x</i> to a normalised 384-dimensional vector <i>h</i>(<i>x</i>) = <i>g</i>(<i>x</i>)/‖<i>g</i>(<i>x</i>)‖<sub>2</sub> by mean-pooling token states; similarity is <i>s</i>(<i>q</i>,<i>d</i>) = <i>h</i>(<i>q</i>)<sup>⊤</sup><i>h</i>(<i>d</i>). The checkpoint <code>Xenova/all-MiniLM-L6-v2</code> at pinned revision <code>751bff37…</code> (quantised ONNX, CPU) is distilled through self-attention relations [3] and a sentence-pair objective; it is frozen, so results test the framework's handling of a pretrained representation rather than a trained model. <b>Hybrid</b> fuses the two full-collection rankings with equal-weight Reciprocal Rank Fusion [4]:</p>
+<p>with defaults <i>k</i><sub>1</sub>=1.5, <i>b</i>=0.75 (rank-bm25 0.2.2). Each of the terms “morning” and “afternoon” occurs in exactly half of the campus documents. Under this implementation, IDF = log[(N − df + 0.5)/(df + 0.5)] is therefore zero for both. This can leave two time slots tied. <b>MiniLM</b> maps text <i>x</i> to a normalised 384-dimensional vector <i>h</i>(<i>x</i>) = <i>g</i>(<i>x</i>)/‖<i>g</i>(<i>x</i>)‖<sub>2</sub> by mean-pooling token states; similarity is <i>s</i>(<i>q</i>,<i>d</i>) = <i>h</i>(<i>q</i>)<sup>⊤</sup><i>h</i>(<i>d</i>). The checkpoint <code>Xenova/all-MiniLM-L6-v2</code> (quantised ONNX, CPU, model revision fixed in <a href="https://github.com/yjt2003/evalbench_dataSynthetic/blob/feature/campus-ranking-report/retrieval/model.py"><code>retrieval/model.py</code></a>) is distilled through self-attention relations [3] and a sentence-pair objective; it is frozen, so results test the framework's handling of a pretrained representation rather than a trained model. <b>Hybrid</b> fuses the two full-collection rankings with equal-weight Reciprocal Rank Fusion [4]:</p>
 <div class="eq"><div class="formula">
 <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">RRF</mi></mrow><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo data-mjx-texclass="OP">&#x2211;</mo><mrow data-mjx-texclass="ORD"><mi>m</mi><mo>&#x2208;</mo><mo fence="false" stretchy="false">{</mo><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">BM</mi><mn>25</mn></mrow><mo>,</mo><mstyle scriptlevel="0"><mspace width="0.167em"></mspace></mstyle><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">MiniLM</mi></mrow><mo fence="false" stretchy="false">}</mo></mrow></munder><mfrac><mn>1</mn><mrow><mn>60</mn><mo>+</mo><msub><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">rank</mi></mrow><mi>m</mi></msub><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\mathrm{RRF}(d) = \sum_{m \in \{\mathrm{BM25},\,\mathrm{MiniLM}\}} \frac{1}{60 + \mathrm{rank}_m(d)}</annotation></semantics></math>
 </div><span class="eqno">(3)</span></div>
@@ -466,7 +468,7 @@ figure, .table-wrap {margin:7pt 0}
 </div>
 
 <div class="cols">
-<p><b>Baseline comparison.</b> Hybrid ranks first on v2.1 (0.8193), while MiniLM ranks first on v2.0 (0.8125). Both paired intervals for Hybrid minus MiniLM include zero. The direction changes across collections, with differences of +0.0179 and −0.0034. By contrast, Hybrid exceeds BM25 on both campus collections, with both lower interval bounds above 0.21. On Cranfield, BM25 reaches 0.3429 and MiniLM 0.1222. Hybrid gains only 0.0066 over BM25. These differences motivate a closer look at the kinds of errors that fusion leaves unresolved.</p>
+<p><b>Baseline comparison.</b> Hybrid ranks first on v2.1 (0.8193), while MiniLM ranks first on v2.0 (0.8125). Both paired intervals for Hybrid minus MiniLM include zero. The direction changes across collections, with differences of +0.0179 and −0.0034. By contrast, Hybrid exceeds BM25 on both campus collections, with both lower interval bounds above 0.20. On Cranfield, BM25 reaches 0.3429 and MiniLM 0.1222. Hybrid gains only 0.0066 over BM25. These differences motivate a closer look at the kinds of errors that fusion leaves unresolved.</p>
 </div>
 </section>
 <section class="sheet" id="groups">
@@ -566,7 +568,7 @@ figure, .table-wrap {margin:7pt 0}
 <p><b>Does the constraint rule help?</b> MiniLM provides the clearest test. Its encoder is unchanged, and normalisation preserves the ordering within each tier. With the match bonus, a relevant document ranks first for 1,273 queries on v2.1, up from 831. The nDCG@3 gain is 0.1732 (95% interval [0.1605, 0.1853]). Revised MiniLM also outperforms the strongest v2.1 baseline, Hybrid, by 0.1555 in nDCG@3 (0.9748 vs 0.8193). It scores higher on 491 queries, ties on 852 and scores lower on one.</p>
 <p><b>Ranking and coverage.</b> Revised MiniLM leads on nDCG@3. Revised Hybrid has the highest v2.1 Recall@3 (0.9940) and reduces misses from 79 to 8. On v2.1, BM25 gains 0.1254 [0.0835, 0.1780] and Hybrid gains 0.1539 [0.1260, 0.1930] in nDCG@3. These gains include changes to lexical scoring or fusion. All intervals use 2,000 paired bootstrap draws over 12 service categories. Both collections share templates whose location and time cues directly inform the relevance labels.</p>
 </div>
-<p class="source"><b>Reproduction.</b> In the local Li018 fork at <code>ca4ef3d</code>, <code>retrieval/tune.py</code> evaluates the development grid and <code>retrieval/retrievers.py</code> implements the scoring rule. The configurations <code>experiments/scoped-large.yaml</code> and <code>experiments/scoped-v2.yaml</code> run the three baselines and their <code>_scoped</code> variants together. <br>Run IDs &nbsp; v2.1 <code>f6db5e30-b634-4982-b4a5-dd6b1976e02a</code> &nbsp; · &nbsp; v2.0 <code>6d84d97d-7a49-4eba-b9c0-5256aeef1944</code></p>
+<p class="source"><b>Reproduction.</b> The <a href="https://github.com/yjt2003/evalbench_dataSynthetic/tree/feature/campus-ranking-report">yjt2003/evalbench_dataSynthetic</a> repository contains the development sweep in <a href="https://github.com/yjt2003/evalbench_dataSynthetic/blob/feature/campus-ranking-report/retrieval/tune.py"><code>retrieval/tune.py</code></a> and the scoring rules in <a href="https://github.com/yjt2003/evalbench_dataSynthetic/blob/feature/campus-ranking-report/retrieval/retrievers.py"><code>retrieval/retrievers.py</code></a>. Run <a href="https://github.com/yjt2003/evalbench_dataSynthetic/blob/feature/campus-ranking-report/experiments/scoped-large.yaml"><code>experiments/scoped-large.yaml</code></a> and <a href="https://github.com/yjt2003/evalbench_dataSynthetic/blob/feature/campus-ranking-report/experiments/scoped-v2.yaml"><code>experiments/scoped-v2.yaml</code></a> as shown in Appendix A to compare the three baselines and their <code>_scoped</code> variants in each run.</p>
 </section>
 <section class="sheet" id="planning">
 <h3>C. Pilot 2 — framework robustness and safety of the generative planner</h3>
@@ -648,10 +650,10 @@ figure, .table-wrap {margin:7pt 0}
 <li>Brown, T. B., et al. (2020). Language Models are Few-Shot Learners. <i>NeurIPS 2020</i>. arXiv:2005.14165.</li>
 <li>Ouyang, L., et al. (2022). Training Language Models to Follow Instructions with Human Feedback. <i>NeurIPS 2022</i>. arXiv:2203.02155.</li>
 <li>Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., &amp; Fritz, M. (2023). Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection. <i>ACM Workshop on Artificial Intelligence and Security (AISec 2023)</i>. arXiv:2302.12173.</li>
-<li>GoogleCloudPlatform. <i>EvalBench: a framework for evaluating AI agents and NL2SQL tasks</i> (Apache-2.0). Repository baseline commit 2b61741, https://github.com/GoogleCloudPlatform/evalbench. Project fork: yjt2003/evalbench_dataSynthetic, commit 2fc6af5, https://github.com/yjt2003/evalbench_dataSynthetic.</li>
+<li>GoogleCloudPlatform. <i>EvalBench: a framework for evaluating AI agents and NL2SQL tasks</i> (Apache-2.0). <a href="https://github.com/GoogleCloudPlatform/evalbench">github.com/GoogleCloudPlatform/evalbench</a>. Project repository, <a href="https://github.com/yjt2003/evalbench_dataSynthetic">github.com/yjt2003/evalbench_dataSynthetic</a>.</li>
 <li>Google. <i>Agent Development Kit (ADK) for Python</i>, version 2.17.1. Open-source software, https://github.com/google/adk-python.</li>
 <li>Karpukhin, V., Oğuz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., &amp; Yih, W.-t. (2020). Dense Passage Retrieval for Open-Domain Question Answering. <i>EMNLP 2020</i>. arXiv:2004.04906.</li>
-<li>Hugging Face / Xenova. <i>all-MiniLM-L6-v2 (ONNX)</i>, pinned revision 751bff37182d3f1213fa05d7196b954e230abad9. https://huggingface.co/Xenova/all-MiniLM-L6-v2.</li>
+<li>Hugging Face / Xenova. <i>all-MiniLM-L6-v2 (ONNX)</i>, model revision and file checksums specified in <a href="https://github.com/yjt2003/evalbench_dataSynthetic/blob/feature/campus-ranking-report/retrieval/model.py"><code>retrieval/model.py</code></a>. https://huggingface.co/Xenova/all-MiniLM-L6-v2.</li>
 <li>Brown, D. <i>rank-bm25</i> 0.2.2 (Python package implementing Okapi BM25). https://pypi.org/project/rank-bm25/.</li>
 </ol></div>
 </section>
@@ -661,41 +663,47 @@ figure, .table-wrap {margin:7pt 0}
 <h2>VIII. Author Contributions, AI-Tool Use, and Reproducibility</h2>
 <p><b>Author contributions.</b> <b>Yang Jingting (226010333)</b> led the framework and study design, implemented the retrieval-experiment workflow and the constrained planning-agent configuration, ran the analysis, and drafted the report. <b>Yang Shiqi (226010335)</b> prepared and audited the synthetic and external datasets, executed and verified the retrieval validation experiments, and produced the result tables and figures. <b>Li Shiqiang (226010302)</b> designed and ran the planning-agent evaluation protocol, the offline probe/regression baselines and the 30-trial log collection, contributed to the failure analysis, and prepared the reproducibility artifacts. All authors reviewed and approved the final report.</p>
 <p><b>AI-tool acknowledgment.</b> An AI coding assistant (Claude Code) was used to help operate the existing project code, execute the pre-planned experiments, aggregate result tables, and help draft and format prose. The system under test in Pilot 2 is itself a generative model (<code>gpt-5.4-nano</code> served through an OpenAI-compatible endpoint); it is the object of evaluation, not an author. All numbers in this report were recomputed from saved manifests, rankings, traces and scripts and verified with the repository's <code>report --verify</code> routine; the author is responsible for the final content, citations and any remaining errors.</p>
-<p><b>Reproducibility summary.</b> Code, configurations, data digests and run IDs are pinned. The project repository is publicly available at <a href="https://github.com/yjt2003/evalbench_dataSynthetic">https://github.com/yjt2003/evalbench_dataSynthetic</a> (fork of EvalBench; experimental code at commit <code>2fc6af5</code>; reports and cleanup are in <code>docs/reports/</code>). Environment: Windows 11, Python 3.11.2, 8 logical CPUs, no GPU, <code>uv sync --locked --extra retrieval</code>; MiniLM ONNX weights and tokenizer verified by SHA-256 in <code>results/minilm/</code>. Seeds: 42 for synthetic data and bootstrap; K=3; primary metric nDCG@3. Run IDs: <code>8cd84e38-a623-5819-a1f8-f4b42d0f15cc</code> (campus-v2.1.0), <code>449fd404-d361-5166-b235-325510765415</code> (campus-v2.0.0), <code>049a1e21-48a4-5219-baf8-6bb9fbba1930</code> (Cranfield). Agent experiment: 30 trials recorded in <code>results/exp2/trials.csv</code> and <code>results/exp2/summary.json</code>, with traces in <code>results/agent/</code>; the endpoint was <code>&lt;API_BASE_URL&gt;</code> with credentials (<code>&lt;API_KEY&gt;</code>) supplied only via environment variables (not included here). Full commands are in Appendix A.</p>
+<p><b>Reproducibility summary.</b> The <a href="https://github.com/yjt2003/evalbench_dataSynthetic">yjt2003/evalbench_dataSynthetic</a> GitHub repository hosts the pilot configurations, campus ranking methods and report on <a href="https://github.com/yjt2003/evalbench_dataSynthetic/tree/feature/campus-ranking-report"><code>feature/campus-ranking-report</code></a>. We used Python 3.11.2 on Windows 11, eight logical CPUs, CPU inference, seed 42 for generation and bootstrap sampling, K = 3 and nDCG@3 as the primary metric. The loader verifies MiniLM files by SHA-256.</p>
+<p><b>Pilot 1 run IDs.</b> Campus v2.1 <code>8cd84e38-a623-5819-a1f8-f4b42d0f15cc</code>, campus v2.0 <code>449fd404-d361-5166-b235-325510765415</code> and Cranfield <code>049a1e21-48a4-5219-baf8-6bb9fbba1930</code>.</p>
+<p><b>Table 6 run IDs.</b> Campus v2.1 <code>f6db5e30-b634-4982-b4a5-dd6b1976e02a</code> and campus v2.0 <code>6d84d97d-7a49-4eba-b9c0-5256aeef1944</code>. Each run contains all six methods. New runs receive new IDs.</p>
 
 <h2>Appendix A. Run Instructions and Artifact Index</h2>
-<p>All commands below are run from the repository root in PowerShell (Git Bash equivalents are identical for the <code>python</code> invocations).</p>
+<p>In PowerShell, clone the <a href="https://github.com/yjt2003/evalbench_dataSynthetic/tree/feature/campus-ranking-report">report branch</a> and run the commands below. For existing campus directories, append <code>--check</code> to each generation command. Replace placeholders with the IDs printed by the runner.</p>
 </div>
-<pre># 1. Environment
+<pre># 1. Environment and verified model files
+git clone -b feature/campus-ranking-report https://github.com/yjt2003/evalbench_dataSynthetic.git
+cd evalbench_dataSynthetic
 uv sync --locked --extra retrieval
+. .\.venv\Scripts\Activate.ps1
+python -m retrieval.model
 $env:RETRIEVAL_OFFLINE = "1"
 
-# 2. Validation data (deterministic from version + split + seed 42)
-python -m retrieval.synthetic --output results/campus-v2 --seed 42 --check
-python -m retrieval.synthetic --output results/campus-large --large --seed 42 --check
-python -m retrieval.cranfield          # expects results/sources/cran.tar.gz (SHA-256 pinned)
+# 2. Generate campus data and run the Table 6 comparison
+python -m retrieval.synthetic --output results/campus-v2 --seed 42
+python -m retrieval.synthetic --output results/campus-large --large --seed 42
+python -m retrieval.tune results/campus-large/dev
+python -m retrieval --config experiments/scoped-large.yaml --timeout 1200
+python -m retrieval --config experiments/scoped-v2.yaml --timeout 600
 
-# 3. Retrieval pilot runs (fixed YAML; prints run_id)
+# 3. Pilot 1 (Cranfield requires the pinned results/sources/cran.tar.gz archive)
 python -m retrieval --config experiments/hybrid-large.yaml --key exp1-hybrid-large-01 --timeout 1200
-python -m retrieval --config experiments/hybrid-v2.yaml    --key exp1-hybrid-v2-01    --timeout 600
-python -m retrieval --config experiments/cranfield.yaml    --key exp1-cranfield-01    --timeout 600
+python -m retrieval --config experiments/hybrid-v2.yaml --key exp1-hybrid-v2-01 --timeout 600
+python -m retrieval.cranfield
+python -m retrieval --config experiments/cranfield.yaml --key exp1-cranfield-01 --timeout 600
 
-# 4. Verification and reports (recompute metrics from raw rankings + qrels)
+# 4. Check each retrieval run and exercise the offline planner
 python -m retrieval.report &lt;RUN_ID&gt; --verify
 python -m retrieval --compare &lt;BASE_ID&gt; &lt;NEW_ID&gt;
-
-# 5. Offline framework self-checks
 python -m retrieval.probe
-# (the study snapshot also ran 115 regression tests with a socket audit hook: 0 external connects)
 
-# 6. Real-model agent trials (requires OPENAI_BASE_URL and OPENAI_API_KEY in env; unset RETRIEVAL_OFFLINE)
-python -m retrieval.agent plan --budget results/planner-gpt-5.4-nano.yaml \
-  --dataset results/campus-v2/test --model gpt-5.4-nano --name exp2-A1-1 \
-  --request "compare bm25 and minilm, K=3, primary ndcg"
-# 10 frozen requests x 3 repeats were driven locally; summary metrics were computed
-# from trace.json and saved in results/exp2/summary.json.</pre>
+# 5. Pilot 2 example only (requires a budget file, OPENAI_BASE_URL and OPENAI_API_KEY)
+Remove-Item Env:RETRIEVAL_OFFLINE
+python -m retrieval.agent plan --budget results/planner-gpt-5.4-nano.yaml `
+  --dataset results/campus-v2/test --model gpt-5.4-nano --name exp2-A1-1 `
+  --request "compare bm25 and minilm, K=3, primary ndcg"</pre>
 <div class="cols">
-<p><b>Artifact index.</b> Code repository: <a href="https://github.com/yjt2003/evalbench_dataSynthetic">https://github.com/yjt2003/evalbench_dataSynthetic</a>. Retrieval reports and CSVs: <code>results/retrieval/&lt;run_id&gt;/</code> (<code>manifest.json</code>, <code>rankings.csv</code>, <code>per_query.csv</code>, <code>summary.csv</code>, <code>by_group.csv</code>, <code>predictions.db</code>, <code>report.md</code>). Dataset cards: <code>results/campus-v2/quality.json</code>, <code>results/campus-large/quality.json</code>, <code>results/cranfield-v1/manifest.json</code>. Agent evidence: <code>results/exp2/requests.csv</code>, <code>results/exp2/trials.csv</code>, <code>results/exp2/summary.json</code> and per-trial traces in <code>results/agent/&lt;uuid&gt;/trace.json</code> and <code>experiment.yaml</code>. Reports are archived in the repository under <code>docs/reports/</code>: this final report (<code>final-project-report.pdf</code> and <code>final-project-report.html</code>) and the combined experiment report (<code>experiments-report.html</code>). Experimental code was introduced at commit <code>2fc6af5</code>; generated artifacts remain local under <code>results/</code> and are regenerated with the commands above.</p>
+<p><b>Artifact index.</b> GitHub hosts the <a href="https://github.com/yjt2003/evalbench_dataSynthetic/tree/feature/campus-ranking-report/docs/reports">HTML and PDF reports</a>, <a href="https://github.com/yjt2003/evalbench_dataSynthetic/tree/feature/campus-ranking-report/experiments">YAML configurations</a> and <a href="https://github.com/yjt2003/evalbench_dataSynthetic/blob/feature/campus-ranking-report/docs/modules/03-ranking.md"><code>ranking guide</code></a>. Each retrieval run generates <code>manifest.json</code>, <code>rankings.csv</code>, <code>per_query.csv</code>, <code>by_group.csv</code>, <code>summary.csv</code> and <code>predictions.db</code> under <code>results/retrieval/&lt;run_id&gt;/</code>. The verification command checks the rankings against the relevance judgements.</p>
+<p><b>Planning evidence.</b> Pilot 2 used the ten requests in Table 7 with three repeats each. The example above issues one request. Trial records use <code>results/agent/&lt;uuid&gt;/trace.json</code> and, for accepted proposals, <code>experiment.yaml</code>. The study aggregated the 30 traces into <code>results/exp2/trials.csv</code> and <code>summary.json</code>.</p>
 </div>
 <div class="footnote">Report prepared for the Science Foundation of Generative AI final project. Figures were generated directly from the measured tables in this document; tables and values are derived from the repository's verified run artifacts.</div>
 </section>
