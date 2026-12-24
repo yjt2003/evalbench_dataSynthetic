@@ -1,0 +1,8 @@
+# Pilot 2 accounting example. The illustrative rate is not a provider quote.
+model: gpt-5.4-nano
+max_calls: 4
+max_output_tokens: 1024
+max_total_tokens: 50000
+timeout_seconds: 120
+usd_per_million: 0.01
+max_usd: 1.0
