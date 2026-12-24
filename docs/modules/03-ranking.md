@@ -39,6 +39,20 @@ python -m retrieval --config experiments/scoped-v2.yaml --timeout 600
 python -m retrieval.dashboard LARGE_RUN_ID V2_RUN_ID --output results/scoped-comparison.html
 ```
 
+## 论文表 7 与表 8 的消融复查
+
+完成[数据准备](02-data.md)并校验 MiniLM 后，在仓库根目录运行以下命令。
+
+```powershell
+$env:RETRIEVAL_OFFLINE = "1"
+python -m retrieval.ranking_audit
+python -m retrieval.ranking_audit --datasets scoped-large --single-thread --out results/single-thread
+```
+
+第一条实验命令按配置核对数据摘要，固定 K 为 3。两个校园集各评估 14 种组合，Cranfield 只运行 7 种无校园约束的组合。第二条只把 ONNX 的算子内、算子间线程数设为 1，复查 v2.1 的排序。输出目录中的 rankings.csv 保存每条查询的前三名，summary.csv 保存总体和分组指标。
+
+对照[归档汇总](../reports/ranking-audit.csv)时，Okapi 和 Plus 分别代表 BM25Okapi 与 BM25Plus（δ = 0）。RRF 取等权倒数排名融合，Mix 使用词面 0.1、MiniLM 0.9 的归一化分数。+C 表示添加匹配奖励。只有校园数据定义了显式困难负例，外部集 HNR@1 留空。每次只改变一个因素，按同一批运行计算差值。
+
 ## 评分口径
 
 每条查询独立计算，再按查询等权平均。分组表按问法重新取平均。前三项以 grade 大于 0 为命中。未标注按零分计，校园排名表用 judged 标示是否显式判定。

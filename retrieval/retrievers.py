@@ -19,15 +19,20 @@ class BM25:
 
 
 class MiniLM:
-    def __init__(self, texts):
+    def __init__(self, texts, *, single_thread=False):
         import onnxruntime as ort
         from tokenizers import Tokenizer
 
         model.verify()
         self.tokenizer = Tokenizer.from_file(str(model.CACHE / "tokenizer.json"))
         self.tokenizer.enable_truncation(max_length=256)
+        options = None
+        if single_thread:
+            options = ort.SessionOptions()
+            options.intra_op_num_threads = options.inter_op_num_threads = 1
         self.session = ort.InferenceSession(
-            str(model.CACHE / "model_quantized.onnx"), providers=["CPUExecutionProvider"]
+            str(model.CACHE / "model_quantized.onnx"), sess_options=options,
+            providers=["CPUExecutionProvider"]
         )
         self.index = np.stack([self.encode(t) for t in texts])
 
