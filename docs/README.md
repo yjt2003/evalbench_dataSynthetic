@@ -1,59 +1,16 @@
-# EvalBench Documentation
+# 文档索引
 
-**本仓库的检索扩展**　[技术总览与模块索引](technical-overview.md) · [运行与验收](modules/08-acceptance.md) · [实验 Agent](experiment-agent.md) · [离线研究](research.md)
+- [技术总览与模块索引](technical-overview.md)
+- [离线运行指南](offline-retrieval.md)
+- [实验规划 Agent](experiment-agent.md)
+- [离线检索研究与容器运行](research.md)
+- 模块说明：[01 框架与复用边界](modules/01-framework.md) · [02 数据与标注](modules/02-data.md) · [03 检索与评分](modules/03-ranking.md) · [04 运行与恢复](modules/04-runs.md) · [05 Agent 权限与轨迹](modules/05-agent.md) · [06 容器沙箱](modules/06-sandbox.md) · [07 证据与报告](modules/07-evidence.md) · [08 验收](modules/08-acceptance.md) · [09 LLM 接入检查](modules/09-llm-readiness.md) · [10 团队协作](modules/10-team.md)
+- 方法卡：[BM25](methods/bm25.md) · [RRF](methods/rrf.md) · [nDCG](methods/ndcg.md)
+- 机器可读契约：`docs/contracts/`
 
-Reference documentation for [EvalBench](/README.md). Start with the [main README](/README.md) for installation and a first run.
+## 报告
 
-## Agentic evaluations
+- [实验合并报告](reports/experiments-report.html)：实验一（BM25 / MiniLM / Hybrid）与实验二（规划 Agent）的完整结果与统计检验
+- [课程最终报告](reports/final-project-report.pdf)（源文件：[HTML](reports/final-project-report.html)）
 
-| Doc | Contents |
-|---|---|
-| [Agentic evaluations](/docs/agentic-evals.md) | Execution model, sandboxing, and tool paradigms. Start here. |
-| [Gemini CLI](/docs/gemini_cli_agent_testing.md) | Setup and configuration for evaluating Gemini CLI. |
-| [Claude Code](/docs/claude_code_agent_testing.md) | Setup and configuration for evaluating Claude Code. |
-| [Codex CLI](/docs/codex_cli_agent_testing.md) | Setup and configuration for evaluating Codex CLI. |
-| [Antigravity CLI](/docs/agy_cli_agent_testing.md) | Setup and configuration for evaluating the Antigravity (agy) CLI. |
-| [Data agent spec](/docs/dataagent_spec.md) | ADKDataAgent support — multi-turn database agents with clarification turns. |
-
-## NL2SQL evaluations
-
-| Doc | Contents |
-|---|---|
-| [NL2SQL evaluations](/docs/nl2sql-evals.md) | How NL2SQL runs work, query types, database setup, scoring, and BigQuery experiment reports. |
-
-## Configuration
-
-Every evaluation — agentic or NL2SQL — is driven by a run config that points at a dataset, an agent or model, its environment (tools or databases), and a set of scorers.
-
-| Doc | Contents |
-|---|---|
-| [Run config](/docs/configs/run-config.md) | The top-level YAML for an evaluation run — dataset, generation, setup/teardown, scorers, reporting. |
-| [Agentic dataset format](/docs/configs/agentic-dataset-config.md) | Scenario evalsets for multi-turn agent evaluations: prompts, conversation plans, expected trajectories. |
-| [Model config](/docs/configs/model-config.md) | Model selection and generation settings. |
-| [NL2SQL dataset format](/docs/configs/dataset-config.md) | Evaluation items for single-turn SQL evaluations: prompts, golden SQL, eval queries. |
-| [Database config](/docs/configs/db-config.md) | Connection details per database and the list of supported dialects. |
-
-## Scoring
-
-| Doc | Contents |
-|---|---|
-| [Scorers](/docs/scorers.md) | Full catalog of every scorer — agentic, skills, SQL, transform tooling, and custom Python scorers — with config options. |
-| [Judge tools](/docs/judge_tools.md) | Giving LLM-judged scorers function-calling access instead of single-shot prompting. |
-| [Summarizer](/docs/summarizer_documentation.md) | How run summaries are aggregated and the rationale behind the formulas. |
-
-## Examples
-
-Runnable notebooks in [docs/examples/](/docs/examples/):
-
-- [Agent Runtime example](/docs/examples/agent_runtime_deployment.ipynb) — deploy an ADK agent to Agent Runtime and evaluate it.
-- [SQLite example](/docs/examples/sqlite_example.ipynb) — the quickest end-to-end NL2SQL run, no cloud database needed.
-- [GCP Cloud SQL example](/docs/examples/GCP_CloudSQL_Example.ipynb)
-- [BigQuery hybrid example](/docs/examples/bigquery_hybrid_example.ipynb)
-
-## Project
-
-| Doc | Contents |
-|---|---|
-| [Contributing](/docs/contributing.md) | How to submit patches and contributions. |
-| [Code of conduct](/docs/code-of-conduct.md) | Community guidelines. |
-| [Dependency graph](/docs/architecture.md) | External dependency graph, dependency groups by purpose, and supply-chain risk surfacing. |
+> 说明：`modules/08-acceptance.md` 等文档保留了项目演进时的测试记录；仓库精简后已移除测试目录与 `retrieval.regression`，核心功能可通过 `python -m retrieval.acceptance`、`python -m retrieval.probe` 自行验证。

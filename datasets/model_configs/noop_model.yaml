@@ -1,3 +1,0 @@
-# Offline smoke-test generator: returns an empty query without calling a model.
-# Useful for verifying dataset loading, orchestration, scoring, and CSV reporting.
-generator: noop

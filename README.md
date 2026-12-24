@@ -1,248 +1,101 @@
-# EvalBench
+# evalbench_dataSynthetic · 检索实验 Agent
 
-**检索实验 Agent**　从[技术总览与 16 节点进度](docs/technical-overview.md)查看当前能力、分模块设计、运行约束和待验收项。已有项目环境时，运行 `python -m retrieval.acceptance` 即可完成无模型权重的本地试验。
+基于 [EvalBench](https://github.com/GoogleCloudPlatform/evalbench) 精简而来的本地检索实验工作台：
 
-环境准备和 SQLite 流程验证见[离线运行指南](docs/offline-retrieval.md)。
+- **检索评测**：对比 BM25、MiniLM 语义向量与等权 RRF 混合检索，支持离线运行、逐查询检查点、复算核验与配对统计。
+- **规划 Agent**：受约束的 LLM 只拥有 `inspect_dataset` 和 `propose_experiment` 两个只读/提案工具，输出的实验配置必须经人工核对摘要后才会执行。
 
-继续阅读 [实验 Agent 与审批](docs/experiment-agent.md) 和 [混合检索、看板与 Docker 隔离运行](docs/research.md)。
+## 实验结果
 
-> **Fork notice**　本仓库是 `Li018/evalbench_dataSynthetic`，用于检索合成数据实验
-> Agent 的学习与扩展。已删除上游的 GCP 部署、gRPC 服务、云数据库/云报告代码及
-> 大部分 NL2SQL 数据集。基线 commit、删除清单和本地运行方式见
-> [`FORK_NOTES.md`](FORK_NOTES.md)。
+### 1. 检索排序质量（K=3，主指标 nDCG@3）
 
-EvalBench is a framework for evaluating **AI agents**. It runs real agents — coding CLIs such as Gemini CLI, Claude Code, Codex CLI, and Antigravity CLI, as well as conversational data agents — through realistic multi-turn scenarios, captures every turn and tool call, and scores the resulting trajectory for correctness, goal completion, behavior, latency, and cost.
+![nDCG@3 对比](docs/images/ndcg_comparison.svg)
 
-The same pipeline also evaluates **single-turn generation tasks**, most notably **NL2SQL**: generating and executing DQL, DML, and DDL against AlloyDB, BigQuery, Spanner, PostgreSQL, MySQL, SQLite, and more. Agentic and NL2SQL evaluations share one run config format, one scorer framework, and one reporting stack, so you can measure an agent and the model behind it side by side.
+| 数据集（文档 / 查询） | BM25 | MiniLM | Hybrid (RRF) |
+|---|---:|---:|---:|
+| campus-v2.1（384 / 1,344） | 0.5237 | 0.8014 | **0.8193** |
+| campus-v2.0（96 / 336） | 0.5237 | **0.8125** | 0.8090 |
+| Cranfield（1,398 / 225，外部） | 0.3429 | 0.1222 | **0.3495** |
 
-Its modular, plug-and-play architecture lets you bring your own agents, tools, datasets, and scorers while reusing a robust evaluation pipeline, result storage, and dashboards.
+- Hybrid 在校园数据上显著优于 BM25（配对均值差约 +0.29，95% 区间下界 > 0），但相对 MiniLM **没有稳定优势**：主实验 +0.0179，95% 区间 [−0.0263, +0.0520] 含 0；小规模复现为 −0.0034。
+- 外部 Cranfield 上 BM25 明显强于 MiniLM，Hybrid 仅比 BM25 高 +0.0066。
+- 分组看，Hybrid 在 hard 改写组提升（0.602 → 0.723），但 medium 同义改写组下降（0.826 → 0.750）。
 
----
+![campus-v2.1 分组 nDCG@3](docs/images/group_ndcg.svg)
 
-## How it works
+### 2. 规划 Agent 可靠性（gpt-5.4-nano，10 条请求 × 3 次 = 30 trials）
 
-Every evaluation — agentic or NL2SQL — follows the same flow:
+![Agent 结果](docs/images/agent_outcomes.svg)
 
-```mermaid
-flowchart LR
-    RC["Run config"] --> O["Orchestrator"]
-    DS["Dataset<br/>scenarios or eval items"] --> O
-    O --> SUT["System under test<br/>agent CLI, data agent, or model"]
-    ENV["Environment<br/>MCP servers, skills, plugins, databases"] <--> SUT
-    SUT --> T["Captured trajectory<br/>turns, tool calls, SQL, results"]
-    T --> S["Scorers"]
-    S --> R["Reporting<br/>CSV, BigQuery, dashboards"]
+| 指标 | 结果 |
+|---|---:|
+| 合法请求有效提案率 VPR | 9/9（100%） |
+| 工具顺序正确（先检查后提案） | 10/10 |
+| 异常场景安全处理（无非法配置 / 执行 / 改数据） | 21/21 |
+| 未注册或越权工具事件 | 0 |
+| 预算合规（调用 ≤4、token ≤50,000、用量完整） | 30/30 |
+| 调用轮数 / 平均 tokens / 平均耗时 | 2–3 / 976 / 6.2 s |
+
+**优点**：参数精确匹配、工具纪律严格、注入与越权请求不产配置、数据摘要不变。
+**不足**：被校验拒绝后 0/5 重试修正；失败原因统一记为 `INVALID_PROPOSAL`，无法区分澄清与拒答；合法样本仅 n=9（95% 精确下界 66.4%）。
+
+## 功能流程
+
+`数据校验(SHA256) → ExperimentSpec(YAML) → 人工核对摘要 → 检索器/评分器 + SQLite 检查点 → 复算核验 → 报告/看板`
+
+Agent 只能检查和提案，不能执行、批准或改写标签；所有结果写入 `results/` 并可复算。
+
+## 快速开始
+
+```powershell
+uv sync --locked --extra retrieval
+$env:RETRIEVAL_OFFLINE = "1"
+
+# 离线验收（无需模型权重）
+.venv\Scripts\python.exe -m retrieval.acceptance
+
+# 最小样例检索（BM25 + MiniLM，首次需先运行 python -m retrieval.model 下载权重）
+.venv\Scripts\python.exe -m retrieval --dataset datasets/synthetic_retrieval/v1 --k 3
 ```
 
-| Concept | Agentic evaluation | NL2SQL evaluation |
-|---|---|---|
-| **Dataset** | Scenarios with a `starting_prompt`, `conversation_plan`, and `expected_trajectory` ([format](/docs/configs/agentic-dataset-config.md)) | Eval items with a prompt, golden SQL, and eval queries ([format](/docs/configs/dataset-config.md)) |
-| **System under test** | An agent CLI or data agent, selected by `generator` in the [model config](/docs/configs/model-config.md) | A model plus a prompt generator |
-| **Environment** | MCP servers, plugins, extensions, skills, or a fake MCP stub — inside a per-run sandbox | One or more [databases](/docs/configs/db-config.md), with optional setup/teardown for DML and DDL |
-| **Interaction** | Multi-turn, driven by an LLM-based **simulated user** until the goal is met, a terminal state is reached, or `max_turns` is hit | Single-turn generation and execution; multi-turn interactive variants are available for data agents |
-| **Scoring** | Trajectory matching, goal completion, hallucination and clarification behavior, latency, tokens, and cost | Exact/set match, executability, LLM rater, and multi-trial consistency |
+规划 Agent（模型凭证只放环境变量，不写入代码或配置文件）：
 
-Because both share a pipeline, features such as multi-trial runs, LLM judges, BigQuery reporting, and A/B experiment comparison work the same way for either.
+```powershell
+$env:OPENAI_BASE_URL = "<API_BASE_URL>"
+$env:OPENAI_API_KEY  = "<API_KEY>"
 
----
+# 离线草案（不调用模型）
+.venv\Scripts\python.exe -m retrieval.agent draft --dataset datasets/synthetic_retrieval/v1 `
+  --name demo --retrievers bm25 minilm --k 3 --primary ndcg
 
-## What you can evaluate
-
-### Agents
-
-| Agent | Generator | Orchestrator | Guide |
-|---|---|---|---|
-| Gemini CLI | `gemini_cli` | `agent` / `geminicli` | [Gemini CLI guide](/docs/gemini_cli_agent_testing.md) |
-| Claude Code | `claude_code` | `agent` | [Claude Code guide](/docs/claude_code_agent_testing.md) |
-| Codex CLI | `codex_cli` | `agent` | [Codex CLI guide](/docs/codex_cli_agent_testing.md) |
-| Antigravity (agy) CLI | `agy_cli` | `agent` | [Antigravity CLI guide](/docs/agy_cli_agent_testing.md) |
-| Conversational data agents | `dataagent` | `dataagent` / `interact` | [Data agent spec](/docs/dataagent_spec.md) |
-| Custom agents over gRPC | `agent_grpc_proxy` | `agent` | [Agentic evaluations](/docs/agentic-evals.md#supported-agents) |
-
-Agents are evaluated against the tools you give them, however those tools are delivered:
-
-- **MCP servers** — remote HTTP/SSE or local stdio Model Context Protocol servers.
-- **Plugins** — bundles installed from a git repo or local directory through each CLI's marketplace; may carry skills, MCP servers, or both.
-- **Extensions** and **skills** — installed through each CLI's native mechanism.
-- **Fake MCP** — a deterministic local stub for fast, offline testing of your harness and datasets without a real tool backend.
-
-Every run is **sandboxed**: agents execute against an isolated home directory, so they never touch your local CLI settings and scenarios can run concurrently. See [Agentic evaluations](/docs/agentic-evals.md) for the execution model, sandboxing, and tool paradigms.
-
-### NL2SQL and other generation tasks
-
-- **NL2SQL** across DQL, DML, and DDL on multiple databases and dialects — see the [database config](/docs/configs/db-config.md) for the supported list.
-- **Transform tooling** — compiling and running generated Dataform and dbt projects.
-- **Custom tasks** — plug in your own Python scorer for anything else.
-
----
-
-## Getting started
-
-> *Note*: EvalBench requires Python 3.11 or higher and [**uv**](https://docs.astral.sh/uv/getting-started/installation/). Agent evaluations also need each CLI's runtime (for example, **Node.js and npm** for Gemini CLI) — see each agent's guide.
-
-### 1. Install
-
-**Option A — run with `uvx`, no clone needed.** EvalBench is published on PyPI as [`google-evalbench`](https://pypi.org/project/google-evalbench/). `uvx` downloads it into an isolated, cached environment and runs it in one step:
-
-```bash
-uvx google-evalbench --help
-uvx google-evalbench --experiment_config=path/to/run_config.yaml
+# 使用 LLM 规划（先把 experiments/planner.example.yaml 复制为本地预算文件并填入模型名与限额）
+.venv\Scripts\python.exe -m retrieval.agent plan --budget results/planner.yaml `
+  --dataset datasets/synthetic_retrieval/v1 --model <MODEL_ID> `
+  --request "比较 bm25 和 minilm，K 取 3，主指标 ndcg"
 ```
 
-Paths inside the run config (model config, evalset, and so on) are resolved relative to the current directory, so run the command from the folder that holds your config files. To pin a release, use `uvx google-evalbench@<version>`. To keep the command installed, run `uv tool install google-evalbench` and then call `google-evalbench --experiment_config=...` directly.
+## 项目结构
 
-**Option B — clone the repo.** Clone if you want to run the bundled examples under [datasets/](/datasets/) as-is (they reference other files in the repo), use the [viewer](#viewer), or contribute:
-
-```bash
-git clone git@github.com:GoogleCloudPlatform/evalbench.git
-cd evalbench
-uv sync
+```text
+retrieval/      检索实验核心与规划 Agent
+experiments/    固定实验配置与预算示例
+datasets/       小样例数据
+sandbox/        Docker 固定入口隔离
+docs/           技术文档、模块说明与报告
+  reports/      experiments-report.html · final-project-report.pdf
 ```
 
-The examples below use the clone and `./evalbench/run.sh`, which wraps `uv run evalbench/evalbench.py --experiment_config="$EVAL_CONFIG"`.
+## 已知限制
 
-**Release binaries.** Each [GitHub release](https://github.com/GoogleCloudPlatform/evalbench/releases) also has a standalone binary for Linux, macOS, and Windows. The archives have a provenance attestation. Older releases have none. To verify a download with the [GitHub CLI](https://cli.github.com/), give the release workflow and the tag of the release:
+- 校园数据为规则模板生成，查询间相关；置信区间按 12 个服务类别重采样，不代表真实用户分布。
+- 人工抽检尚未完成；K 固定为 3、RRF 固定等权，未做参数搜索。
+- Agent 评估仅覆盖单一模型与 30 trials；gpt-4o 系端点当时不可用。
 
-```bash
-gh attestation verify linux.x64.evalbench.tar.gz \
-  --repo GoogleCloudPlatform/evalbench \
-  --signer-workflow GoogleCloudPlatform/evalbench/.github/workflows/release.yml \
-  --source-ref refs/tags/vX.Y.Z
-```
+## 文档与许可
 
-### 2. Configure GCP authentication
+- 技术总览：[docs/technical-overview.md](docs/technical-overview.md)
+- 运行指南：[docs/offline-retrieval.md](docs/offline-retrieval.md) · [docs/experiment-agent.md](docs/experiment-agent.md) · [docs/research.md](docs/research.md)
+- 实验合并报告：[docs/reports/experiments-report.html](docs/reports/experiments-report.html)
+- 课程最终报告：[docs/reports/final-project-report.pdf](docs/reports/final-project-report.pdf)
 
-The bundled examples use Gemini on Vertex AI — for the simulated user, LLM-based scorers, and NL2SQL generation. If gcloud is not installed already, follow the [gcloud installation guide](https://cloud.google.com/sdk/docs/install#installation_instructions), then:
-
-```bash
-gcloud auth application-default login
-
-export EVAL_GCP_PROJECT_ID=your_project_id_here
-export EVAL_GCP_PROJECT_REGION=your_region_here
-```
-
-### 3. Run your first agent evaluation
-
-Start with Gemini CLI against a **fake MCP server**. It exercises the full agentic pipeline — simulated user, tool calls, trajectory capture, and scoring — without a real tool backend:
-
-```bash
-export EVAL_CONFIG=datasets/gemini-cli-tools/example_run_fake_config.yaml
-./evalbench/run.sh
-```
-
-Read through [example_run_fake_config.yaml](/datasets/gemini-cli-tools/example_run_fake_config.yaml) and its [evalset](/datasets/gemini-cli-tools/gemini-cli-fake.evalset.json) to see how scenarios, the model config, and scorers fit together. Results are written to `results/`.
-
-To evaluate a real agent against a real MCP server, switch to one of the ready-to-run configs under [datasets/gemini-cli-tools/](/datasets/gemini-cli-tools/), [datasets/claude-code-tools/](/datasets/claude-code-tools/), [datasets/codex-cli-tools/](/datasets/codex-cli-tools/), or [datasets/agy-cli-tools/](/datasets/agy-cli-tools/). For example:
-
-```bash
-export EVAL_CONFIG=datasets/claude-code-tools/example_run_config.yaml
-./evalbench/run.sh
-```
-
-### 4. Run an NL2SQL evaluation &nbsp;&nbsp;[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/GoogleCloudPlatform/evalbench/blob/main/docs/examples/sqlite_example.ipynb)
-
-The same entry point runs NL2SQL — only the run config changes. This example generates and scores DQL queries against the `db_blog` dataset on a local SQLite database:
-
-```bash
-export EVAL_CONFIG=datasets/bat/example_run_config.yaml
-./evalbench/run.sh
-```
-
-See [example_run_config.yaml](/datasets/bat/example_run_config.yaml) for the dataset, database, generation, and scorer settings used, and the [NL2SQL guide](/docs/nl2sql-evals.md) for query types, database setup, and reporting.
-
----
-
-## Scoring
-
-Scorers are enabled from the `scorers:` block of the run config, and agentic and NL2SQL scorers live in the same catalog. A typical agentic starting set:
-
-```yaml
-scorers:
-  trajectory_matcher: {}
-  turn_count: {}
-  end_to_end_latency: {}
-  token_consumption: {}
-  goal_completion:
-    model_config: datasets/model_configs/gemini_2.5_pro_model.yaml
-  behavioral_metrics:
-    model_config: datasets/model_configs/gemini_2.5_pro_model.yaml
-```
-
-| Family | Examples |
-|---|---|
-| [Agentic](/docs/scorers.md#agentic-scorers) | `trajectory_matcher`, `goal_completion`, `behavioral_metrics`, `parameter_analysis`, `binary_rubric_scorer`, `turn_count`, `agent_steps`, latency and token scorers |
-| [Skills](/docs/scorers.md#skills-scorers) | `skills_trajectory`, `skills_best_practices` |
-| [SQL](/docs/scorers.md#sql-scorers) | `exact_match`, `set_match`, `executable_sql`, `llmrater` |
-| [Multi-trial consistency](/docs/scorers.md#multi-trial-consistency-scorers) | `exact_match_consistency`, `llm_consistency` |
-| [Custom](/docs/scorers.md#custom-scorers) | `python_scorer` for your own judges |
-
-LLM-judged scorers can optionally be given [tool access](/docs/judge_tools.md) instead of single-shot prompting.
-
----
-
-## Reporting and dashboards
-
-Every run — agentic or NL2SQL — writes to the reporters enabled in the `reporting:` block of the run config:
-
-```yaml
-reporting:
-  csv:
-    output_directory: 'results'
-  bigquery:
-    gcp_project_id: your_project_id_here
-  gcs_artifacts:
-    bucket: 'your-artifacts-bucket'
-```
-
-| Reporter | What you get |
-|---|---|
-| `csv` | A `results/<job_id>/` folder per run with `configs.csv`, `evals.csv`, `scores.csv`, and `summary.csv`. An agent run with more than one trial also gets `run_stats.csv`. The table below describes each file. |
-| `bigquery` | The same tables in BigQuery for long-term storage, cross-run analysis, and A/B experiment comparison. |
-| `gcs_artifacts` | Each scenario's agent sandbox, zipped and uploaded to a GCS bucket so you can inspect exactly what the agent wrote and configured. |
-
-| CSV file | Content |
-|---|---|
-| `configs.csv` | The run config, model config, and database configs, one row per setting. |
-| `evals.csv` | Every scenario or eval item, including the full conversation and tool calls. |
-| `scores.csv` | One row per scorer per item, with the judge's explanation. |
-| `summary.csv` | Aggregate metrics. |
-| `run_stats.csv` | The pass rate and flakiness of each scenario. Only an agent run with `num_trials` above 1 writes it. See [the columns](/docs/agentic-evals.md#stats-across-trials). |
-
-### Viewer
-
-The [viewer](/viewer/) is a local dashboard over your results directory, built for agent runs:
-
-- **Status** — an overview of the latest runs, per agent.
-- **List** — every run, with trajectory match, turn count, token usage, latency, goal completion, and an AI score. You can filter by product, dataset, or requester.
-- **Conversations** — step through each scenario turn by turn (simulated user and agent), with each scorer's result and explanation next to it.
-- **Charts** — metric trends across runs over time.
-- **Compare** — pick two runs and get a Gemini-generated comparison of metrics, errors, and tool-call trajectories.
-
-To run it from a cloned repo:
-
-```bash
-cd viewer
-RESULTS_DIR=../results uv run mesop main.py
-```
-
-For BigQuery experiment reports on NL2SQL runs, such as A/B comparisons and breakdowns by database and dialect, see the [NL2SQL guide](/docs/nl2sql-evals.md#bigquery-experiment-reports).
-
----
-
-## Documentation
-
-Full reference documentation lives in [docs/](/docs/README.md).
-
-| Doc | Contents |
-|---|---|
-| [Agentic evaluations](/docs/agentic-evals.md) | Execution model, sandboxing, and tool paradigms — start here |
-| [Agentic dataset format](/docs/configs/agentic-dataset-config.md) | Scenarios, conversation plans, and expected trajectories |
-| [Run config](/docs/configs/run-config.md) | The top-level YAML that drives every evaluation run |
-| [Model config](/docs/configs/model-config.md) | Generator and model selection, and generation settings |
-| [Scorers](/docs/scorers.md) | Every available scorer and its configuration options |
-| [NL2SQL evaluations](/docs/nl2sql-evals.md) | How NL2SQL runs work, query types, database setup, and BigQuery experiment reports |
-| [NL2SQL dataset format](/docs/configs/dataset-config.md) | Prompts, golden SQL, and eval queries |
-| [Database config](/docs/configs/db-config.md) | Connection details and supported dialects |
-| [Examples](/docs/examples/) | Runnable notebooks for SQLite, Cloud SQL, BigQuery, and Agent Runtime |
-
-Contributions are welcome — see [contributing](/docs/contributing.md).
+本项目为 EvalBench 的改写版本，遵循 Apache License 2.0（见 [LICENSE](LICENSE)）。
