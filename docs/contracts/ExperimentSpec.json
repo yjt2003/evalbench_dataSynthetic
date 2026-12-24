@@ -27,11 +27,14 @@
         "enum": [
           "bm25",
           "minilm",
-          "hybrid"
+          "hybrid",
+          "bm25_scoped",
+          "minilm_scoped",
+          "hybrid_scoped"
         ],
         "type": "string"
       },
-      "maxItems": 3,
+      "maxItems": 6,
       "minItems": 1,
       "title": "Retrievers",
       "type": "array"

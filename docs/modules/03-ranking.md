@@ -11,6 +11,33 @@
 | bm25 | rank-bm25 的 BM25Okapi 默认参数，casefold 后匹配单词 | 英文样例未做词干还原，中文连续文本没有专门切词 |
 | minilm | [固定模型与校验值](../../retrieval/model.py)，ONNX Runtime CPU，单序列截断至 256 tokens，均值池化后单位化，点积求余弦 | 需本地权重与分词器，长文尾部会截断 |
 | hybrid | 两路全库排名分别算 1 / (60 + rank) 后求和，并列分数使用平均名次 | 独立建两路索引，不能把分值解释成概率 |
+| bm25_scoped | BM25Plus，delta 为 0，优先满足校区、时段约束 | 仅适用于校园模板数据 |
+| minilm_scoped | 相同的 MiniLM 编码器和文本约束 | 没有重新训练编码器 |
+| hybrid_scoped | 两路分别做逐查询全库 min-max 归一化，词面权重 0.1，向量权重 0.9 | 同时改变了融合方式与排序约束，不能把全部增益归因于融合 |
+
+## 校园检索对照实验
+
+[排序实现](../../retrieval/retrievers.py) 只接收查询和文档正文，从文档中提取 campus 前的单词作为校区词表。查询唯一命中校区时使用该约束。morning 和 before noon 对应上午，afternoon 和 after noon 对应下午。没有时间或同时命中两个时段时不加时间约束。符合约束的文档在归一化分数上加 2，空候选时回退全库，常数分数归零。排序不读取生成器字段、相关性标签、查询 ID 或文档 ID。执行器照旧以文档 ID 打破并列。
+
+[开发集搜索](../../retrieval/tune.py) 拒绝 test 输入。v2.1 dev 有 96 篇文档和 336 条查询。按主指标 nDCG@3，向量权重 0、0.25、0.5、0.75、0.9、1 的得分依次为 0.6491、0.9735、0.9735、0.9735、0.9757、0.9768。两个端点是单路检索。混合方案只在其余四种权重中选择，固定 0.9 后在两套 test 上同时运行三个基线和三个新方法。重新搜索只打印建议，不修改配置。
+
+| 方法 | v2.0 test 原始 → 优化 | v2.1 test 原始 → 优化 | v2.1 配对差 95% 区间 | v2.1 前三名无正例的查询 |
+|---|---|---|---|---|
+| BM25 | 0.5237 → 0.6491 | 0.5237 → 0.6491 | [+0.0835, +0.1780] | 512 → 416 |
+| MiniLM | 0.8125 → 0.9726 | 0.8016 → 0.9748 | [+0.1605, +0.1853] | 110 → 10 |
+| Hybrid | 0.8090 → 0.9704 | 0.8193 → 0.9732 | [+0.1260, +0.1930] | 79 → 8 |
+
+本轮 v2.1 运行 ID 为 `f6db5e30-b634-4982-b4a5-dd6b1976e02a`，v2.0 为 `6d84d97d-7a49-4eba-b9c0-5256aeef1944`。v2.1 上优化版 MiniLM 的 nDCG@3 最高，优化版 Hybrid 的 Recall@3 最高（0.9940）。两个版本共享模板，设计时已知基线失败类型，不能视作盲测。时段和校区约束与合成标签的构造规则高度一致，不能外推为通用检索提升。Cranfield 继续使用原有方法。
+
+在完成[数据准备](02-data.md)及本地模型校验后执行下列命令。最后一行使用本次两个命令返回的运行 ID。
+
+```powershell
+$env:RETRIEVAL_OFFLINE = "1"
+python -m retrieval.tune results/campus-large/dev
+python -m retrieval --config experiments/scoped-large.yaml --timeout 1200
+python -m retrieval --config experiments/scoped-v2.yaml --timeout 600
+python -m retrieval.dashboard LARGE_RUN_ID V2_RUN_ID --output results/scoped-comparison.html
+```
 
 ## 评分口径
 

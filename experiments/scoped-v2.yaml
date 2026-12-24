@@ -1,0 +1,13 @@
+name: scoped-v2
+dataset: results/campus-v2/test
+version: 2.0.0
+sha256: a0938ef8045d325d9cf206be630f40929e7e409abcd52250113e415bd2218223
+retrievers:
+- bm25
+- minilm
+- hybrid
+- bm25_scoped
+- minilm_scoped
+- hybrid_scoped
+k: 3
+primary: ndcg
