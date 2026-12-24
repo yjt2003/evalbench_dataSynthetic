@@ -1,0 +1,9 @@
+{
+  "version": "2.1.0",
+  "generator": "campus",
+  "seed": 42,
+  "split": "test",
+  "documents": 384,
+  "queries": 1344,
+  "source": "English campus service templates and constraint-based labels"
+}

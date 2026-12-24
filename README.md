@@ -4,6 +4,8 @@
 
 [从自然语言提案到带引用的分析报告](docs/modules/11-study.md) · [校园检索对照实验](docs/modules/03-ranking.md) · [项目报告与 Nano33 验证结果](docs/reports/final-project-report.pdf)
 
+[实验数据与离线复核](docs/reports/experiment-data.md)
+
 ## 框架架构
 
 ![框架架构](docs/images/framework_architecture.svg)

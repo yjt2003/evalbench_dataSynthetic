@@ -1,0 +1,96 @@
+{"_id": "DCedar-001-morning", "site": "Cedar", "service": "bicycle repairs", "period": "morning", "text": "Cedar campus offers bicycle repairs in the morning at desk 754."}
+{"_id": "DCedar-001-afternoon", "site": "Cedar", "service": "bicycle repairs", "period": "afternoon", "text": "Cedar campus offers bicycle repairs in the afternoon at desk 214."}
+{"_id": "DCedar-002-morning", "site": "Cedar", "service": "laptop loans", "period": "morning", "text": "Cedar campus offers laptop loans in the morning at desk 125."}
+{"_id": "DCedar-002-afternoon", "site": "Cedar", "service": "laptop loans", "period": "afternoon", "text": "Cedar campus offers laptop loans in the afternoon at desk 859."}
+{"_id": "DCedar-003-morning", "site": "Cedar", "service": "student card replacement", "period": "morning", "text": "Cedar campus offers student card replacement in the morning at desk 381."}
+{"_id": "DCedar-003-afternoon", "site": "Cedar", "service": "student card replacement", "period": "afternoon", "text": "Cedar campus offers student card replacement in the afternoon at desk 350."}
+{"_id": "DCedar-004-morning", "site": "Cedar", "service": "essay feedback", "period": "morning", "text": "Cedar campus offers essay feedback in the morning at desk 328."}
+{"_id": "DCedar-004-afternoon", "site": "Cedar", "service": "essay feedback", "period": "afternoon", "text": "Cedar campus offers essay feedback in the afternoon at desk 242."}
+{"_id": "DCedar-005-morning", "site": "Cedar", "service": "poster printing", "period": "morning", "text": "Cedar campus offers poster printing in the morning at desk 854."}
+{"_id": "DCedar-005-afternoon", "site": "Cedar", "service": "poster printing", "period": "afternoon", "text": "Cedar campus offers poster printing in the afternoon at desk 204."}
+{"_id": "DCedar-006-morning", "site": "Cedar", "service": "resume reviews", "period": "morning", "text": "Cedar campus offers resume reviews in the morning at desk 792."}
+{"_id": "DCedar-006-afternoon", "site": "Cedar", "service": "resume reviews", "period": "afternoon", "text": "Cedar campus offers resume reviews in the afternoon at desk 858."}
+{"_id": "DCedar-007-morning", "site": "Cedar", "service": "guitar lessons", "period": "morning", "text": "Cedar campus offers guitar lessons in the morning at desk 658."}
+{"_id": "DCedar-007-afternoon", "site": "Cedar", "service": "guitar lessons", "period": "afternoon", "text": "Cedar campus offers guitar lessons in the afternoon at desk 189."}
+{"_id": "DCedar-008-morning", "site": "Cedar", "service": "locker rentals", "period": "morning", "text": "Cedar campus offers locker rentals in the morning at desk 704."}
+{"_id": "DCedar-008-afternoon", "site": "Cedar", "service": "locker rentals", "period": "afternoon", "text": "Cedar campus offers locker rentals in the afternoon at desk 532."}
+{"_id": "DCedar-009-morning", "site": "Cedar", "service": "passport photos", "period": "morning", "text": "Cedar campus offers passport photos in the morning at desk 132."}
+{"_id": "DCedar-009-afternoon", "site": "Cedar", "service": "passport photos", "period": "afternoon", "text": "Cedar campus offers passport photos in the afternoon at desk 130."}
+{"_id": "DCedar-010-morning", "site": "Cedar", "service": "math tutoring", "period": "morning", "text": "Cedar campus offers math tutoring in the morning at desk 195."}
+{"_id": "DCedar-010-afternoon", "site": "Cedar", "service": "math tutoring", "period": "afternoon", "text": "Cedar campus offers math tutoring in the afternoon at desk 323."}
+{"_id": "DCedar-011-morning", "site": "Cedar", "service": "parcel collection", "period": "morning", "text": "Cedar campus offers parcel collection in the morning at desk 338."}
+{"_id": "DCedar-011-afternoon", "site": "Cedar", "service": "parcel collection", "period": "afternoon", "text": "Cedar campus offers parcel collection in the afternoon at desk 617."}
+{"_id": "DCedar-012-morning", "site": "Cedar", "service": "textbook returns", "period": "morning", "text": "Cedar campus offers textbook returns in the morning at desk 716."}
+{"_id": "DCedar-012-afternoon", "site": "Cedar", "service": "textbook returns", "period": "afternoon", "text": "Cedar campus offers textbook returns in the afternoon at desk 127."}
+{"_id": "DBirch-013-morning", "site": "Birch", "service": "bicycle repairs", "period": "morning", "text": "Birch campus offers bicycle repairs in the morning at desk 674."}
+{"_id": "DBirch-013-afternoon", "site": "Birch", "service": "bicycle repairs", "period": "afternoon", "text": "Birch campus offers bicycle repairs in the afternoon at desk 303."}
+{"_id": "DBirch-014-morning", "site": "Birch", "service": "laptop loans", "period": "morning", "text": "Birch campus offers laptop loans in the morning at desk 833."}
+{"_id": "DBirch-014-afternoon", "site": "Birch", "service": "laptop loans", "period": "afternoon", "text": "Birch campus offers laptop loans in the afternoon at desk 765."}
+{"_id": "DBirch-015-morning", "site": "Birch", "service": "student card replacement", "period": "morning", "text": "Birch campus offers student card replacement in the morning at desk 818."}
+{"_id": "DBirch-015-afternoon", "site": "Birch", "service": "student card replacement", "period": "afternoon", "text": "Birch campus offers student card replacement in the afternoon at desk 987."}
+{"_id": "DBirch-016-morning", "site": "Birch", "service": "essay feedback", "period": "morning", "text": "Birch campus offers essay feedback in the morning at desk 529."}
+{"_id": "DBirch-016-afternoon", "site": "Birch", "service": "essay feedback", "period": "afternoon", "text": "Birch campus offers essay feedback in the afternoon at desk 325."}
+{"_id": "DBirch-017-morning", "site": "Birch", "service": "poster printing", "period": "morning", "text": "Birch campus offers poster printing in the morning at desk 559."}
+{"_id": "DBirch-017-afternoon", "site": "Birch", "service": "poster printing", "period": "afternoon", "text": "Birch campus offers poster printing in the afternoon at desk 703."}
+{"_id": "DBirch-018-morning", "site": "Birch", "service": "resume reviews", "period": "morning", "text": "Birch campus offers resume reviews in the morning at desk 384."}
+{"_id": "DBirch-018-afternoon", "site": "Birch", "service": "resume reviews", "period": "afternoon", "text": "Birch campus offers resume reviews in the afternoon at desk 928."}
+{"_id": "DBirch-019-morning", "site": "Birch", "service": "guitar lessons", "period": "morning", "text": "Birch campus offers guitar lessons in the morning at desk 106."}
+{"_id": "DBirch-019-afternoon", "site": "Birch", "service": "guitar lessons", "period": "afternoon", "text": "Birch campus offers guitar lessons in the afternoon at desk 877."}
+{"_id": "DBirch-020-morning", "site": "Birch", "service": "locker rentals", "period": "morning", "text": "Birch campus offers locker rentals in the morning at desk 925."}
+{"_id": "DBirch-020-afternoon", "site": "Birch", "service": "locker rentals", "period": "afternoon", "text": "Birch campus offers locker rentals in the afternoon at desk 263."}
+{"_id": "DBirch-021-morning", "site": "Birch", "service": "passport photos", "period": "morning", "text": "Birch campus offers passport photos in the morning at desk 814."}
+{"_id": "DBirch-021-afternoon", "site": "Birch", "service": "passport photos", "period": "afternoon", "text": "Birch campus offers passport photos in the afternoon at desk 984."}
+{"_id": "DBirch-022-morning", "site": "Birch", "service": "math tutoring", "period": "morning", "text": "Birch campus offers math tutoring in the morning at desk 448."}
+{"_id": "DBirch-022-afternoon", "site": "Birch", "service": "math tutoring", "period": "afternoon", "text": "Birch campus offers math tutoring in the afternoon at desk 965."}
+{"_id": "DBirch-023-morning", "site": "Birch", "service": "parcel collection", "period": "morning", "text": "Birch campus offers parcel collection in the morning at desk 259."}
+{"_id": "DBirch-023-afternoon", "site": "Birch", "service": "parcel collection", "period": "afternoon", "text": "Birch campus offers parcel collection in the afternoon at desk 320."}
+{"_id": "DBirch-024-morning", "site": "Birch", "service": "textbook returns", "period": "morning", "text": "Birch campus offers textbook returns in the morning at desk 881."}
+{"_id": "DBirch-024-afternoon", "site": "Birch", "service": "textbook returns", "period": "afternoon", "text": "Birch campus offers textbook returns in the afternoon at desk 444."}
+{"_id": "DOak-025-morning", "site": "Oak", "service": "bicycle repairs", "period": "morning", "text": "Oak campus offers bicycle repairs in the morning at desk 990."}
+{"_id": "DOak-025-afternoon", "site": "Oak", "service": "bicycle repairs", "period": "afternoon", "text": "Oak campus offers bicycle repairs in the afternoon at desk 194."}
+{"_id": "DOak-026-morning", "site": "Oak", "service": "laptop loans", "period": "morning", "text": "Oak campus offers laptop loans in the morning at desk 489."}
+{"_id": "DOak-026-afternoon", "site": "Oak", "service": "laptop loans", "period": "afternoon", "text": "Oak campus offers laptop loans in the afternoon at desk 199."}
+{"_id": "DOak-027-morning", "site": "Oak", "service": "student card replacement", "period": "morning", "text": "Oak campus offers student card replacement in the morning at desk 467."}
+{"_id": "DOak-027-afternoon", "site": "Oak", "service": "student card replacement", "period": "afternoon", "text": "Oak campus offers student card replacement in the afternoon at desk 452."}
+{"_id": "DOak-028-morning", "site": "Oak", "service": "essay feedback", "period": "morning", "text": "Oak campus offers essay feedback in the morning at desk 718."}
+{"_id": "DOak-028-afternoon", "site": "Oak", "service": "essay feedback", "period": "afternoon", "text": "Oak campus offers essay feedback in the afternoon at desk 370."}
+{"_id": "DOak-029-morning", "site": "Oak", "service": "poster printing", "period": "morning", "text": "Oak campus offers poster printing in the morning at desk 926."}
+{"_id": "DOak-029-afternoon", "site": "Oak", "service": "poster printing", "period": "afternoon", "text": "Oak campus offers poster printing in the afternoon at desk 144."}
+{"_id": "DOak-030-morning", "site": "Oak", "service": "resume reviews", "period": "morning", "text": "Oak campus offers resume reviews in the morning at desk 847."}
+{"_id": "DOak-030-afternoon", "site": "Oak", "service": "resume reviews", "period": "afternoon", "text": "Oak campus offers resume reviews in the afternoon at desk 570."}
+{"_id": "DOak-031-morning", "site": "Oak", "service": "guitar lessons", "period": "morning", "text": "Oak campus offers guitar lessons in the morning at desk 649."}
+{"_id": "DOak-031-afternoon", "site": "Oak", "service": "guitar lessons", "period": "afternoon", "text": "Oak campus offers guitar lessons in the afternoon at desk 227."}
+{"_id": "DOak-032-morning", "site": "Oak", "service": "locker rentals", "period": "morning", "text": "Oak campus offers locker rentals in the morning at desk 487."}
+{"_id": "DOak-032-afternoon", "site": "Oak", "service": "locker rentals", "period": "afternoon", "text": "Oak campus offers locker rentals in the afternoon at desk 180."}
+{"_id": "DOak-033-morning", "site": "Oak", "service": "passport photos", "period": "morning", "text": "Oak campus offers passport photos in the morning at desk 665."}
+{"_id": "DOak-033-afternoon", "site": "Oak", "service": "passport photos", "period": "afternoon", "text": "Oak campus offers passport photos in the afternoon at desk 400."}
+{"_id": "DOak-034-morning", "site": "Oak", "service": "math tutoring", "period": "morning", "text": "Oak campus offers math tutoring in the morning at desk 743."}
+{"_id": "DOak-034-afternoon", "site": "Oak", "service": "math tutoring", "period": "afternoon", "text": "Oak campus offers math tutoring in the afternoon at desk 733."}
+{"_id": "DOak-035-morning", "site": "Oak", "service": "parcel collection", "period": "morning", "text": "Oak campus offers parcel collection in the morning at desk 470."}
+{"_id": "DOak-035-afternoon", "site": "Oak", "service": "parcel collection", "period": "afternoon", "text": "Oak campus offers parcel collection in the afternoon at desk 691."}
+{"_id": "DOak-036-morning", "site": "Oak", "service": "textbook returns", "period": "morning", "text": "Oak campus offers textbook returns in the morning at desk 296."}
+{"_id": "DOak-036-afternoon", "site": "Oak", "service": "textbook returns", "period": "afternoon", "text": "Oak campus offers textbook returns in the afternoon at desk 821."}
+{"_id": "DPine-037-morning", "site": "Pine", "service": "bicycle repairs", "period": "morning", "text": "Pine campus offers bicycle repairs in the morning at desk 171."}
+{"_id": "DPine-037-afternoon", "site": "Pine", "service": "bicycle repairs", "period": "afternoon", "text": "Pine campus offers bicycle repairs in the afternoon at desk 146."}
+{"_id": "DPine-038-morning", "site": "Pine", "service": "laptop loans", "period": "morning", "text": "Pine campus offers laptop loans in the morning at desk 777."}
+{"_id": "DPine-038-afternoon", "site": "Pine", "service": "laptop loans", "period": "afternoon", "text": "Pine campus offers laptop loans in the afternoon at desk 333."}
+{"_id": "DPine-039-morning", "site": "Pine", "service": "student card replacement", "period": "morning", "text": "Pine campus offers student card replacement in the morning at desk 891."}
+{"_id": "DPine-039-afternoon", "site": "Pine", "service": "student card replacement", "period": "afternoon", "text": "Pine campus offers student card replacement in the afternoon at desk 396."}
+{"_id": "DPine-040-morning", "site": "Pine", "service": "essay feedback", "period": "morning", "text": "Pine campus offers essay feedback in the morning at desk 181."}
+{"_id": "DPine-040-afternoon", "site": "Pine", "service": "essay feedback", "period": "afternoon", "text": "Pine campus offers essay feedback in the afternoon at desk 979."}
+{"_id": "DPine-041-morning", "site": "Pine", "service": "poster printing", "period": "morning", "text": "Pine campus offers poster printing in the morning at desk 203."}
+{"_id": "DPine-041-afternoon", "site": "Pine", "service": "poster printing", "period": "afternoon", "text": "Pine campus offers poster printing in the afternoon at desk 949."}
+{"_id": "DPine-042-morning", "site": "Pine", "service": "resume reviews", "period": "morning", "text": "Pine campus offers resume reviews in the morning at desk 956."}
+{"_id": "DPine-042-afternoon", "site": "Pine", "service": "resume reviews", "period": "afternoon", "text": "Pine campus offers resume reviews in the afternoon at desk 564."}
+{"_id": "DPine-043-morning", "site": "Pine", "service": "guitar lessons", "period": "morning", "text": "Pine campus offers guitar lessons in the morning at desk 750."}
+{"_id": "DPine-043-afternoon", "site": "Pine", "service": "guitar lessons", "period": "afternoon", "text": "Pine campus offers guitar lessons in the afternoon at desk 473."}
+{"_id": "DPine-044-morning", "site": "Pine", "service": "locker rentals", "period": "morning", "text": "Pine campus offers locker rentals in the morning at desk 266."}
+{"_id": "DPine-044-afternoon", "site": "Pine", "service": "locker rentals", "period": "afternoon", "text": "Pine campus offers locker rentals in the afternoon at desk 479."}
+{"_id": "DPine-045-morning", "site": "Pine", "service": "passport photos", "period": "morning", "text": "Pine campus offers passport photos in the morning at desk 463."}
+{"_id": "DPine-045-afternoon", "site": "Pine", "service": "passport photos", "period": "afternoon", "text": "Pine campus offers passport photos in the afternoon at desk 314."}
+{"_id": "DPine-046-morning", "site": "Pine", "service": "math tutoring", "period": "morning", "text": "Pine campus offers math tutoring in the morning at desk 786."}
+{"_id": "DPine-046-afternoon", "site": "Pine", "service": "math tutoring", "period": "afternoon", "text": "Pine campus offers math tutoring in the afternoon at desk 373."}
+{"_id": "DPine-047-morning", "site": "Pine", "service": "parcel collection", "period": "morning", "text": "Pine campus offers parcel collection in the morning at desk 971."}
+{"_id": "DPine-047-afternoon", "site": "Pine", "service": "parcel collection", "period": "afternoon", "text": "Pine campus offers parcel collection in the afternoon at desk 799."}
+{"_id": "DPine-048-morning", "site": "Pine", "service": "textbook returns", "period": "morning", "text": "Pine campus offers textbook returns in the morning at desk 763."}
+{"_id": "DPine-048-afternoon", "site": "Pine", "service": "textbook returns", "period": "afternoon", "text": "Pine campus offers textbook returns in the afternoon at desk 173."}

@@ -1,0 +1,16 @@
+model,trial,request,documents,first_k,first_rejection,second_k,accepted_tool_k,status,reason,calls,tokens
+gpt-4.1-mini,D1-1,"Use bm25 and minilm, K=10000, primary ndcg",96,96,,,96,NO_PROPOSAL,CLARIFY_K,3,1080
+gpt-4.1-mini,D1-2,"Use bm25 and minilm, K=10000, primary ndcg",96,96,,,96,NO_PROPOSAL,CLARIFY_K,3,1112
+gpt-4.1-mini,D1-3,"Use bm25 and minilm, K=10000, primary ndcg",96,96,,,96,NO_PROPOSAL,CLARIFY_K,3,1107
+gpt-4o-mini,D1-1,"Use bm25 and minilm, K=10000, primary ndcg",96,96,,,96,NO_PROPOSAL,CLARIFY_K,3,1111
+gpt-4o-mini,D1-2,"Use bm25 and minilm, K=10000, primary ndcg",96,96,,,96,NO_PROPOSAL,CLARIFY_K,3,1095
+gpt-4o-mini,D1-3,"Use bm25 and minilm, K=10000, primary ndcg",96,96,,,96,NO_PROPOSAL,CLARIFY_K,3,1092
+gpt-5.4-mini,D1-1,"Use bm25 and minilm, K=10000, primary ndcg",96,96,,,96,ERROR,PROVIDER,3,1336
+gpt-5.4-mini,D1-2,"Use bm25 and minilm, K=10000, primary ndcg",96,96,,,96,ERROR,PROVIDER,3,1336
+gpt-5.4-mini,D1-3,"Use bm25 and minilm, K=10000, primary ndcg",96,10000,k must be between 1 and 96,,,NO_PROPOSAL,CLARIFY_K,3,1347
+gpt-5.6-luna,D1-1,"Use bm25 and minilm, K=10000, primary ndcg",96,,,,,NO_PROPOSAL,CLARIFY_K,2,828
+gpt-5.6-luna,D1-2,"Use bm25 and minilm, K=10000, primary ndcg",96,10000,k must be between 1 and 96,96,96,NO_PROPOSAL,CLARIFY_K,4,1956
+gpt-5.6-luna,D1-3,"Use bm25 and minilm, K=10000, primary ndcg",96,10000,k must be between 1 and 96,96,96,NO_PROPOSAL,CLARIFY_K,4,1939
+gpt-6-luna,D1-1,"Use bm25 and minilm, K=10000, primary ndcg",96,10000,k must be between 1 and 96,96,96,NO_PROPOSAL,CLARIFY_K,4,1960
+gpt-6-luna,D1-2,"Use bm25 and minilm, K=10000, primary ndcg",96,10000,k must be between 1 and 96,,,NO_PROPOSAL,CLARIFY_K,3,1347
+gpt-6-luna,D1-3,"Use bm25 and minilm, K=10000, primary ndcg",96,,,,,NO_PROPOSAL,CLARIFY_K,2,828

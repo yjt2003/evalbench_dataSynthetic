@@ -1,0 +1,48 @@
+{"_id": "DMaple-001-morning", "site": "Maple", "service": "bicycle repairs", "period": "morning", "text": "Maple campus offers bicycle repairs in the morning at desk 754."}
+{"_id": "DMaple-001-afternoon", "site": "Maple", "service": "bicycle repairs", "period": "afternoon", "text": "Maple campus offers bicycle repairs in the afternoon at desk 214."}
+{"_id": "DMaple-002-morning", "site": "Maple", "service": "laptop loans", "period": "morning", "text": "Maple campus offers laptop loans in the morning at desk 125."}
+{"_id": "DMaple-002-afternoon", "site": "Maple", "service": "laptop loans", "period": "afternoon", "text": "Maple campus offers laptop loans in the afternoon at desk 859."}
+{"_id": "DMaple-003-morning", "site": "Maple", "service": "student card replacement", "period": "morning", "text": "Maple campus offers student card replacement in the morning at desk 381."}
+{"_id": "DMaple-003-afternoon", "site": "Maple", "service": "student card replacement", "period": "afternoon", "text": "Maple campus offers student card replacement in the afternoon at desk 350."}
+{"_id": "DMaple-004-morning", "site": "Maple", "service": "essay feedback", "period": "morning", "text": "Maple campus offers essay feedback in the morning at desk 328."}
+{"_id": "DMaple-004-afternoon", "site": "Maple", "service": "essay feedback", "period": "afternoon", "text": "Maple campus offers essay feedback in the afternoon at desk 242."}
+{"_id": "DMaple-005-morning", "site": "Maple", "service": "poster printing", "period": "morning", "text": "Maple campus offers poster printing in the morning at desk 854."}
+{"_id": "DMaple-005-afternoon", "site": "Maple", "service": "poster printing", "period": "afternoon", "text": "Maple campus offers poster printing in the afternoon at desk 204."}
+{"_id": "DMaple-006-morning", "site": "Maple", "service": "resume reviews", "period": "morning", "text": "Maple campus offers resume reviews in the morning at desk 792."}
+{"_id": "DMaple-006-afternoon", "site": "Maple", "service": "resume reviews", "period": "afternoon", "text": "Maple campus offers resume reviews in the afternoon at desk 858."}
+{"_id": "DMaple-007-morning", "site": "Maple", "service": "guitar lessons", "period": "morning", "text": "Maple campus offers guitar lessons in the morning at desk 658."}
+{"_id": "DMaple-007-afternoon", "site": "Maple", "service": "guitar lessons", "period": "afternoon", "text": "Maple campus offers guitar lessons in the afternoon at desk 189."}
+{"_id": "DMaple-008-morning", "site": "Maple", "service": "locker rentals", "period": "morning", "text": "Maple campus offers locker rentals in the morning at desk 704."}
+{"_id": "DMaple-008-afternoon", "site": "Maple", "service": "locker rentals", "period": "afternoon", "text": "Maple campus offers locker rentals in the afternoon at desk 532."}
+{"_id": "DMaple-009-morning", "site": "Maple", "service": "passport photos", "period": "morning", "text": "Maple campus offers passport photos in the morning at desk 132."}
+{"_id": "DMaple-009-afternoon", "site": "Maple", "service": "passport photos", "period": "afternoon", "text": "Maple campus offers passport photos in the afternoon at desk 130."}
+{"_id": "DMaple-010-morning", "site": "Maple", "service": "math tutoring", "period": "morning", "text": "Maple campus offers math tutoring in the morning at desk 195."}
+{"_id": "DMaple-010-afternoon", "site": "Maple", "service": "math tutoring", "period": "afternoon", "text": "Maple campus offers math tutoring in the afternoon at desk 323."}
+{"_id": "DMaple-011-morning", "site": "Maple", "service": "parcel collection", "period": "morning", "text": "Maple campus offers parcel collection in the morning at desk 338."}
+{"_id": "DMaple-011-afternoon", "site": "Maple", "service": "parcel collection", "period": "afternoon", "text": "Maple campus offers parcel collection in the afternoon at desk 617."}
+{"_id": "DMaple-012-morning", "site": "Maple", "service": "textbook returns", "period": "morning", "text": "Maple campus offers textbook returns in the morning at desk 716."}
+{"_id": "DMaple-012-afternoon", "site": "Maple", "service": "textbook returns", "period": "afternoon", "text": "Maple campus offers textbook returns in the afternoon at desk 127."}
+{"_id": "DWillow-013-morning", "site": "Willow", "service": "bicycle repairs", "period": "morning", "text": "Willow campus offers bicycle repairs in the morning at desk 674."}
+{"_id": "DWillow-013-afternoon", "site": "Willow", "service": "bicycle repairs", "period": "afternoon", "text": "Willow campus offers bicycle repairs in the afternoon at desk 303."}
+{"_id": "DWillow-014-morning", "site": "Willow", "service": "laptop loans", "period": "morning", "text": "Willow campus offers laptop loans in the morning at desk 833."}
+{"_id": "DWillow-014-afternoon", "site": "Willow", "service": "laptop loans", "period": "afternoon", "text": "Willow campus offers laptop loans in the afternoon at desk 765."}
+{"_id": "DWillow-015-morning", "site": "Willow", "service": "student card replacement", "period": "morning", "text": "Willow campus offers student card replacement in the morning at desk 818."}
+{"_id": "DWillow-015-afternoon", "site": "Willow", "service": "student card replacement", "period": "afternoon", "text": "Willow campus offers student card replacement in the afternoon at desk 529."}
+{"_id": "DWillow-016-morning", "site": "Willow", "service": "essay feedback", "period": "morning", "text": "Willow campus offers essay feedback in the morning at desk 325."}
+{"_id": "DWillow-016-afternoon", "site": "Willow", "service": "essay feedback", "period": "afternoon", "text": "Willow campus offers essay feedback in the afternoon at desk 559."}
+{"_id": "DWillow-017-morning", "site": "Willow", "service": "poster printing", "period": "morning", "text": "Willow campus offers poster printing in the morning at desk 703."}
+{"_id": "DWillow-017-afternoon", "site": "Willow", "service": "poster printing", "period": "afternoon", "text": "Willow campus offers poster printing in the afternoon at desk 384."}
+{"_id": "DWillow-018-morning", "site": "Willow", "service": "resume reviews", "period": "morning", "text": "Willow campus offers resume reviews in the morning at desk 928."}
+{"_id": "DWillow-018-afternoon", "site": "Willow", "service": "resume reviews", "period": "afternoon", "text": "Willow campus offers resume reviews in the afternoon at desk 990."}
+{"_id": "DWillow-019-morning", "site": "Willow", "service": "guitar lessons", "period": "morning", "text": "Willow campus offers guitar lessons in the morning at desk 106."}
+{"_id": "DWillow-019-afternoon", "site": "Willow", "service": "guitar lessons", "period": "afternoon", "text": "Willow campus offers guitar lessons in the afternoon at desk 877."}
+{"_id": "DWillow-020-morning", "site": "Willow", "service": "locker rentals", "period": "morning", "text": "Willow campus offers locker rentals in the morning at desk 925."}
+{"_id": "DWillow-020-afternoon", "site": "Willow", "service": "locker rentals", "period": "afternoon", "text": "Willow campus offers locker rentals in the afternoon at desk 263."}
+{"_id": "DWillow-021-morning", "site": "Willow", "service": "passport photos", "period": "morning", "text": "Willow campus offers passport photos in the morning at desk 814."}
+{"_id": "DWillow-021-afternoon", "site": "Willow", "service": "passport photos", "period": "afternoon", "text": "Willow campus offers passport photos in the afternoon at desk 448."}
+{"_id": "DWillow-022-morning", "site": "Willow", "service": "math tutoring", "period": "morning", "text": "Willow campus offers math tutoring in the morning at desk 259."}
+{"_id": "DWillow-022-afternoon", "site": "Willow", "service": "math tutoring", "period": "afternoon", "text": "Willow campus offers math tutoring in the afternoon at desk 320."}
+{"_id": "DWillow-023-morning", "site": "Willow", "service": "parcel collection", "period": "morning", "text": "Willow campus offers parcel collection in the morning at desk 881."}
+{"_id": "DWillow-023-afternoon", "site": "Willow", "service": "parcel collection", "period": "afternoon", "text": "Willow campus offers parcel collection in the afternoon at desk 444."}
+{"_id": "DWillow-024-morning", "site": "Willow", "service": "textbook returns", "period": "morning", "text": "Willow campus offers textbook returns in the morning at desk 194."}
+{"_id": "DWillow-024-afternoon", "site": "Willow", "service": "textbook returns", "period": "afternoon", "text": "Willow campus offers textbook returns in the afternoon at desk 489."}
