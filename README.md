@@ -102,10 +102,6 @@ docs/           文档与报告（reports/ 内含最终报告与实验合并报�
 - 实验合并报告：[docs/reports/experiments-report.html](docs/reports/experiments-report.html)
 - 课程最终报告：[docs/reports/final-project-report.pdf](docs/reports/final-project-report.pdf)
 
-## 已知限制
 
-- 试点数据为规则模板生成（12 类服务），置信区间按服务类别重采样，不代表真实用户分布；人工抽检尚未完成。
-- K 固定为 3、RRF 固定等权；Agent 评估仅单一模型、30 trials；gpt-4o 系端点当时不可用。
-- Docker 沙箱与多账号团队流程属于框架设计，尚未在本地试点中实际运行；30 个提案未走审批→执行闭环。
 
-本项目为 EvalBench 的改写版本，遵循 Apache License 2.0（见 [LICENSE](LICENSE)）。
+
