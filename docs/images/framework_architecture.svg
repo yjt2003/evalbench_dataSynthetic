@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-label="受约束 LLM Agent 实验框架">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#486581"/></marker></defs>
+<rect width="860" height="300" fill="#ffffff"/>
+<rect x="18" y="26" width="236" height="98" rx="7" fill="#eaf4ff" stroke="#1a4f8b" stroke-width="1.4"/>
+<text x="136.0" y="47" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#102a43">受约束 LLM Planner</text>
+<text x="136.0" y="64" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">工具仅 inspect_dataset / propose_experiment</text>
+<text x="136.0" y="79" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">拒绝: shell · 改标签 · 审批 · 执行</text>
+<text x="136.0" y="115" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.2" fill="#555">最多 4 轮 · 预算计量 · trace.json</text>
+<rect x="310" y="26" width="236" height="98" rx="7" fill="#eef8f5" stroke="#007a60" stroke-width="1.4"/>
+<text x="428.0" y="47" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#102a43">契约与校验</text>
+<text x="428.0" y="64" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">严格 schema · ExperimentSpec</text>
+<text x="428.0" y="79" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">数据版本 + SHA-256 · K ≤ 文档数</text>
+<text x="428.0" y="94" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">检索器唯一 · 字段不可越权</text>
+<text x="428.0" y="115" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.2" fill="#555">拒绝 → NO_PROPOSAL</text>
+<rect x="602" y="26" width="240" height="98" rx="7" fill="#fff6ec" stroke="#b45309" stroke-width="1.4"/>
+<text x="722.0" y="47" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#102a43">人工审批</text>
+<text x="722.0" y="64" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">核对 YAML 文本与摘要</text>
+<text x="722.0" y="79" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">approve --sha256 &lt;reviewed digest&gt;</text>
+<text x="722.0" y="94" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">同路径+摘要幂等 · 留审批记录</text>
+<text x="722.0" y="115" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.2" fill="#555">模型没有审批或执行入口</text>
+<rect x="602" y="180" width="240" height="98" rx="7" fill="#f5f8fc" stroke="#1a4f8b" stroke-width="1.4"/>
+<text x="722.0" y="201" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#102a43">确定性执行器</text>
+<text x="722.0" y="218" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">状态机 · 原子 manifest 落盘</text>
+<text x="722.0" y="233" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">SQLite 逐查询检查点 · 重试</text>
+<text x="722.0" y="248" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">超时/取消/续跑 · 可选 Docker 沙箱</text>
+<text x="722.0" y="269" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.2" fill="#555">确定性、可恢复、可核验</text>
+<rect x="310" y="180" width="236" height="98" rx="7" fill="#eef8f5" stroke="#007a60" stroke-width="1.4"/>
+<text x="428.0" y="201" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#102a43">评分与独立复算</text>
+<text x="428.0" y="218" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">BM25 · MiniLM · Hybrid (RRF)</text>
+<text x="428.0" y="233" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">从 rankings + qrels 重算指标</text>
+<text x="428.0" y="248" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">产物 SHA-256 · 配对 cluster bootstrap</text>
+<text x="428.0" y="269" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.2" fill="#555">verify 保证内部一致性</text>
+<rect x="18" y="180" width="236" height="98" rx="7" fill="#fff6ec" stroke="#b45309" stroke-width="1.4"/>
+<text x="136.0" y="201" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#102a43">证据与治理</text>
+<text x="136.0" y="218" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">report.md · evidence.json · 看板</text>
+<text x="136.0" y="233" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">离线 BM25+ 知识/证据检索</text>
+<text x="136.0" y="248" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" fill="#243b53">团队角色 · 失败分诊 · 审核卡 · 审计</text>
+<text x="136.0" y="269" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="9.2" fill="#555">所有产物本地复算可追</text>
+<line x1="254" y1="75" x2="306" y2="75" stroke="#486581" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="546" y1="75" x2="598" y2="75" stroke="#486581" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="722" y1="124" x2="722" y2="176" stroke="#486581" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="602" y1="229" x2="550" y2="229" stroke="#486581" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="310" y1="229" x2="258" y2="229" stroke="#486581" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="430" y="292" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial, sans-serif" font-size="10" fill="#555">生成式提案永不直接执行：类型校验、人工审批与确定性复算把「规划」与「行动」隔离开。</text>
+</svg>
