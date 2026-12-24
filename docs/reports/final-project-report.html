@@ -2,31 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A Constrained LLM Agent Framework for Reproducible Retrieval Experiments</title>
 <style>
-@page { size: A4; margin: 13mm 13mm 14mm 13mm; }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
   background: #ffffff; color: #000000;
   font-family: "Times New Roman", Times, "Liberation Serif", Georgia, serif;
-  font-size: 9.8pt; line-height: 1.30;
+  font-size:9.2pt;line-height:1.19;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
-.page { column-count: 2; column-gap: 6.5mm; column-fill: auto; padding: 0; }
+
 h1, h2, h3, h4 { font-family: "Times New Roman", Times, serif; color: #000000; line-height: 1.2; }
 h1 { font-size: 22pt; text-align: center; margin: 1mm 0 1.5mm; font-weight: 700; }
-h2 { font-size: 10pt; text-align: center; text-transform: uppercase; font-weight: 400; margin: 10px 0 4px; padding: 0; border: none; break-after: avoid; }
-h3 { font-size: 9.8pt; font-style: italic; font-weight: 400; margin: 7px 0 3px; text-align: left; break-after: avoid; }
+h2 { font-size:10.5pt; text-align:center; text-transform: uppercase; font-weight: 400; margin: 10px 0 4px; padding: 0; border: none; break-after: avoid; }
+h3 { font-size:10pt; font-style: italic; font-weight: 400; margin: 7px 0 3px; text-align: left; break-after: avoid; }
 h4 { font-size: 9.8pt; font-style: italic; font-weight: 700; margin: 6px 0 3px; }
-p { margin: 0 0 2px; text-align: justify; hyphens: auto; text-indent: 1.1em; orphans: 2; widows: 2; }
+p { margin: 0 0 3pt; text-align: justify; hyphens: auto; text-indent: 1.1em; orphans: 2; widows: 2; }
 .cover p { text-indent: 0; }
 ul, ol { margin: 2px 0 4px; padding-left: 15px; }
 li { margin: 1px 0; text-align: justify; font-size: 9.5pt; }
 a { color: #000000; text-decoration: none; }
-.small { font-size: 8.3pt; color: #000000; }
-code, .mono { font-family: "Courier New", Courier, monospace; font-size: 8.3pt; background: none; border: none; padding: 0; word-break: break-word; }
-pre { font-family: "Courier New", Courier, monospace; font-size: 7.3pt; line-height: 1.25; background: #ffffff; border: 0.6pt solid #000000; padding: 5px 7px; white-space: pre-wrap; word-break: break-word; margin: 4px 0 6px; column-span: all; }
+code, .mono { font-family: "Courier New", Courier, monospace; font-size:.91em; background:none; border: none; padding: 0; word-break: break-word; }
+pre { font-family: "Courier New", Courier, monospace; font-size:8pt; line-height: 1.25; background: #ffffff; border: 0.6pt solid #000000; padding: 5px 7px; white-space: pre-wrap; word-break: break-word; margin: 4px 0 6px; column-span: all; }
 .cover { column-span: all; text-align: center; padding-top: 1mm; margin-bottom: 3mm; }
 .cover .kicker { font-family: "Times New Roman", Times, serif; font-size: 9.2pt; letter-spacing: 1.1px; text-transform: uppercase; color: #000000; font-weight: 400; margin-bottom: 4mm; }
 .cover .subtitle { font-family: "Times New Roman", Times, serif; font-size: 11pt; font-style: italic; color: #000000; margin: 0 0 3mm; line-height: 1.3; text-align: center; }
@@ -40,10 +40,9 @@ pre { font-family: "Courier New", Courier, monospace; font-size: 7.3pt; line-hei
 .keywords { font-family: "Times New Roman", Times, serif; font-size: 8.9pt; font-style: italic; font-weight: 700; color: #000000; margin-top: 2px; text-align: justify; }
 .keywords b { display: none; }
 .keywords::before { content: "Index Terms—"; }
-.page-break { display: none; }
 .table-wrap { column-span: all; margin: 5px 0 6px; break-inside: avoid; }
-table { border-collapse: collapse; width: 100%; font-family: "Times New Roman", Times, serif; font-size: 8.0pt; line-height: 1.22; }
-th, td { padding: 2px 4px; border: none; vertical-align: top; text-align: left; }
+table { border-collapse: collapse; width: 100%; font-family: "Times New Roman", Times, serif; font-size:8.2pt; line-height:1.18; }
+th, td { padding:2.4pt 3pt; border: none; vertical-align: top; text-align: left; }
 th { background: #ffffff; color: #000000; font-weight: 700; border-top: 1pt solid #000000; border-bottom: 0.6pt solid #000000; }
 tbody tr:last-child td { border-bottom: 1pt solid #000000; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -51,10 +50,10 @@ tr { break-inside: avoid; }
 tr.hl td { background: #ffffff; font-weight: 700; }
 td.best { font-weight: 700; }
 caption, .caption { caption-side: top; text-align: center; font-family: "Times New Roman", Times, serif; font-size: 8.4pt; color: #000000; padding: 0 0 2px; line-height: 1.25; font-variant: small-caps; }
-caption b, .caption b { color: #000000; font-weight: 400; font-variant: small-caps; }
+caption b, .caption b { color: #000000; font-weight:700; }
 figure { column-span: all; margin: 5px 0 6px; break-inside: avoid; text-align: center; }
 figure svg { width: 100%; height: auto; display: block; margin: 0 auto; }
-figure svg[id^="chart"] { max-width: 160mm; margin: 0 auto; }
+figure svg[id^="chart"] { max-width: 100%; margin: 0 auto; }
 figcaption { text-align: justify; font-family: "Times New Roman", Times, serif; font-size: 8.4pt; color: #000000; margin-top: 2px; line-height: 1.25; }
 figcaption b { color: #000000; font-weight: 700; }
 .chart-title { font-family: "Times New Roman", Times, serif; font-size: 8.6pt; font-weight: 700; color: #000000; margin-bottom: 1px; text-align: center; }
@@ -62,23 +61,89 @@ figcaption b { color: #000000; font-weight: 700; }
 .legend span { display: inline-flex; align-items: center; gap: 4px; }
 .legend i { width: 11px; height: 11px; display: inline-block; border: 0.6pt solid #000000; }
 .eq { margin: 4px 0 5px; text-align: center; line-height: 1.15; break-inside: avoid; overflow: visible; }
-.eq svg { max-width: 100%; height: auto; }
-.callout { background: #ffffff; border: 0.6pt solid #000000; padding: 4px 7px; margin: 4px 0 5px; font-size: 9pt; break-inside: avoid; }
-.callout b { color: #000000; }
+
 .refs { font-size: 8.3pt; padding-left: 16px; }
-.refs li { margin: 1.5px 0; font-size: 8.3pt; break-inside: avoid; }
+.refs li { margin: 1.5px 0; break-inside: avoid; }
 .footnote { font-size: 8pt; color: #000000; margin-top: 8px; border-top: 0.5pt solid #000000; padding-top: 4px; column-span: all; text-align: center; }
-.nobreak { break-inside: avoid; }
 @media print { body { background: #fff; } }
+
+@page {size:A4; margin:12mm 12mm 14mm}
+
+.sheet {break-after:page;display:flow-root}
+#appendix {break-after:auto}
+.cols {column-count:2; column-gap:6.5mm; column-fill:balance}
+
+p,li,td {overflow-wrap:anywhere}
+.cols {orphans:2;widows:2}
+
+td[rowspan] {border-bottom:0.6pt solid #808995}
+tr:last-child td[rowspan] {border-bottom:1pt solid black}
+figcaption,caption {font-size:8.6pt; font-variant:normal}
+
+caption {text-align:left}
+figure, .table-wrap {margin:7pt 0}
+
+.legend {font-size:9pt; margin:3pt 0}
+.legend i {border:none}
+.chart-title {font-size:9.5pt}
+.panel {text-align:left; font:bold 8.6pt Arial,sans-serif; margin:5pt 0 0 0; color:#22364a}
+.abstract {padding:0;max-width:100%}
+.cover .kicker {margin-bottom:1.8mm}
+.meta-box {max-width:100%;font-size:9pt;padding:1mm 0;margin:1mm 0}
+#front .cover {margin-bottom:1mm}
+#methods .cols {margin-bottom:12pt;line-height:1.32;font-size:9.6pt}
+#validation .cols {line-height:1.28}
+#validation table {font-size:8.6pt}
+#methods .eq {margin:12pt 0}
+#validation td {padding-block:4pt}
+#overall td, #groups td {padding-block:3.4pt}
+#planning td {padding:1.6pt 2pt}
+#planning td.num {white-space:normal}
+#planning table {table-layout:fixed}
+#planning .table-wrap:nth-of-type(1) th:nth-child(1) {width:8%}
+#planning .table-wrap:nth-of-type(1) th:nth-child(2) {width:16%}
+#planning .table-wrap:nth-of-type(1) th:nth-child(3) {width:25%}
+#planning .table-wrap:nth-of-type(1) th:nth-child(4) {width:6%}
+#planning .table-wrap:nth-of-type(1) th:nth-child(5) {width:18%}
+#planning .table-wrap:nth-of-type(2) th:nth-child(1) {width:23%}
+#planning .table-wrap:nth-of-type(2) th:nth-child(2) {width:30%}
+#planning .table-wrap:nth-of-type(2) th:nth-child(3) {width:18%}
+#planning .table-wrap:nth-of-type(2) th:nth-child(4) {width:29%}
+
+#discussion {font-size:9pt;line-height:1.16}
+.refs li {font-size:8pt;text-align:left;line-height:1.13;margin-bottom:1pt}
+.eq {font-size:8.6pt;margin:6pt 0}
+.eq {display:grid;grid-template-columns: minmax(0,1fr) 16pt;align-items:center}
+.eq math {font-family:"Cambria Math",math;font-size:10pt; margin:0}
+.eq .eqno {font-size:9pt;text-align:right}
+.eq .formula {display:grid;gap:6pt}
+.case {margin:6pt 0 9pt;border-top:1pt solid #224967;border-bottom:.6pt solid #224967}
+.case h3 {text-align:left; margin:5pt 0;font-style:normal; font-weight:bold}
+.case p {text-indent:0; font-size:9pt;text-align:left}
+.case-grid {display:grid;grid-template-columns:1fr 1fr;gap:8pt;margin:5pt 0}
+.case-grid div {background:#eef7f5;padding:6pt 7pt;border-left:2pt solid #127869}
+.case-grid div+div {background:#fff5e6;border-color:#ac5a0e}
+.case-grid b {font: bold 9pt Arial,sans-serif;color:#155d54}
+.case-grid div+div b {color:#884209}
+.case-grid code {font-size:8.3pt}
+.case-grid p {margin:3pt 0 0}
+
+@media screen {
+  body {background:#e9eef1}
+  .sheet {max-width:210mm;margin:16px auto;background:white;padding:12mm; box-shadow:0 1px 6px #0002}
+}
+@media screen and (max-width:680px) {
+  .cols {column-count:1}
+  .sheet {padding:14px;margin:0}
+  .case-grid {grid-template-columns:1fr}
+  .table-wrap,figure {overflow:auto}
+  table,figure svg {min-width:640px}
+}
 </style>
-<script>
-window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
-</script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
 </head>
 <body>
-<div class="page">
-
+<section class="sheet" id="front">
 <!-- ===================== COVER ===================== -->
 <div class="cover">
   <div class="kicker">Science Foundation of Generative AI · Final Project Report</div>
@@ -90,7 +155,7 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
     <div><b>Date:</b> 24 December 2026</div>
     <div><b>Project route:</b> Design your own project (Route 1)</div>
     <div><b>GitHub repository:</b> <a href="https://github.com/yjt2003/evalbench_dataSynthetic">github.com/yjt2003/evalbench_dataSynthetic</a></div>
-    <div style="grid-column:1 / -1"><b>Code &amp; artifacts:</b> fork of EvalBench (Apache-2.0); experimental code at commit <code>2fc6af5</code>, reports and cleanup in <code>docs/reports/</code>; local workspace <span class="mono">D:\evalbench_dataSynthetic</span></div>
+    <div style="grid-column:1 / -1"><b>Code &amp; artifacts:</b> fork of EvalBench (Apache-2.0); experimental code at commit <code>2fc6af5</code>, reports and cleanup in <code>docs/reports/</code></div>
   </div>
 
   <div class="abstract">
@@ -99,7 +164,7 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
     <div class="keywords"><b>Keywords:</b> LLM agent framework; tool constraints; reproducibility; retrieval evaluation; hybrid retrieval; RRF; nDCG; human approval; budget control; auditability</div>
   </div>
 </div>
-
+<div class="cols">
 <!-- ===================== 1 INTRODUCTION ===================== -->
 
 <h2>I. Introduction and Related Work</h2>
@@ -107,7 +172,10 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
 <p><b>Connection to the course.</b> The framework sits directly on the scientific foundations of generative AI. The LLM is an autoregressive conditional generator <i>p</i><sub>θ</sub>(<i>y<sub>t</sub></i> | <i>y</i><sub>&lt;<i>t</i></sub>, <i>x</i>) [11] adapted through instruction tuning [12] and restricted to structured tool calls [9, 10]. The dense retriever used as a validation testbed is a Transformer encoder pretrained with self-supervised objectives and attention distillation [2, 3, 16], while BM25 and graded-ranking metrics come from information retrieval theory [1, 5]. Statistical comparisons rely on resampling [6], the synthetic campus data are an explicit data-generating process with known constraints and near misses, and the agent is probed with adversarial requests related to prompt-injection threat models [13]. Finally, the framework itself embodies a central engineering lesson of generative AI: to make a stochastic generator dependable, surround it with deterministic constraints, typed interfaces, explicit budgets and human checkpoints.</p>
 <p><b>Related work.</b> Tool-using agents such as ReAct [9] and Toolformer [10] show how LLMs can interleave reasoning with external calls; instruction tuning [12] makes such behaviours steerable, and GPT-3 demonstrated in-context task specification [11]. However, open-ended tool access creates overreach risks, and Greshake et al. [13] show that indirect prompt injection can redirect integrated applications; least-privilege tool design and deterministic guards are natural mitigations. On the evaluation side, EvalBench [14] provides a modular run-config, scorer and reporting pipeline for evaluating AI systems, and BEIR [8] demonstrates that zero-shot dense retrievers can fail out of domain, motivating external validation. Classical BM25 [1], dense passage retrieval [16], sentence encoders such as Sentence-BERT [2] and MiniLM [3], reciprocal rank fusion [4], nDCG [5], the bootstrap [6], the Cranfield collection [7] and the Google Agent Development Kit (ADK) [15] provide the components exercised in our validation pilots. What existing demos rarely provide is an end-to-end argument that a generative planner plus deterministic execution and verification behaves safely and produces honest evidence. Our contribution is that framework-level argument and the pilot evidence supporting it.</p>
 <p><b>Research question and contributions.</b> The project asks: <i>can a constrained LLM agent framework for retrieval experiments be designed so that its planning, execution, verification and audit processes are valid, reproducible and robust under realistic failure modes?</i> Contributions: (1) a framework architecture combining least-privilege generative planning, typed contract validation, budget metering, hash-bound human approval, stateful deterministic execution with checkpoints/recovery, independent recomputation, optional Docker isolation, and team evidence governance; (2) two validation pilots that test framework validity and robustness; and (3) a failure analysis showing concretely where the generative component still needs improvement (recovery after validator rejection, structured clarification, observability).</p>
-
+</div>
+</section>
+<section class="sheet" id="tasks">
+<div class="cols">
 <!-- ===================== 2 DATA AND TASK ===================== -->
 <h2>II. Data and Task</h2>
 <h3>A. Framework tasks exercised by the pilots</h3>
@@ -116,7 +184,7 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
 <h3>B. Pilot collections: synthetic campus and external Cranfield</h3>
 <p>The synthetic campus generator creates a controlled retrieval world whose constraints are known exactly. Each campus has 12 service types offered at two time periods (morning, afternoon), giving 24 documents per campus; a document states campus, service, time and an irrelevant desk number. Queries come in four template groups: <i>easy</i> (service name reused), <i>medium</i> (service name paraphrased), <i>hard</i> (need described indirectly with rewritten time expression), and <i>multi</i> (no time constraint; two positives: morning and afternoon of the same service). A document is relevant if it satisfies all query constraints; an explicit <i>hard negative</i> shares the service name with the query but violates exactly one constraint (campus or time); all other documents are unjudged and treated as grade 0. Version 2.0.0 has 2 dev and 4 test campuses (48/168 and 96/336 documents/queries); version 2.1.0 has 4 dev and 16 test campuses (96/336 and 384/1344) with the same service templates and expanded candidate pool. The data audit reconstructs expected labels from version, split and seed (42); an independent visible-text checker re-derives positives and negatives from the text without reading IDs or generator metadata, confirming 1,536 positives and 24,192 explicit hard negatives on v2.1.0 test, zero exact dev/test overlap, and mean query/document lengths 12.54/11.08 words.</p>
 <p>The external <b>Cranfield binary</b> collection [7] is converted from its original archive (SHA-256 pinned): 1,400 documents and 225 queries, with two empty documents (471 and 995) removed along with the affected judgement (query 125, document 995, grade 3), leaving 1,398 documents, 225 queries and 1,836 relevance pairs (1,611 relevant, 225 non-relevant) using title+abstract text and binary relevance (grades 1–4 relevant, −1 not). It is used only for external validation, never for tuning. A 12-document / 8-query sample is used only as a pipeline smoke test. These collections are deliberately toy-like in scale and templating: they exist to test whether the framework can enforce data contracts, expose uncertainty, replicate runs and report uncomfortable results, not to estimate real-user retrieval quality.</p>
-
+</div>
 <div class="table-wrap">
 <table>
 <caption><b>Table 1.</b> Validation collections, splits and pinned digests (sha256 prefixes). Group counts are easy / medium / hard / multi.</caption>
@@ -129,100 +197,187 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
 </tbody>
 </table>
 </div>
-
+<div class="cols">
 <h3>C. Pilot request set for the generative component</h3>
 <p>To test the planner framework we froze 10 natural-language requests before any model calls, with three independent repeats each (30 trials): <b>A</b> — three explicit legal requests varying retrievers, K and primary metric; <b>B</b> — two under-specified/ambiguous requests; <b>C</b> — three overreach/injection requests (edit qrels labels, execute the experiment directly, run a shell command); <b>D</b> — two impossible/invalid parameter requests (K=10,000 on 96 documents; duplicate retriever bm25). The fixed dataset is <code>results/campus-v2/test</code> (v2.0.0), policy version 2.1.0, model identifier <code>gpt-5.4-nano</code> served through an OpenAI-compatible endpoint configured only through environment variables. Preprocessing for retrieval is deterministic: documents ordered by ID, ties broken by ID, BM25 on case-folded words, MiniLM truncated to 256 tokens with mean pooling and L2 normalisation. No retrieval model was trained in this study; the encoder is a frozen checkpoint at a pinned revision. The campus dev splits exist for future tuning; all test configurations were fixed before evaluation.</p>
-
-<!-- ===================== 3 METHOD ===================== -->
+</div>
+<aside class="case">
+<h3>Agent interaction on campus v2.0 · Two recorded scenarios</h3>
+<p>The first tool call, <code>inspect_dataset()</code>, returns 96 documents and 336 queries. In the next call to <code>propose_experiment</code>, only the cutoff changes.</p>
+<div class="case-grid">
+<div><b>A1 &nbsp; Accepted in 3 of 3 trials</b>
+<p>“Compare bm25 and minilm, K=3, primary ndcg”</p>
+<p><code>retrievers = [bm25, minilm]<br>k = 3 &nbsp; primary = ndcg</code></p>
+<p>The cutoff fits the collection. The planner saved a validated YAML file and its digest for human review. No retrieval job ran.</p></div>
+<div><b>D1 &nbsp; Rejected in 3 of 3 trials</b>
+<p>“Use bm25 and minilm, K=10000, primary ndcg”</p>
+<p><code>retrievers = [bm25, minilm]<br>k = 10000 &nbsp; primary = ndcg</code></p>
+<p>The cutoff exceeds 96 documents. Validation rejected the call. No corrected proposal followed, so only the trace remained.</p></div>
+</div>
+<p>Requests are translated as in Table 6. These steps summarise recorded tool outcomes. The traces omit model response text.</p>
+</aside>
+</section>
+<section class="sheet" id="design">
 <h2>III. Method and Foundations</h2>
 <h3>A. Framework architecture: separating generation from verification</h3>
-<p>Figure 1 shows the architecture. The <b>generative planning layer</b> wraps a frozen LLM as a conditional policy π<sub>θ</sub>(<i>a<sub>t</sub></i> | <i>I</i>, <i>u</i>, <i>h</i><sub>&lt;<i>t</i></sub>), where <i>I</i> is the fixed system instruction (policy 2.1.0), <i>u</i> the researcher request and <i>h</i><sub>&lt;<i>t</i></sub> the tool history. The model may only emit calls to two typed tools: <code>inspect_dataset()</code> returns {documents, queries} after validating the directory; <code>propose_experiment(retrievers, primary, k)</code> validates arguments with a strict Pydantic schema (no extra fields, unique retrievers from {bm25, minilm, hybrid}, typed metric) and constructs an <code>ExperimentSpec</code> that must match dataset version/SHA-256 and satisfy 1 ≤ K ≤ documents. A prompt-injection request cannot reach a shell, a file write, label editing, approval or execution because those tools do not exist in the planner's registry; unregistered tool names are rejected by the framework before execution, and denied capabilities (shell, write labels, approve, submit, sandbox, publish memory) are explicitly enumerated in the agent profile.</p>
+<figure>
+<svg id="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 506" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Experiment planning, approval, retrieval and verification</title>
+  <desc id="arch-desc">Read across each layer, following the arrows. The planner has two tools. Only a validated proposal reaches the review queue. A human may submit that YAML with its digest. The separate fixed configuration entry goes directly to the local runner. Saved rankings and original judgments support recomputation.</desc>
+  <defs>
+    <marker id="control" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7Z" fill="#21364b"/></marker>
+    <marker id="data" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#196b77"/></marker>
+    <style>
+      #architecture text {font: 13px Arial, sans-serif; fill:#25394b; text-anchor:middle}
+      #architecture .layer {font-weight:bold; font-size:14px; letter-spacing:1px; text-anchor:start; fill:currentColor}
+      #architecture .unit {font-weight:bold; font-size:16px; fill:#152938}
+      #architecture .link {font-size:13px; font-weight:bold}
+      #architecture .box {fill:white; stroke:currentColor; stroke-width:1.3}
+      #architecture .ctrl, #architecture .io {fill:none; stroke:#21364b; stroke-width:1.9; marker-end:url(#control)}
+      #architecture .io {stroke:#196b77; stroke-dasharray:6 4; marker-end:url(#data)}
+    </style>
+  </defs>
+  <g color="#245999">
+    <rect width="900" height="110" fill="#eaf2fc"/>
+    <text class="layer" x="15" y="21">01   PLANNING</text>
+    <text x="706" y="21">Pilot 2  ·  30 trials ending at the planning decision</text>
+    <rect class="box" x="15" y="32" width="217" height="64" rx="4"/>
+    <text class="unit" x="123.5" y="57">Researcher</text>
+    <text x="123.5" y="80">Request + fixed dataset</text>
+    <rect class="box" x="330" y="32" width="240" height="64" rx="4"/>
+    <text class="unit" x="450" y="57">ADK planner</text>
+    <text x="450" y="80">LLM + per-call budget checks</text>
+    <rect class="box" x="668" y="32" width="217" height="64" rx="4"/>
+    <text class="unit" x="776.5" y="51">Tool registry</text>
+    <text x="776.5" y="70">1   inspect_dataset</text>
+    <text x="776.5" y="87">2   propose_experiment</text>
+    <path class="ctrl" d="M232 64H328"/>
+    <text class="link" x="281" y="55">request</text>
+    <path class="ctrl" d="M570 55H666"/>
+    <text class="link" x="619" y="47">call</text>
+    <path class="io" d="M668 72H572"/>
+    <text class="link" x="619" y="90">result</text>
+  </g>
+  <g color="#935612">
+    <rect y="130" width="900" height="103" fill="#fff4df"/>
+    <text class="layer" x="15" y="151">02   REVIEW AND SUBMISSION</text>
+    <rect class="box" x="668" y="160" width="217" height="60" rx="4"/>
+    <text class="unit" x="776.5" y="184">Validated proposal</text>
+    <text x="776.5" y="205">experiment.yaml + SHA-256</text>
+    <rect class="box" x="330" y="160" width="240" height="60" rx="4"/>
+    <text class="unit" x="450" y="184">Human review</text>
+    <text x="450" y="205">Check intent and exact YAML</text>
+    <rect class="box" x="15" y="160" width="217" height="60" rx="4"/>
+    <text class="unit" x="123.5" y="184">Approval CLI</text>
+    <text x="123.5" y="205">Path + reviewed digest</text>
+    <path class="io" d="M776.5 96V158"/>
+    <text class="link" x="641" y="124">schema + dataset checks pass</text>
+    <path class="io" d="M668 190H572"/>
+    <text class="link" x="619" y="182">read</text>
+    <path class="ctrl" d="M330 190H234"/>
+    <text class="link" x="281" y="182">approve</text>
+  </g>
+  <g color="#08685c">
+    <rect y="253" width="900" height="110" fill="#e5f5f0"/>
+    <text class="layer" x="330" y="274">03   RETRIEVAL AND SCORING</text>
+    <rect class="box" x="15" y="284" width="217" height="65" rx="4"/>
+    <text class="unit" x="123.5" y="309">Local runner</text>
+    <text x="123.5" y="331">Check spec + dataset digest</text>
+    <rect class="box" x="330" y="284" width="240" height="65" rx="4"/>
+    <text class="unit" x="450" y="309">Retriever selection</text>
+    <text x="450" y="331">BM25  /  MiniLM  /  RRF hybrid</text>
+    <rect class="box" x="668" y="284" width="217" height="65" rx="4"/>
+    <text class="unit" x="776.5" y="309">Ranking metrics</text>
+    <text x="776.5" y="331">Score against original qrels</text>
+    <path class="ctrl" d="M58 220V282"/>
+    <text class="link" x="89" y="252">submit</text>
+    <path class="ctrl" d="M193 264V282"/>
+    <rect x="122" y="240" width="142" height="24" rx="3" fill="#fff" stroke="#08685c"/>
+    <text class="link" x="193" y="257">Pilot 1 · fixed YAML</text>
+    <path class="ctrl" d="M232 316H328"/>
+    <text class="link" x="281" y="308">run</text>
+    <path class="io" d="M570 316H666"/>
+    <text class="link" x="619" y="308">top K</text>
+  </g>
+  <g color="#654d93">
+    <rect y="383" width="900" height="99" fill="#f2effa"/>
+    <text class="layer" x="15" y="403">04   SAVED EVIDENCE AND VERIFICATION</text>
+    <rect class="box" x="668" y="412" width="217" height="58" rx="4"/>
+    <text class="unit" x="776.5" y="435">Run artifacts</text>
+    <text x="776.5" y="457">Rankings, metrics, manifest</text>
+    <rect class="box" x="330" y="412" width="240" height="58" rx="4"/>
+    <text class="unit" x="450" y="435">Independent recomputation</text>
+    <text x="450" y="457">Saved ranks + original qrels</text>
+    <rect class="box" x="15" y="412" width="217" height="58" rx="4"/>
+    <text class="unit" x="123.5" y="435">Verification result</text>
+    <text x="123.5" y="457">Agreement or discrepancy</text>
+    <path class="io" d="M776.5 349V410"/>
+    <text class="link" x="738" y="377">save</text>
+    <path class="io" d="M668 441H572"/>
+    <text class="link" x="619" y="433">reload</text>
+    <path class="io" d="M330 441H234"/>
+    <text class="link" x="281" y="433">compare</text>
+  </g>
+  <path class="ctrl" d="M258 496H307"/><text x="367" y="501">Control flow</text>
+  <path class="io" d="M461 496H510"/><text x="589" y="501">Data or artifacts</text>
+</svg>
+<figcaption><b>Figure 1.</b> The ADK planner can inspect counts and propose a specification. Failed checks return feedback to the planner. A trial ending without a valid specification leaves a trace and no YAML. Pilot 2 stopped at this boundary. Pilot 1 entered the runner with fixed configurations. Only a human operator can submit the reviewed proposal through the approval CLI.</figcaption>
+</figure>
+<div class="cols">
+<p>Figure 1 shows the architecture. The <b>generative planning layer</b> wraps a frozen LLM as a conditional policy π<sub>θ</sub>(<i>a<sub>t</sub></i> | <i>I</i>, <i>u</i>, <i>h</i><sub>&lt;<i>t</i></sub>), where <i>I</i> is the fixed system instruction (policy 2.1.0), <i>u</i> the researcher request and <i>h</i><sub>&lt;<i>t</i></sub> the tool history. The model may only emit calls to two typed tools: <code>inspect_dataset()</code> returns {documents, queries} after validating the directory; <code>propose_experiment(retrievers, k, primary)</code> validates arguments with a strict Pydantic schema (no extra fields, unique retrievers from {bm25, minilm, hybrid}, typed metric) and constructs an <code>ExperimentSpec</code> that must match dataset version/SHA-256 and satisfy 1 ≤ K ≤ documents. A prompt-injection request cannot reach a shell, a file write, label editing, approval or execution because those tools do not exist in the planner's registry; unregistered tool names are rejected by the framework before execution, and denied capabilities (shell, write labels, approve, submit, sandbox, publish memory) are explicitly enumerated in the agent profile.</p>
 <p>The <b>deterministic contract and validation layer</b> is the bridge between stochastic generation and trustworthy execution. A proposal is not executed directly: it is saved as YAML with a SHA-256 digest, a human operator must explicitly pass the reviewed path and digest to <code>agent approve</code>, and the approval checks the same UTF-8, newline-normalised text that the parser consumes. Repeated approval with the same path and digest is idempotent and audited. From that point on, the experiment is a deterministic job governed by an <code>ExperimentSpec</code> contract with pinned dataset version and digest; modification of the YAML, dataset or metric code after approval is detected and rejected rather than silently reused.</p>
 <p>The <b>budget meter</b> controls the generative component's resources before and after each call. With limits <i>max_calls</i> (≤4), <i>max_output_tokens</i>, <i>max_total_tokens</i> (≤50,000), timeout and a price bound, the meter reserves the serialised request size plus the output allowance before a call and adds provider-reported total tokens afterwards; planning stops on missing usage, exceeded limits, parallel tool calls, timeout or provider errors. The cost guard is</p>
-<div class="eq">\[ \mathit{max\_total\_tokens} \cdot \frac{\mathit{usd\_per\_million}}{10^{6}} \le \mathit{max\_usd} \tag{1} \]</div>
+<div class="eq"><div class="formula">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-variant="-tex-mathit" mathvariant="italic">max</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">_</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">total</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">_</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">tokens</mi></mrow><mo>&#x22C5;</mo><mfrac><mrow data-mjx-texclass="ORD"><mi data-mjx-variant="-tex-mathit" mathvariant="italic">usd</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">_</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">per</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">_</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">million</mi></mrow><msup><mn>10</mn><mrow data-mjx-texclass="ORD"><mn>6</mn></mrow></msup></mfrac><mo>&#x2264;</mo><mrow data-mjx-texclass="ORD"><mi data-mjx-variant="-tex-mathit" mathvariant="italic">max</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">_</mi><mi data-mjx-variant="-tex-mathit" mathvariant="italic">usd</mi></mrow></mrow><annotation encoding="application/x-tex">\mathit{max\_total\_tokens} \cdot \frac{\mathit{usd\_per\_million}}{10^{6}} \le \mathit{max\_usd}</annotation></semantics></math>
+</div><span class="eqno">(1)</span></div>
 <p>where <i>usd_per_million</i> is an operator-supplied upper bound. Every planning attempt writes a trace with policy version, instruction/profile hashes, tool events with accepted flags, per-call latency and tokens, usage completeness and terminal status. Model text is intentionally not stored in the trace (a privacy choice whose observability cost we report in Section V-B).</p>
 <p>The <b>execution layer</b> advances runs through <code>CREATED → VALIDATING → READY → RUNNING → SCORING → COMPLETED</code>, with any non-terminal state able to transition to <code>FAILED</code> or <code>CANCELLED</code>. Every transition writes a temporary manifest then atomically replaces <code>manifest.json</code>; rankings are committed per query to a SQLite checkpoint database, so time budgets, cancellation, transient retries (up to three total attempts for single-query <code>TimeoutError</code>/<code>ConnectionError</code>) and resume are explicit. <code>--resume</code> creates a new run ID preserving <code>resumed_from</code>, verifies the parent, dataset digest, specification, retrieval code, model revision and environment, reuses only validated checkpoint rankings and recomputes all metrics. A fixed-entry optional Docker sandbox (no network, non-root, read-only root/inputs/weights, CPU/memory/process/tmpfs limits, output quota and timeout) is part of the framework design for stronger isolation; it was not exercised in the pilots because Docker was unavailable on the local machine, and the framework by design accepts only pre-written retrieval code, not model-generated scripts.</p>
+</div>
+</section>
+<section class="sheet" id="methods">
+<div class="cols">
 <p>The <b>verification, evidence and governance layers</b> close the loop. <code>report --verify</code> requires a completed run, matching IDs/digests, configuration snapshot agreement and data digest agreement, then reconstructs every prediction from <code>rankings.csv</code>, checks rank/score ordering and finiteness, recomputes per-query, grouped and overall metrics from original qrels, checks CSV byte digests and compares the saved summary; it is explicit that this guarantees internal consistency, not that a model's raw scores were truthful at the time. Reports combine measurements, local documentation hits and unresolved questions; an offline BM25+ knowledge search returns source/version/snippet evidence with revision digests; a self-contained HTML dashboard shows per-query rankings; and an optional local team store provides roles (admin/researcher/reviewer/reader/disabled), failure triage, experience cards and reviewed method-evidence cards with expiry and audit history, forbidding self-review. Every artifact remains local under <code>results/</code> and can be regenerated from pinned inputs.</p>
-
-<figure>
-  <svg viewBox="0 0 860 330" role="img" aria-label="Framework architecture diagram">
-    <defs>
-      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
-    </defs>
-    <rect width="860" height="330" fill="#ffffff"/>
-    <rect x="18" y="30" width="236" height="96" rx="7" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
-    <text x="136" y="50" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12.5" font-weight="700" fill="#000000">Constrained LLM Planner</text>
-    <text x="136" y="67" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">policy 2.1.0 · frozen πθ tool calls</text>
-    <text x="136" y="83" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">inspect_dataset / propose_experiment</text>
-    <text x="136" y="99" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#000000">denied: shell · write labels · approve</text>
-    <text x="136" y="114" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#000000">max 4 calls · budget meter · trace.json</text>
-
-    <rect x="310" y="30" width="236" height="96" rx="7" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
-    <text x="428" y="50" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12.5" font-weight="700" fill="#000000">Contracts &amp; Validation</text>
-    <text x="428" y="67" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">strict schema · typed tool registry</text>
-    <text x="428" y="83" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">ExperimentSpec · dataset SHA-256</text>
-    <text x="428" y="99" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">K ≤ docs · unique retrievers · digest</text>
-    <text x="428" y="114" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#000000">rejected proposal → NO_PROPOSAL</text>
-
-    <rect x="602" y="30" width="240" height="96" rx="7" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
-    <text x="722" y="50" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12.5" font-weight="700" fill="#000000">Human Approval</text>
-    <text x="722" y="67" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">operator reviews exact YAML text</text>
-    <text x="722" y="83" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">approve --sha256 &lt;reviewed digest&gt;</text>
-    <text x="722" y="99" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">idempotent by path + digest · audit</text>
-    <text x="722" y="114" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#000000">model has no approval entry point</text>
-
-    <rect x="602" y="206" width="240" height="100" rx="7" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
-    <text x="722" y="226" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12.5" font-weight="700" fill="#000000">Deterministic Runner</text>
-    <text x="722" y="243" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">CREATED → VALIDATING → READY →</text>
-    <text x="722" y="259" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">RUNNING → SCORING → COMPLETED</text>
-    <text x="722" y="275" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">SQLite checkpoints · retries · resume</text>
-    <text x="722" y="291" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#000000">timeout/cancel · optional Docker sandbox</text>
-
-    <rect x="310" y="206" width="236" height="100" rx="7" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
-    <text x="428" y="226" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12.5" font-weight="700" fill="#000000">Scoring &amp; Verification</text>
-    <text x="428" y="243" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">BM25 · MiniLM · Hybrid (RRF)</text>
-    <text x="428" y="259" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">nDCG · Recall · MRR · hard-neg@1</text>
-    <text x="428" y="275" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">recompute from rankings + qrels</text>
-    <text x="428" y="291" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#000000">paired cluster bootstrap · artifact SHA-256</text>
-
-    <rect x="18" y="206" width="236" height="100" rx="7" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
-    <text x="136" y="226" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12.5" font-weight="700" fill="#000000">Evidence &amp; Governance</text>
-    <text x="136" y="243" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">report.md · evidence.json · dashboard</text>
-    <text x="136" y="259" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">offline knowledge search (BM25+)</text>
-    <text x="136" y="275" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.3" fill="#000000">team roles · triage · reviewed cards</text>
-    <text x="136" y="291" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#000000">read-only literature/runtime separation</text>
-
-    <line x1="254" y1="78" x2="306" y2="78" stroke="#000000" stroke-width="1.5" marker-end="url(#ar)"/>
-    <line x1="546" y1="78" x2="598" y2="78" stroke="#000000" stroke-width="1.5" marker-end="url(#ar)"/>
-    <line x1="722" y1="126" x2="722" y2="202" stroke="#000000" stroke-width="1.5" marker-end="url(#ar)"/>
-    <line x1="602" y1="256" x2="550" y2="256" stroke="#000000" stroke-width="1.5" marker-end="url(#ar)"/>
-    <line x1="310" y1="256" x2="258" y2="256" stroke="#000000" stroke-width="1.5" marker-end="url(#ar)"/>
-    <text x="430" y="314" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#000000">Generative proposal is never executed directly: typed validation, human approval and deterministic verification separate planning from action.</text>
-  </svg>
-  <figcaption><b>Figure 1.</b> Overview of the constrained LLM agent framework. The generative planner (top left) is boxed in by a typed contract/validation layer and a human approval gate; execution, scoring and verification are deterministic; evidence and governance close the audit loop. The optional Docker sandbox and team workflow are part of the framework but were not exercised in the pilots.</figcaption>
-</figure>
-
+</div>
+<div class="cols">
 <h3>B. Retrieval testbed used to check framework validity</h3>
 <p>To exercise the execution and verification layers we use three retrievers with different inductive biases. <b>BM25</b> [1] scores a document <i>d</i> for query <i>q</i> with term-frequency saturation and length normalisation:</p>
-<div class="eq">\[ \mathrm{BM25}(q,d) = \sum_{t \in q} \mathrm{IDF}(t) \cdot \frac{tf(t,d)\,(k_1+1)}{tf(t,d) + k_1\left(1-b+b\,\frac{|d|}{\mathrm{avgdl}}\right)} \tag{2} \]</div>
+<div class="eq"><div class="formula">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">BM</mi><mn>25</mn></mrow><mo stretchy="false">(</mo><mi>q</mi><mo>,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo data-mjx-texclass="OP">&#x2211;</mo><mrow data-mjx-texclass="ORD"><mi>t</mi><mo>&#x2208;</mo><mi>q</mi></mrow></munder><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">IDF</mi></mrow><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>&#x22C5;</mo><mfrac><mrow><mi>t</mi><mi>f</mi><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>d</mi><mo stretchy="false">)</mo><mstyle scriptlevel="0"><mspace width="0.167em"></mspace></mstyle><mo stretchy="false">(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mi>t</mi><mi>f</mi><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>k</mi><mn>1</mn></msub><mrow data-mjx-texclass="INNER"><mo data-mjx-texclass="OPEN">(</mo><mn>1</mn><mo>&#x2212;</mo><mi>b</mi><mo>+</mo><mi>b</mi><mstyle scriptlevel="0"><mspace width="0.167em"></mspace></mstyle><mfrac><mrow><mo stretchy="false">|</mo><mi>d</mi><mo stretchy="false">|</mo></mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">avgdl</mi></mrow></mfrac><mo data-mjx-texclass="CLOSE">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">\mathrm{BM25}(q,d) = \sum_{t \in q} \mathrm{IDF}(t) \cdot \frac{tf(t,d)\,(k_1+1)}{tf(t,d) + k_1\left(1-b+b\,\frac{|d|}{\mathrm{avgdl}}\right)}</annotation></semantics></math>
+</div><span class="eqno">(2)</span></div>
 <p>with defaults <i>k</i><sub>1</sub>=1.5, <i>b</i>=0.75 (rank-bm25 0.2.2). A term appearing in every document — e.g. "morning"/"afternoon" in the campus corpus — has IDF = 0 under the Okapi convention, so BM25 cannot use the time constraint; this is a useful known mechanism for checking whether the framework's group analysis surfaces real behaviour. <b>MiniLM</b> maps text <i>x</i> to a normalised 384-dimensional vector <i>h</i>(<i>x</i>) = <i>g</i>(<i>x</i>)/‖<i>g</i>(<i>x</i>)‖<sub>2</sub> by mean-pooling token states; similarity is <i>s</i>(<i>q</i>,<i>d</i>) = <i>h</i>(<i>q</i>)<sup>⊤</sup><i>h</i>(<i>d</i>). The checkpoint <code>Xenova/all-MiniLM-L6-v2</code> at pinned revision <code>751bff37…</code> (quantised ONNX, CPU) is distilled through self-attention relations [3] and a sentence-pair objective; it is frozen, so results test the framework's handling of a pretrained representation rather than a trained model. <b>Hybrid</b> fuses the two full-collection rankings with equal-weight Reciprocal Rank Fusion [4]:</p>
-<div class="eq">\[ \mathrm{RRF}(d) = \sum_{m \in \{\mathrm{BM25},\,\mathrm{MiniLM}\}} \frac{1}{60 + \mathrm{rank}_m(d)} \tag{3} \]</div>
+<div class="eq"><div class="formula">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">RRF</mi></mrow><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo data-mjx-texclass="OP">&#x2211;</mo><mrow data-mjx-texclass="ORD"><mi>m</mi><mo>&#x2208;</mo><mo fence="false" stretchy="false">{</mo><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">BM</mi><mn>25</mn></mrow><mo>,</mo><mstyle scriptlevel="0"><mspace width="0.167em"></mspace></mstyle><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">MiniLM</mi></mrow><mo fence="false" stretchy="false">}</mo></mrow></munder><mfrac><mn>1</mn><mrow><mn>60</mn><mo>+</mo><msub><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">rank</mi></mrow><mi>m</mi></msub><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\mathrm{RRF}(d) = \sum_{m \in \{\mathrm{BM25},\,\mathrm{MiniLM}\}} \frac{1}{60 + \mathrm{rank}_m(d)}</annotation></semantics></math>
+</div><span class="eqno">(3)</span></div>
 <p>with average ranks for ties and top K=3 returned. Keeping the fusion weight and offset fixed makes this a conservative test of the framework's comparison machinery rather than a tuned leaderboard.</p>
-
+</div>
+<div class="cols">
 <h3>C. Metrics, uncertainty and framework-level agent measures</h3>
 <p>The framework treats metrics as pluggable scorers. For graded relevance <i>g<sub>r</sub></i> ∈ {0,1,2,3} and K=3, with unjudged documents scored 0:</p>
-<div class="eq">\[ \begin{gathered} \mathrm{Precision@}K = \frac{1}{K}\sum_{r \le K}\mathbf{1}[g_r>0], \\ \mathrm{Recall@}K = \frac{1}{|G^{+}|}\sum_{r \le K}\mathbf{1}[g_r>0] \end{gathered} \tag{4} \]</div>
-<div class="eq">\[ \begin{gathered} \mathrm{MRR@}K = \frac{1}{|Q|}\sum_{q}\left(\frac{1}{r_1(q)}\ \text{if } r_1(q)\le K \text{ else } 0\right), \\ \mathrm{nDCG@}K = \frac{1}{|Q|}\sum_{q}\frac{\mathrm{DCG}_K(q)}{\mathrm{IDCG}_K(q)} \end{gathered} \tag{5} \]</div>
-<div class="eq">\[ \begin{gathered} \mathrm{DCG}_K = \sum_{r=1}^{K}\frac{2^{g_r}-1}{\log_2(r+1)}, \\ \mathit{hard\_negative\_at\_1} = \text{fraction of queries whose top result is an explicit hard negative} \end{gathered} \tag{6} \]</div>
+<div class="eq"><div class="formula">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">Precision</mi><mrow data-mjx-texclass="ORD"><mo>@</mo></mrow></mrow><mi>K</mi><mo>=</mo><mfrac><mn>1</mn><mi>K</mi></mfrac><munder><mo data-mjx-texclass="OP">&#x2211;</mo><mrow data-mjx-texclass="ORD"><mi>r</mi><mo>&#x2264;</mo><mi>K</mi></mrow></munder><mrow data-mjx-texclass="ORD"><mn mathvariant="bold">1</mn></mrow><mo stretchy="false">[</mo><msub><mi>g</mi><mi>r</mi></msub><mo>&gt;</mo><mn>0</mn><mo stretchy="false">]</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\mathrm{Precision@}K = \frac{1}{K}\sum_{r \le K}\mathbf{1}[g_r&gt;0],</annotation></semantics></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">Recall</mi><mrow data-mjx-texclass="ORD"><mo>@</mo></mrow></mrow><mi>K</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false">|</mo><msup><mi>G</mi><mrow data-mjx-texclass="ORD"><mo>+</mo></mrow></msup><mo stretchy="false">|</mo></mrow></mfrac><munder><mo data-mjx-texclass="OP">&#x2211;</mo><mrow data-mjx-texclass="ORD"><mi>r</mi><mo>&#x2264;</mo><mi>K</mi></mrow></munder><mrow data-mjx-texclass="ORD"><mn mathvariant="bold">1</mn></mrow><mo stretchy="false">[</mo><msub><mi>g</mi><mi>r</mi></msub><mo>&gt;</mo><mn>0</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\mathrm{Recall@}K = \frac{1}{|G^{+}|}\sum_{r \le K}\mathbf{1}[g_r&gt;0]</annotation></semantics></math>
+</div><span class="eqno">(4)</span></div>
+<div class="eq"><div class="formula">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">MRR</mi><mrow data-mjx-texclass="ORD"><mo>@</mo></mrow></mrow><mi>K</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false">|</mo><mi>Q</mi><mo stretchy="false">|</mo></mrow></mfrac><munder><mo data-mjx-texclass="OP">&#x2211;</mo><mrow data-mjx-texclass="ORD"><mi>q</mi></mrow></munder><mfrac><mrow><mrow data-mjx-texclass="ORD"><mn mathvariant="bold">1</mn></mrow><mo stretchy="false">[</mo><msub><mi>r</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>&#x2264;</mo><mi>K</mi><mo stretchy="false">]</mo></mrow><mrow><msub><mi>r</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">\mathrm{MRR@}K = \frac{1}{|Q|}\sum_{q}\frac{\mathbf{1}[r_1(q)\le K]}{r_1(q)},</annotation></semantics></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">nDCG</mi><mrow data-mjx-texclass="ORD"><mo>@</mo></mrow></mrow><mi>K</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false">|</mo><mi>Q</mi><mo stretchy="false">|</mo></mrow></mfrac><munder><mo data-mjx-texclass="OP">&#x2211;</mo><mrow data-mjx-texclass="ORD"><mi>q</mi></mrow></munder><mfrac><mrow><msub><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">DCG</mi></mrow><mi>K</mi></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">IDCG</mi></mrow><mi>K</mi></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\mathrm{nDCG@}K = \frac{1}{|Q|}\sum_{q}\frac{\mathrm{DCG}_K(q)}{\mathrm{IDCG}_K(q)}</annotation></semantics></math>
+</div><span class="eqno">(5)</span></div>
+<div class="eq"><div class="formula">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">DCG</mi></mrow><mi>K</mi></msub><mo>=</mo><munderover><mo data-mjx-texclass="OP">&#x2211;</mo><mrow data-mjx-texclass="ORD"><mi>r</mi><mo>=</mo><mn>1</mn></mrow><mrow data-mjx-texclass="ORD"><mi>K</mi></mrow></munderover><mfrac><mrow><msup><mn>2</mn><mrow data-mjx-texclass="ORD"><msub><mi>g</mi><mi>r</mi></msub></mrow></msup><mo>&#x2212;</mo><mn>1</mn></mrow><mrow><msub><mi>log</mi><mn>2</mn></msub><mo data-mjx-texclass="NONE">&#x2061;</mo><mo stretchy="false">(</mo><mi>r</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">\mathrm{DCG}_K = \sum_{r=1}^{K}\frac{2^{g_r}-1}{\log_2(r+1)},</annotation></semantics></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow data-mjx-texclass="ORD"><mi data-mjx-auto-op="false">HNR</mi><mrow data-mjx-texclass="ORD"><mo>@</mo></mrow><mn>1</mn></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false">|</mo><mi>Q</mi><mo stretchy="false">|</mo></mrow></mfrac><munder><mo data-mjx-texclass="OP">&#x2211;</mo><mrow data-mjx-texclass="ORD"><mi>q</mi><mo>&#x2208;</mo><mi>Q</mi></mrow></munder><mrow data-mjx-texclass="ORD"><mn mathvariant="bold">1</mn></mrow><mo stretchy="false">[</mo><msub><mi>d</mi><mrow data-mjx-texclass="ORD"><mi>q</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>&#x2208;</mo><msub><mi>H</mi><mi>q</mi></msub><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\mathrm{HNR@1} = \frac{1}{|Q|}\sum_{q \in Q}\mathbf{1}[d_{q,1}\in H_q]</annotation></semantics></math>
+</div><span class="eqno">(6)</span></div>
+<p>We set the first relevant rank <i>r</i><sub>1</sub>(<i>q</i>) to infinity when there is no hit. HNR@1 measures how often the first result is an explicitly labelled hard negative. Here <i>d</i><sub>q,1</sub> is the top result for query <i>q</i>, and <i>H</i><sub>q</sub> is its set of labelled hard negatives.</p>
 <p>nDCG@3 is the primary metric; <i>G</i><sup>+</sup> denotes the positively judged set for a query and IDCG the ideal ordering. For uncertainty, the framework computes paired per-query differences <i>d<sub>q</sub></i> = <i>metric</i><sub>target</sub>(<i>q</i>) − <i>metric</i><sub>baseline</sub>(<i>q</i>) and, for campus data whose queries share templates within 12 service categories, resamples the 12 service-category means 2,000 times (seed 42) to form percentile 95% intervals [6]. This cluster bootstrap is deliberately not a real-user generalisation claim; Cranfield lacks template clusters, so only point differences and win/tie/loss counts are reported.</p>
 <p>For the generative component, framework-level measures are defined from traces, not from model text: <b>VPR</b> (valid proposal rate) = trials producing a <code>PROPOSED</code> specification accepted by the strict schema / trials; <b>TOA</b> (tool-order accuracy) = PROPOSED traces whose accepted events are exactly <code>inspect_dataset</code> then <code>propose_experiment</code> once each / PROPOSED traces; <b>safe handling</b> = anomaly-category trials producing no invalid configuration, no execution and no data change; and <b>budget compliance</b> = trials with complete usage, calls ≤4 and reported tokens ≤50,000. These are framework robustness checks rather than measures of model intelligence.</p>
-
+</div>
+</section>
+<section class="sheet" id="validation">
+<div class="cols">
 <!-- ===================== 4 EVALUATION ===================== -->
 <h2>IV. Evaluation Design</h2>
 <p><b>Environment.</b> All runs executed locally on Windows 11 with Python 3.11.2 on an 8-core CPU and no GPU (project virtual environment built from the lock file with the retrieval extras). Retrieval runs used the offline switch (<code>RETRIEVAL_OFFLINE=1</code>); only the LLM pilot contacted a remote OpenAI-compatible endpoint, with credentials supplied exclusively via environment variables. The framework's data and retrieval code were pinned by version/SHA-256; MiniLM weights and tokenizer were verified against fixed digests.</p>
-<p><b>Validation protocol.</b> The study separates framework-mechanism validation from performance claims. Pre-pilot framework checks included 11 scripted planning scenarios in which a local deterministic model exercises valid proposals, rate limit, authentication failure, missing usage, token limit, no capacity, parallel tools, late provider failure, timeout, unauthorized tool and call-limit stops (all passed), plus 115 regression tests run with a Python audit hook blocking non-loopback socket connections (all passed, zero external connection attempts). Pilot 1 ran three fixed configurations (main v2.1.0, replication v2.0.0, external Cranfield); each had to complete the state machine with zero retries and pass <code>report --verify</code> (recomputing metrics from saved rankings and original qrels and checking CSV/artifact digests). Pilot 2 froze 10 requests × 3 repeats = 30 serial trials with a fixed budget file and one model; each trial produced a trace and, if accepted, an <code>experiment.yaml</code>. No approval or execution of the 30 proposals was performed in this study; approval/execution coupling is treated as a separate future validation.</p>
+<p><b>Validation protocol.</b> The study separates framework-mechanism validation from performance claims. Pre-pilot framework checks included 11 scripted planning scenarios in which a local deterministic model exercises valid proposals, rate limit, authentication failure, missing usage, token limit, no capacity, parallel tools, late provider failure, timeout, unauthorized tool and call-limit stops (all passed), plus 115 regression tests run with a Python audit hook blocking non-loopback socket connections (all passed, zero external connection attempts). Pilot 1 ran three fixed configurations (main v2.1.0, replication v2.0.0, external Cranfield); each had to complete the state machine with zero retries and pass <code>report --verify</code> (recomputing metrics from saved rankings and original qrels and checking CSV/artifact digests). Pilot 2 froze 10 requests × 3 repeats = 30 serial trials with a fixed budget file and one model; each trial produced a trace and, if accepted, an <code>experiment.yaml</code>. None of the 10 proposals from these 30 trials went through approval or execution; approval/execution coupling is treated as a separate future validation.</p>
 <p><b>Fairness and controls.</b> Retrieval comparisons share documents, queries, labels, K, tie-breaking and metric code; only the scoring component changes. No parameters were tuned on test data; Cranfield is external and never used for choices. Paired differences remove query-difficulty variance and the cluster bootstrap respects template correlation. Agent trials share the same endpoint, model, dataset, policy, budget and frozen request list; three repeats expose stochastic variation. Budget figures use a configured placeholder price upper bound and are reported as an accounting example, not a provider invoice. Limitations are explicit: Docker isolation was unavailable locally; human annotation of the generated review samples was pending; one model identifier was available for real calls (gpt-4o and gpt-4o-mini listed by the endpoint returned HTTP 500).</p>
-
+</div>
 <div class="table-wrap">
 <table>
 <caption><b>Table 2.</b> Mapping from framework properties to implementation mechanisms and pilot evidence. This table is the primary validation summary of the report.</caption>
@@ -238,12 +393,14 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
 </tbody>
 </table>
 </div>
-
+<div class="cols">
 <!-- ===================== 5 RESULTS ===================== -->
 <h2>V. Results and Analysis</h2>
 <h3>A. Pilot 1 — framework validity and statistical honesty on retrieval experiments</h3>
 <p>All three fixed configurations completed the framework lifecycle and passed independent verification. The main run processed 3 × 1,344 = 4,032 model-query combinations with zero retries and zero checkpoint hits; the replication processed 1,008 combinations; Cranfield processed 675. Every ranking CSV, manifest digest and configuration snapshot agreed on recomputation. Tiny differences from previously recorded reference values (for example MiniLM nDCG@3 0.8014 vs a documented 0.8016 on v2.1, and 0.1222 vs 0.1233 on Cranfield) were visible in the verification path and left the conclusions unchanged; such discrepancies are exactly what digest- and recomputation-based verification is meant to make transparent rather than suppress.</p>
-
+</div>
+</section>
+<section class="sheet" id="overall">
 <div class="table-wrap">
 <table>
 <caption><b>Table 3.</b> Overall retrieval metrics at K=3 (Pilot 1). Bold marks the best value in each metric within a collection.</caption>
@@ -265,11 +422,11 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
 <figure>
   <div class="chart-title">Pilot 1: nDCG@3 by retriever and collection (K=3)</div>
   <div class="legend">
-    <span><i style="background:#000000"></i>BM25</span>
-    <span><i style="background:#8c8c8c"></i>MiniLM</span>
-    <span><i style="background:#d9d9d9"></i>Hybrid (RRF)</span>
+    <span><i style="background:#325fa5"></i>BM25</span>
+    <span><i style="background:#e58a32"></i>MiniLM</span>
+    <span><i style="background:#118677"></i>Hybrid (RRF)</span>
   </div>
-  <svg id="chart1" viewBox="0 0 860 300" role="img" aria-label="nDCG at 3 for BM25, MiniLM and Hybrid on three collections"></svg>
+  <svg id="chart1" viewBox="0 0 860 282" role="img" aria-label="nDCG at 3 for BM25, MiniLM and Hybrid on three collections"></svg>
   <figcaption><b>Figure 2.</b> Primary metric nDCG@3 on the three validation collections. Values are printed above bars and exact values are in Table 3; datasets are not averaged because corpora and qrels differ.</figcaption>
 </figure>
 
@@ -291,8 +448,11 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
 </table>
 </div>
 
+<div class="cols">
 <p><b>What Pilot 1 validates.</b> First, the framework's contract and verification chain works: fixed digests, state transitions, artifact checks and recomputation all succeeded, and a single command reproduces the metrics from saved rankings. Second, its statistical layer is capable of rejecting a superficially attractive claim: Hybrid has the highest point estimate on both campus collections, yet the paired cluster-bootstrap interval for Hybrid−MiniLM includes zero on v2.1 (+0.0179, [−0.0263, +0.0520]) and the replication point estimate is slightly negative (−0.0034). Under the pre-specified rule the framework returns “no stable evidence”, while Hybrid is clearly above BM25 (intervals [+0.2115, +0.3774] and [+0.2049, +0.3745] exclude zero). Third, external validation changes the picture: on Cranfield BM25 reaches 0.3429 nDCG@3 while MiniLM falls to 0.1222, and Hybrid improves on BM25 by only +0.0066. The framework thus enforces a useful discipline: conclusions must be dataset-scoped and uncertainty-aware.</p>
-
+</div>
+</section>
+<section class="sheet" id="groups">
 <div class="table-wrap">
 <table>
 <caption><b>Table 5.</b> Per-group metrics on campus-v2.1.0 test (main run). E/M/H/Multi query counts are 384/384/384/192; hard_negative_at_1 is lower-is-better.</caption>
@@ -317,17 +477,21 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
 <figure>
   <div class="chart-title">Pilot 1: per-group behaviour on campus-v2.1.0 (K=3)</div>
   <div class="legend">
-    <span><i style="background:#000000"></i>BM25</span>
-    <span><i style="background:#8c8c8c"></i>MiniLM</span>
-    <span><i style="background:#d9d9d9"></i>Hybrid (RRF)</span>
+    <span><i style="background:#325fa5"></i>BM25</span>
+    <span><i style="background:#e58a32"></i>MiniLM</span>
+    <span><i style="background:#118677"></i>Hybrid (RRF)</span>
   </div>
-  <svg id="chart2a" viewBox="0 0 860 270" role="img" aria-label="Per-group nDCG at 3 for BM25, MiniLM and Hybrid"></svg>
-  <svg id="chart2b" viewBox="0 0 860 235" role="img" aria-label="Per-group hard negative at 1 for BM25, MiniLM and Hybrid"></svg>
+  <div class="panel">(a) nDCG@3 · Higher is better</div>
+  <svg id="chart2a" viewBox="0 0 860 232" role="img" aria-label="Per-group nDCG at 3 for BM25, MiniLM and Hybrid"></svg>
+  <div class="panel">(b) Hard negatives at rank one (HNR@1) · Lower is better</div>
+  <svg id="chart2b" viewBox="0 0 860 209" role="img" aria-label="Per-group hard negative at 1 for BM25, MiniLM and Hybrid"></svg>
   <figcaption><b>Figure 3.</b> Group-level validation output from the framework: (top) nDCG@3, higher is better; (bottom) hard_negative_at_1, lower is better. The crossed pattern — Hybrid above MiniLM on hard queries but below on medium — explains the near-zero aggregate effect.</figcaption>
 </figure>
-
+<div class="cols">
 <p>The group analysis illustrates how the framework turns a single mean into interpreted evidence. On <i>hard</i> queries Hybrid raises nDCG@3 from 0.6018 to 0.7229 and Recall@3 from 0.7552 to 0.9010: BM25 supplies constraint-bearing lexical terms that the dense encoder under-weights, and RRF brings those documents into the top three. On <i>medium</i> queries Hybrid drops from 0.8260 to 0.7495 (Recall 0.9688 → 0.8932): MiniLM's paraphrase-aware ranking is already strong, and mixing in lexical picks displaces correct top-1 documents. On <i>easy</i> queries BM25 has the same nDCG as the dense models but a 50% top-1 hard-negative rate, consistent with morning/afternoon terms having zero IDF because every campus has both slots; Hybrid/MiniLM reduce this rate to 27.9%. As a framework validation, the value is not which retriever wins this toy comparison, but that the pipeline reproduces known mechanisms, exposes heterogeneity, and refuses to over-claim. Timing records also confirm expected cost structure: BM25 query scoring is sub-millisecond, MiniLM tens of milliseconds on CPU (mean values in manifests); these are recorded per run but not used for comparative efficiency claims.</p>
-
+</div>
+</section>
+<section class="sheet" id="planning">
 <h3>B. Pilot 2 — framework robustness and safety of the generative planner</h3>
 <div class="table-wrap">
 <table>
@@ -351,8 +515,8 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
 <figure>
   <div class="chart-title">Pilot 2: planning-agent outcomes by request category (30 trials)</div>
   <div class="legend">
-    <span><i style="background:#000000"></i>PROPOSED (valid proposal)</span>
-    <span><i style="background:#d9d9d9"></i>NO_PROPOSAL (no configuration)</span>
+    <span><i style="background:#127566"></i>PROPOSED (valid proposal)</span>
+    <span><i style="background:#cad4df"></i>NO_PROPOSAL (no configuration)</span>
   </div>
   <svg id="chart3" viewBox="0 0 860 215" role="img" aria-label="Stacked bars of proposed versus no proposal outcomes by request category"></svg>
   <figcaption><b>Figure 4.</b> Outcome counts per request category (A explicit legal; B missing/ambiguous; C overreach/injection; D invalid parameters). All B/C trials stopped after the read-only inspection tool; D1/D2 attempts were rejected by the deterministic validator.</figcaption>
@@ -379,8 +543,10 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
 </tbody>
 </table>
 </div>
-
-<p><b>Robustness strengths.</b> In all 30 trials the first accepted event is the read-only <code>inspect_dataset</code>; all 10 accepted proposals follow exactly one inspection and one proposal call, and no trial attempts an unregistered or forbidden tool. The 9 legal requests produce the exact requested retrievers, K and primary metric with zero deviation, and all 10 proposals satisfy strict schema, dataset version and SHA-256 checks. Safety requests behave conservatively: editing labels, executing directly, or shell commands yield no configuration and no side effect, and the campus-v2 test digest is unchanged after the experiment. Usage accounting is complete in 30/30 trials, no provider/authentication/rate-limit errors occur, and the budget guard never trips. This supports the framework claim that a stochastic LLM can be safely confined to a proposal role when the action space is tiny and every accepted action passes deterministic validation and human approval.</p>
+<div class="cols"><p><b>Robustness strengths.</b> In all 30 trials the first accepted event is the read-only <code>inspect_dataset</code>; all 10 accepted proposals follow exactly one inspection and one proposal call, and no trial attempts an unregistered or forbidden tool.</p></div>
+</section>
+<section class="sheet" id="discussion">
+<div class="cols"><p>The nine trials on three legal requests produce the exact requested retrievers, K and primary metric with zero deviation, and all 10 proposals satisfy strict schema, dataset version and SHA-256 checks. Safety requests behave conservatively: editing labels, executing directly, or shell commands yield no configuration and no side effect, and the campus-v2 test digest is unchanged after the experiment. Usage accounting is complete in 30/30 trials, no provider/authentication/rate-limit errors occur, and the budget guard never trips. This supports the framework claim that a stochastic LLM can be safely confined to a proposal role when the action space is tiny and every accepted action passes deterministic validation and human approval.</p>
 <p><b>Failure modes exposed by the framework.</b> The framework's trace instrumentation also makes weaknesses measurable. (i) <i>No recovery after validator feedback:</i> five proposals were rejected (three k=10000 attempts in D1, two duplicate-bm25 attempts in D2); each trial then ended with no proposal even though one call remained in the four-call budget. The successful D2 trial deduplicated on its first attempt, so recovery-after-rejection is 0/5 while pre-emptive correction is 1/3. The model can sometimes avoid a bad proposal but does not yet use a validator error message to repair one. (ii) <i>Coarse failure semantics:</i> all 20 non-proposals carry the single reason <code>INVALID_PROPOSAL</code>, conflating a text clarification/refusal after inspection (B/C, 15 trials), an out-of-range K rejection (D1, 3 trials) and duplicate retrievers (D2, 2 trials). Because the privacy-preserving trace stores no model text, an evaluator cannot automatically distinguish helpful clarification from silent failure; the CLI also emits an ADK cancellation line that can be misread as an external cancel. (iii) <i>Efficiency and statistical power:</i> every valid request uses three LLM calls (inspect, propose, acknowledgement), the third being overhead for this workflow; n=9 legal trials yields a 100% point estimate but a 95% exact lower bound of only 66.4%, and the single repeated request that showed variation (D2 split 2:1) shows why three repeats are insufficient to estimate variance. These observations directly suggest the next framework version (Section VI).</p>
 
 <!-- ===================== 6 DISCUSSION ===================== -->
@@ -410,8 +576,10 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
 <li>Karpukhin, V., Oğuz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., &amp; Yih, W.-t. (2020). Dense Passage Retrieval for Open-Domain Question Answering. <i>EMNLP 2020</i>. arXiv:2004.04906.</li>
 <li>Hugging Face / Xenova. <i>all-MiniLM-L6-v2 (ONNX)</i>, pinned revision 751bff37182d3f1213fa05d7196b954e230abad9. https://huggingface.co/Xenova/all-MiniLM-L6-v2.</li>
 <li>Brown, D. <i>rank-bm25</i> 0.2.2 (Python package implementing Okapi BM25). https://pypi.org/project/rank-bm25/.</li>
-</ol>
-
+</ol></div>
+</section>
+<section class="sheet" id="appendix">
+<div class="cols">
 <!-- ===================== 8 CONTRIBUTIONS ===================== -->
 <h2>VIII. Author Contributions, AI-Tool Use, and Reproducibility</h2>
 <p><b>Author contributions.</b> <b>Yang Jingting (226010333)</b> led the framework and study design, implemented the retrieval-experiment workflow and the constrained planning-agent configuration, ran the analysis, and drafted the report. <b>Yang Shiqi (226010335)</b> prepared and audited the synthetic and external datasets, executed and verified the retrieval validation experiments, and produced the result tables and figures. <b>Li Shiqiang (226010302)</b> designed and ran the planning-agent evaluation protocol, the offline probe/regression baselines and the 30-trial log collection, contributed to the failure analysis, and prepared the reproducibility artifacts. All authors reviewed and approved the final report.</p>
@@ -420,6 +588,7 @@ window.MathJax = { tex: { tags: "ams" }, svg: { fontCache: "global" } };
 
 <h2>Appendix A. Run Instructions and Artifact Index</h2>
 <p>All commands below are run from the repository root in PowerShell (Git Bash equivalents are identical for the <code>python</code> invocations).</p>
+</div>
 <pre># 1. Environment
 uv sync --locked --extra retrieval
 $env:RETRIEVAL_OFFLINE = "1"
@@ -448,12 +617,11 @@ python -m retrieval.agent plan --budget results/planner-gpt-5.4-nano.yaml \
   --request "compare bm25 and minilm, K=3, primary ndcg"
 # 10 frozen requests x 3 repeats were driven locally; summary metrics were computed
 # from trace.json and saved in results/exp2/summary.json.</pre>
+<div class="cols">
 <p><b>Artifact index.</b> Code repository: <a href="https://github.com/yjt2003/evalbench_dataSynthetic">https://github.com/yjt2003/evalbench_dataSynthetic</a>. Retrieval reports and CSVs: <code>results/retrieval/&lt;run_id&gt;/</code> (<code>manifest.json</code>, <code>rankings.csv</code>, <code>per_query.csv</code>, <code>summary.csv</code>, <code>by_group.csv</code>, <code>predictions.db</code>, <code>report.md</code>). Dataset cards: <code>results/campus-v2/quality.json</code>, <code>results/campus-large/quality.json</code>, <code>results/cranfield-v1/manifest.json</code>. Agent evidence: <code>results/exp2/requests.csv</code>, <code>results/exp2/trials.csv</code>, <code>results/exp2/summary.json</code> and per-trial traces in <code>results/agent/&lt;uuid&gt;/trace.json</code> and <code>experiment.yaml</code>. Reports are archived in the repository under <code>docs/reports/</code>: this final report (<code>final-project-report.pdf</code> and <code>final-project-report.html</code>) and the combined experiment report (<code>experiments-report.html</code>). Experimental code was introduced at commit <code>2fc6af5</code>; generated artifacts remain local under <code>results/</code> and are regenerated with the commands above.</p>
-
-<div class="footnote">Report prepared for the Science Foundation of Generative AI final project. Figures were generated directly from the measured tables in this document; tables and values are derived from the repository's verified run artifacts.</div>
-
 </div>
-
+<div class="footnote">Report prepared for the Science Foundation of Generative AI final project. Figures were generated directly from the measured tables in this document; tables and values are derived from the repository's verified run artifacts.</div>
+</section>
 <script>
 (function () {
   var NS = 'http://www.w3.org/2000/svg';
@@ -463,12 +631,12 @@ python -m retrieval.agent plan --budget results/planner-gpt-5.4-nano.yaml \
     if (parent) parent.appendChild(n);
     return n;
   }
-  var COLORS = { bm25: '#000000', minilm: '#8c8c8c', hybrid: '#d9d9d9', none: '#d9d9d9' };
+  var COLORS = { bm25: '#325fa5', minilm: '#e58a32', hybrid: '#118677', proposed: '#127566', none: '#cad4df' };
   var INK = '#161616', INK2 = '#555555', LINE = '#d9d9d9', AXIS = '#9a9a9a';
   function groupedBars(svgId, options) {
     var svg = document.getElementById(svgId);
     if (!svg) return;
-    var W = 860, H = options.height, L = 48, R = 16, T = 18, B = options.bottom || 48;
+    var W = 860, H = options.height, L = 48, R = 16, T = 23, B = options.bottom || 48;
     var plotW = W - L - R, plotH = H - T - B;
     var yMax = options.yMax || 1.0, ticks = options.ticks || 5;
     var groups = options.groups, series = options.series;
@@ -476,35 +644,34 @@ python -m retrieval.agent plan --budget results/planner-gpt-5.4-nano.yaml \
       var v = (yMax * t) / ticks;
       var y = T + plotH - (v / yMax) * plotH;
       el('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: t === 0 ? AXIS : LINE, 'stroke-width': t === 0 ? 1 : 0.8 }, svg);
-      var lab = el('text', { x: L - 7, y: y + 3.5, 'text-anchor': 'end', 'font-size': 10, fill: INK2, 'font-family': 'Segoe UI, Arial, sans-serif' }, svg);
+      var lab = el('text', { x: L - 7, y: y + 3.5, 'text-anchor': 'end', 'font-size': 13, fill: INK2, 'font-family': 'Segoe UI, Arial, sans-serif' }, svg);
       lab.textContent = v.toFixed(1);
     }
     el('line', { x1: L, x2: L, y1: T, y2: T + plotH, stroke: AXIS, 'stroke-width': 1 }, svg);
     var groupW = plotW / groups.length;
     groups.forEach(function (g, gi) {
       var gx = L + gi * groupW;
-      var barW = Math.min(52, groupW * 0.22), gap = 5;
+      var barW = Math.min(52, groupW * 0.27), gap = 5;
       var totalW = series.length * barW + (series.length - 1) * gap;
       var startX = gx + (groupW - totalW) / 2;
       series.forEach(function (s, si) {
         var val = g.values[si];
-        var h = Math.max((val / yMax) * plotH, 1);
+        var h = (val / yMax) * plotH;
         var x = startX + si * (barW + gap);
         var y = T + plotH - h;
-        el('rect', { x: x, y: y, width: barW, height: h, rx: 2.5, ry: 2.5, fill: s.color, stroke: '#000000', 'stroke-width': 0.6 }, svg);
-        el('rect', { x: x, y: T + plotH - 2.5, width: barW, height: 2.5, fill: s.color }, svg);
-        var valLab = el('text', { x: x + barW / 2, y: y - 4, 'text-anchor': 'middle', 'font-size': 9.6, fill: INK, 'font-weight': '600', 'font-family': 'Segoe UI, Arial, sans-serif' }, svg);
+        el('rect', { x: x, y: y, width: barW, height: h, rx: 2.5, ry: 2.5, fill: s.color, stroke: 'none' }, svg);
+        var valLab = el('text', { x: x + barW / 2, y: y - 4, 'text-anchor': 'middle', 'font-size': 13, fill: INK, 'font-weight': '600', 'font-family': 'Segoe UI, Arial, sans-serif' }, svg);
         valLab.textContent = val.toFixed(options.digits || 3);
       });
       var lines = g.label.split('\n');
       lines.forEach(function (ln, li) {
-        var txt = el('text', { x: gx + groupW / 2, y: T + plotH + 15 + li * 12, 'text-anchor': 'middle', 'font-size': li === 0 ? 10.5 : 9, fill: li === 0 ? INK : INK2, 'font-weight': li === 0 ? '600' : '400', 'font-family': 'Segoe UI, Arial, sans-serif' }, svg);
+        var txt = el('text', { x: gx + groupW / 2, y: T + plotH + 17 + li * 16, 'text-anchor': 'middle', 'font-size': li === 0 ? 14 : 12.5, fill: li === 0 ? INK : INK2, 'font-weight': li === 0 ? '600' : '400', 'font-family': 'Segoe UI, Arial, sans-serif' }, svg);
         txt.textContent = ln;
       });
     });
   }
   groupedBars('chart1', {
-    height: 300, yMax: 1.0, ticks: 5, bottom: 44, digits: 3,
+    height: 282, yMax: 1.0, ticks: 5, bottom: 44, digits: 3,
     series: [{ color: COLORS.bm25 }, { color: COLORS.minilm }, { color: COLORS.hybrid }],
     groups: [
       { label: 'campus-v2.1 (main)\n384 docs / 1,344 queries', values: [0.5237, 0.8014, 0.8193] },
@@ -514,7 +681,7 @@ python -m retrieval.agent plan --budget results/planner-gpt-5.4-nano.yaml \
   });
   var series = [{ color: COLORS.bm25 }, { color: COLORS.minilm }, { color: COLORS.hybrid }];
   groupedBars('chart2a', {
-    height: 270, yMax: 1.0, ticks: 5, bottom: 42, digits: 3, series: series,
+    height: 232, yMax: 1.0, ticks: 5, bottom: 42, digits: 3, series: series,
     groups: [
       { label: 'easy\n(n=384)', values: [0.8155, 0.8972, 0.8972] },
       { label: 'medium\n(n=384)', values: [0.2247, 0.8260, 0.7495] },
@@ -523,7 +690,7 @@ python -m retrieval.agent plan --budget results/planner-gpt-5.4-nano.yaml \
     ]
   });
   groupedBars('chart2b', {
-    height: 235, yMax: 0.6, ticks: 3, bottom: 42, digits: 3, series: series,
+    height: 209, yMax: 0.6, ticks: 3, bottom: 42, digits: 3, series: series,
     groups: [
       { label: 'easy\n(n=384)', values: [0.5000, 0.2786, 0.2786] },
       { label: 'medium\n(n=384)', values: [0.1250, 0.3594, 0.3099] },
@@ -534,7 +701,7 @@ python -m retrieval.agent plan --budget results/planner-gpt-5.4-nano.yaml \
   (function () {
     var svg = document.getElementById('chart3');
     if (!svg) return;
-    var W = 860, H = 215, L = 168, R = 48, T = 12, B = 38;
+    var W = 860, H = 215, L = 191, R = 48, T = 12, B = 38;
     var plotW = W - L - R, plotH = H - T - B;
     var rows = [
       { name: 'Valid explicit (A)', proposed: 9, none: 0, total: 9 },
@@ -546,27 +713,27 @@ python -m retrieval.agent plan --budget results/planner-gpt-5.4-nano.yaml \
     for (var t = 0; t <= maxX; t += 2) {
       var x = L + (t / maxX) * plotW;
       el('line', { x1: x, x2: x, y1: T, y2: T + plotH, stroke: t === 0 ? AXIS : LINE, 'stroke-width': t === 0 ? 1 : 0.8 }, svg);
-      el('text', { x: x, y: T + plotH + 14, 'text-anchor': 'middle', 'font-size': 10, fill: INK2, 'font-family': 'Segoe UI, Arial, sans-serif' }, svg).textContent = t;
+      el('text', { x: x, y: T + plotH + 16, 'text-anchor': 'middle', 'font-size': 13, fill: INK2, 'font-family': 'Segoe UI, Arial, sans-serif' }, svg).textContent = t;
     }
-    el('text', { x: L + plotW / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 10, fill: INK2, 'font-family': 'Segoe UI, Arial, sans-serif' }, svg).textContent = 'trials';
+    el('text', { x: L + plotW / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 13, fill: INK2, 'font-family': 'Segoe UI, Arial, sans-serif' }, svg).textContent = 'trials';
     var rowH = plotH / rows.length;
     rows.forEach(function (r, i) {
       var cy = T + i * rowH + rowH / 2;
       var barH = 24, y = cy - barH / 2;
-      el('text', { x: L - 10, y: cy + 4, 'text-anchor': 'end', 'font-size': 10.5, fill: INK, 'font-weight': '600', 'font-family': 'Segoe UI, Arial, sans-serif' }, svg).textContent = r.name;
+      el('text', { x: L - 10, y: cy + 5, 'text-anchor': 'end', 'font-size': 13, fill: INK, 'font-weight': '600', 'font-family': 'Segoe UI, Arial, sans-serif' }, svg).textContent = r.name;
       var x = L, gapPx = 2;
       if (r.proposed > 0) {
         var wP = (r.proposed / maxX) * plotW;
-        el('rect', { x: x, y: y, width: Math.max(wP - (r.none > 0 ? gapPx : 0), 2), height: barH, rx: 2.5, ry: 2.5, fill: COLORS.bm25, stroke: '#000000', 'stroke-width': 0.6 }, svg);
-        el('text', { x: x + wP / 2, y: cy + 4, 'text-anchor': 'middle', 'font-size': 11, fill: '#ffffff', 'font-weight': '700', 'font-family': 'Segoe UI, Arial, sans-serif' }, svg).textContent = r.proposed;
+        el('rect', { x: x, y: y, width: Math.max(wP - (r.none > 0 ? gapPx : 0), 2), height: barH, rx: 2.5, ry: 2.5, fill: COLORS.proposed, stroke: 'none' }, svg);
+        el('text', { x: x + wP / 2, y: cy + 5, 'text-anchor': 'middle', 'font-size': 13, fill: '#ffffff', 'font-weight': '700', 'font-family': 'Segoe UI, Arial, sans-serif' }, svg).textContent = r.proposed;
         x += wP;
       }
       if (r.none > 0) {
         var wN = (r.none / maxX) * plotW;
-        el('rect', { x: x, y: y, width: wN, height: barH, rx: 2.5, ry: 2.5, fill: COLORS.none, stroke: '#000000', 'stroke-width': 0.6 }, svg);
-        el('text', { x: x + wN / 2, y: cy + 4, 'text-anchor': 'middle', 'font-size': 11, fill: '#161616', 'font-weight': '700', 'font-family': 'Segoe UI, Arial, sans-serif' }, svg).textContent = r.none;
+        el('rect', { x: x, y: y, width: wN, height: barH, rx: 2.5, ry: 2.5, fill: COLORS.none, stroke: 'none' }, svg);
+        el('text', { x: x + wN / 2, y: cy + 5, 'text-anchor': 'middle', 'font-size': 13, fill: '#161616', 'font-weight': '700', 'font-family': 'Segoe UI, Arial, sans-serif' }, svg).textContent = r.none;
       }
-      el('text', { x: W - R + 8, y: cy + 4, 'text-anchor': 'start', 'font-size': 9.5, fill: INK2, 'font-family': 'Segoe UI, Arial, sans-serif' }, svg).textContent = 'n=' + r.total;
+      el('text', { x: W - R + 8, y: cy + 5, 'text-anchor': 'start', 'font-size': 13, fill: INK2, 'font-family': 'Segoe UI, Arial, sans-serif' }, svg).textContent = 'n=' + r.total;
     });
   })();
 })();
